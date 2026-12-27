@@ -26,9 +26,22 @@ const isTooWide = (page: Page) =>
     return scrollWidth > clientWidth;
   });
 
-for (const colorScheme of ['light', 'dark'] as const) {
-  test.describe(colorScheme, () => {
-    test.use({ colorScheme, contextOptions: { reducedMotion: 'reduce' } });
+/** Chooses the dark theme, as the settings do. */
+const chooseDark = (page: Page) =>
+  page.addInitScript(() => {
+    window.localStorage.setItem(
+      'sample-budget/home/v1/chosen-on-device',
+      JSON.stringify({ theme: 'dark' }),
+    );
+  });
+
+for (const theme of ['light', 'dark'] as const) {
+  test.describe(theme, () => {
+    // The device is dark in both, because light is the default on every device.
+    test.use({
+      colorScheme: 'dark',
+      contextOptions: { reducedMotion: 'reduce' },
+    });
 
     for (const path of pages) {
       test(`${path} fits, works for everyone and logs no errors`, async ({
@@ -40,9 +53,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
           if (message.type() === 'error') errors.push(message.text());
         });
 
+        if (theme === 'dark') await chooseDark(page);
         await page.goto(path);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await page.waitForLoadState('networkidle');
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
         expect(await isTooWide(page)).toBe(false);
         expect(await findProblems(page)).toEqual([]);

@@ -45,7 +45,7 @@ describe('budget files', () => {
     ]);
     await source.resetSample?.();
     expect(await source.getTransactions()).toHaveLength(before.length);
-    expect((await source.getDevicePreferences()).theme).toBe('auto');
+    expect((await source.getDevicePreferences()).theme).toBe('light');
     expect((await source.getServerStatus()).state).toBe('online');
     expect((await source.getUndoState()).canUndo).toBe(false);
   });

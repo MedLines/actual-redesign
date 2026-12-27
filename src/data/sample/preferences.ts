@@ -5,7 +5,7 @@ import type { DocumentStore } from './DocumentStore';
 import type { SampleStorage } from './storage';
 
 const defaultDevicePreferences: DevicePreferences = {
-  theme: 'auto',
+  theme: 'light',
   language: null,
   'ui.showClosedAccounts': false,
   'sidebar.accountsOpenState': {},
@@ -33,10 +33,9 @@ export function createPreferenceSource(
   store: DocumentStore,
   storage: SampleStorage,
 ): PreferenceSource {
-  const readDevice = (): DevicePreferences => ({
-    ...defaultDevicePreferences,
-    ...storage.read<Partial<DevicePreferences>>('device'),
-  });
+  // Only what was chosen is kept, so a default can still change for everyone else.
+  const readChosen = () =>
+    storage.read<Partial<DevicePreferences>>('chosen-on-device');
 
   return {
     async getPreferences() {
@@ -53,11 +52,11 @@ export function createPreferenceSource(
     },
 
     async getDevicePreferences() {
-      return readDevice();
+      return { ...defaultDevicePreferences, ...readChosen() };
     },
 
     async setDevicePreferences(fields) {
-      storage.write('device', { ...readDevice(), ...fields });
+      storage.write('chosen-on-device', { ...readChosen(), ...fields });
       store.notify(new Set(['device-preferences']));
     },
   };

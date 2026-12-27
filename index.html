@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="" />
     <title>Actual, redesigned: an unofficial concept on sample data</title>
     <meta
@@ -36,15 +36,15 @@
       // The preferences arrive after the first paint, so the last theme is also
       // kept here. The app calls showTheme when it knows the chosen one.
       (() => {
-        const KEPT_AS = 'shown-theme';
+        const KEPT_AS = 'chosen-theme';
         const device = matchMedia('(prefers-color-scheme: dark)');
         const metaOf = name => document.querySelector(`meta[name=${name}]`);
         const page = document.documentElement;
-        let chosen = 'auto';
+        let chosen = 'light';
         try {
           chosen = localStorage.getItem(KEPT_AS) ?? chosen;
         } catch {
-          // Without storage the page starts like the device.
+          // Without storage the page starts light.
         }
 
         const show = () => {
