@@ -140,6 +140,7 @@ export const theme = {
   veil: {
     regular: 'var(--veil)',
     sheet: 'var(--veil-sheet)',
+    blur: 'var(--veil-blur)',
   },
   duration: names('duration', [
     'fast',
