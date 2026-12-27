@@ -6,6 +6,7 @@ import { useHiddenAmounts } from '../sidebar/useHiddenAmounts';
 
 import type { SearchEntry } from './searchTypes';
 
+import { useIsPhone } from '@/design-system';
 import { useSyncBanks } from '@/features/sync';
 import { useAddTransaction } from '@/features/transactions';
 import { paths, useDialog } from '@/navigation';
@@ -28,7 +29,9 @@ export function useDoEntries(): DoEntry[] {
   const tour = useDialog('tour');
   const goTo = (path: string) => () => void navigate(path);
 
-  return [
+  const isPhone = useIsPhone();
+
+  const entries: DoEntry[] = [
     {
       id: 'do-add-transaction',
       label: t('Add transaction'),
@@ -119,4 +122,10 @@ export function useDoEntries(): DoEntry[] {
       open: () => tour.open(),
     },
   ];
+  // A phone has no keys to press.
+  return isPhone
+    ? entries
+        .filter(({ id }) => id !== 'do-shortcuts')
+        .map(entry => ({ ...entry, keys: undefined }))
+    : entries;
 }

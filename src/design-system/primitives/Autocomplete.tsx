@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   ComboBox,
   Header,
-  Input,
   ListBox,
   ListBoxItem,
   ListBoxSection,
@@ -12,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 
 import { css } from '@emotion/css';
 
+import { ComboInput } from '../internal/ComboInput';
 import { FieldFrame, type FieldProps } from '../internal/FieldFrame';
 import { HighlightFirst } from '../internal/HighlightFirst';
 import {
@@ -20,7 +20,6 @@ import {
   type OptionGroup,
 } from '../internal/OptionRow';
 import {
-  fieldBox,
   listBoxClass,
   listPanelClass,
   optionClass,
@@ -39,6 +38,8 @@ type AutocompleteProps = FieldProps & {
   look?: FieldLook;
   placeholder?: string;
   autoFocus?: boolean;
+  /** With `autoFocus`, the list waits until someone types or presses, so it covers nothing yet. */
+  startsClosed?: boolean;
   onChange: (value: string | null) => void;
   /** Offers to add what was typed when nothing has that name. */
   onCreate?: (name: string) => void;
@@ -49,11 +50,7 @@ const createId = 'create-new';
 const panelClass = css({
   '&&': { minWidth: 'max(var(--trigger-width), 256px)' },
 });
-const inputClass = { box: css(fieldBox('box')), row: css(fieldBox('row')) };
 const fieldClass = css({ position: 'relative', minWidth: 0 });
-const besideChevronClass = css({
-  '&&': { paddingRight: theme.space[40], textOverflow: 'ellipsis' },
-});
 const chevronClass = css({
   position: 'absolute',
   insetBlock: 0,
@@ -88,6 +85,7 @@ export function Autocomplete({
   look = 'box',
   placeholder,
   autoFocus,
+  startsClosed = false,
   onChange,
   onCreate,
   isDisabled,
@@ -99,6 +97,7 @@ export function Autocomplete({
   const chosen = options.find(option => option.id === value)?.label ?? '';
 
   // What is typed while searching. Nothing typed means the choice is shown.
+  const [isQuiet, setIsQuiet] = useState(startsClosed && autoFocus);
   const [typed, setTyped] = useState<string | null>(null);
   const isSearching = typed !== null && typed !== chosen;
   const shownGroups = groups
@@ -144,18 +143,25 @@ export function Autocomplete({
       onInputChange={setTyped}
       value={value}
       onChange={key => {
-        if (key === createId) onCreate?.((typed ?? '').trim());
-        else if (key !== value) onChange(key === null ? null : String(key));
+        if (key === createId) {
+          // The new name stays in the field until it is a choice. An empty moment in between would open the list again.
+          const name = (typed ?? '').trim();
+          setTyped(name);
+          onCreate?.(name);
+          return;
+        }
+        if (key !== value) onChange(key === null ? null : String(key));
         setTyped(null);
       }}
       onBlur={() => {
+        setIsQuiet(false);
         if (typed?.trim() === '' && value !== null) onChange(null);
         else keepMatch();
         setTyped(null);
       }}
       // The options arrive filtered, so React Aria must not build its own filtered copy of the list.
       items={shownOptions}
-      menuTrigger="focus"
+      menuTrigger={isQuiet ? 'input' : 'focus'}
       allowsEmptyCollection
       isDisabled={isDisabled}
       isRequired={isRequired}
@@ -169,11 +175,11 @@ export function Autocomplete({
       )}
       <FieldFrame {...frame}>
         <div className={fieldClass}>
-          <Input
-            className={`${inputClass[look]} ${hasChevron ? besideChevronClass : ''}`}
+          <ComboInput
+            look={look}
+            hasChevron={hasChevron}
             placeholder={placeholder}
             autoFocus={autoFocus}
-            onFocus={event => event.currentTarget.select()}
           />
           {hasChevron && (
             <span className={chevronClass}>

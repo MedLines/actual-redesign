@@ -6,7 +6,7 @@ import { useLeadAmount } from '../summary/useLeadAmount';
 import { useOverspent } from '../summary/useOverspent';
 import { useUncategorized } from '../summary/useUncategorized';
 
-import type { BudgetMonth } from '@/data';
+import { type BudgetMonth, TO_BUDGET } from '@/data';
 import { AmountSummary, Card, Stack } from '@/design-system';
 import { useDialog } from '@/navigation';
 
@@ -23,6 +23,7 @@ export function PhoneSummary({ budget }: { budget: BudgetMonth }) {
           title={title}
           value={amount}
           tone="negative"
+          place={`${budget.month}/${TO_BUDGET}`}
           onTitlePress={() => open(budget.month)}
           end={
             budget.type === 'envelope' && (

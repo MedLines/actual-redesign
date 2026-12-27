@@ -8,6 +8,7 @@ import { ImportDialog } from './importing/ImportDialog';
 
 import { useSampleReset } from '@/data';
 import {
+  Arrival,
   Button,
   CategoryBar,
   Heading,
@@ -48,45 +49,50 @@ export function WelcomePage() {
   const importBudget = useDialog('import-budget');
   return (
     <main className={pageClass}>
-      <div className={barsClass} aria-hidden>
-        <CategoryBar size="large" hue="leaf" share={0.72} />
-        <CategoryBar size="large" hue="sky" share={0.46} />
-        <CategoryBar size="large" hue="amber" share={0.88} />
-      </div>
-      <div className={startClass}>
-        <div className={wordsClass}>
-          <Heading level={1} isLight>
-            {t('Welcome to Actual')}
-          </Heading>
-          <Text tone="mid" weight="medium">
-            {t('Your finances, made simple.')}
-          </Text>
+      <Arrival>
+        <div className={barsClass} aria-hidden>
+          <CategoryBar size="large" hue="leaf" share={0.72} />
+          <CategoryBar size="large" hue="sky" share={0.46} />
+          <CategoryBar size="large" hue="amber" share={0.88} />
         </div>
-        <ActionRow>
-          <Button variant="main" href={paths.newBudget()}>
-            {t('Start budgeting')}
-          </Button>
-          {openDemo && (
-            <Button
-              onPress={async () => {
-                await openDemo();
-                void navigate(paths.budget());
-              }}
-            >
-              {t('Try the demo')}
+        <div className={startClass}>
+          <div className={wordsClass}>
+            <Heading level={1} isLight>
+              {t('Welcome to Actual')}
+            </Heading>
+            <Text tone="mid" weight="medium">
+              {t('Your finances, made simple.')}
+            </Text>
+            <Text size="small" tone="soft">
+              {t('An unofficial redesign, on sample data.')}
+            </Text>
+          </div>
+          <ActionRow>
+            <Button variant="main" href={paths.newBudget()}>
+              {t('Start budgeting')}
             </Button>
-          )}
-          <Button href={paths.server()}>{t('Connect to a server')}</Button>
-        </ActionRow>
-      </div>
-      <Inline gap={16} justify="center">
-        <Text tone="dim" weight="medium">
-          {t('Coming from another app?')}
-        </Text>
-        <TextLink onPress={() => importBudget.open()}>
-          {t('Import my budget')}
-        </TextLink>
-      </Inline>
+            {openDemo && (
+              <Button
+                onPress={async () => {
+                  await openDemo();
+                  void navigate(paths.budget());
+                }}
+              >
+                {t('Try the demo')}
+              </Button>
+            )}
+            <Button href={paths.server()}>{t('Connect to a server')}</Button>
+          </ActionRow>
+        </div>
+        <Inline gap={16} justify="center">
+          <Text tone="dim" weight="medium">
+            {t('Coming from another app?')}
+          </Text>
+          <TextLink onPress={() => importBudget.open()}>
+            {t('Import my budget')}
+          </TextLink>
+        </Inline>
+      </Arrival>
       <ImportDialog />
     </main>
   );

@@ -2,7 +2,6 @@ import { Route, Routes } from 'react-router';
 
 import {
   cleanup,
-  configure,
   fireEvent,
   screen,
   waitFor,
@@ -57,11 +56,7 @@ async function choose(
   await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
 }
 
-// A whole page takes a while when the machine is busy.
-const PAGE_TEST_TIME = 30_000;
-configure({ asyncUtilTimeout: 5000 });
-
-describe('AccountPage', { timeout: PAGE_TEST_TIME }, () => {
+describe('AccountPage', () => {
   afterEach(cleanup);
 
   it('adds a transfer to both accounts and changes both', async () => {

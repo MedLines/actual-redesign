@@ -2,6 +2,7 @@ import { useRef, type ReactNode } from 'react';
 
 import { css } from '@emotion/css';
 
+import { putAside } from '../internal/styles';
 import { TableCells, type Cells } from '../internal/TableCells';
 import { useTable } from '../internal/tableContext';
 import { media, theme } from '../theme';
@@ -87,7 +88,7 @@ const rowClass = css({
   },
   [media.phone]: { columnGap: space[8] },
 });
-const dimmedClass = css({ '& > [role="cell"]': { opacity: 0.5 } });
+const dimmedClass = css(putAside);
 const dividerClass = css({
   '&::before': {
     content: '""',
@@ -137,6 +138,7 @@ export function TableRow({
     <>
       <div
         role="row"
+        data-moves="row"
         data-upcoming={kind === 'upcoming' || undefined}
         aria-selected={selection?.isSelected || isCurrent}
         className={`${rowClass} ${looks[look]} ${rows === 'large' ? largeClasses[look] : ''} ${kinds[kind]} ${kind === 'total' && look === 'report' ? sumLineClass : ''} ${isDimmed ? dimmedClass : ''} ${hasDivider ? dividerClass : ''}`}

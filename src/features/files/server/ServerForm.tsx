@@ -51,9 +51,7 @@ export function ServerForm({ server }: { server: ServerStatus }) {
         <Stack gap={16}>
           <Text as="p" tone="mid">
             {hasServer
-              ? t(
-                  'You are logged out of the old server and log in to this one.',
-                )
+              ? t('Connecting to another server signs you out of this one.')
               : t(
                   'A server keeps your budgets in sync between devices. You run it yourself.',
                 )}

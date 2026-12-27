@@ -92,19 +92,26 @@ export function useExpectedPayments({ until }: { until: string }) {
 }
 
 /** The next dates of a recurrence, to show while it is being set up. */
-export function useScheduleDates(date: string | RecurConfig, count = 4) {
+export function useScheduleDates(
+  date: string | RecurConfig,
+  count = 4,
+  start?: string,
+) {
   return useSourceQuery<string[]>({
-    key: ['schedule-dates', date, count],
+    key: ['schedule-dates', date, count, start],
     kinds: [],
-    read: source => source.getScheduleDates(date, { count }),
+    read: source => source.getScheduleDates(date, { count, start }),
   });
 }
 
-/** Payments in the past that repeat and have no schedule yet. */
-export function useDiscoveredSchedules() {
-  return useSourceQuery<DiscoveredSchedule[]>({
-    key: ['discovered-schedules'],
-    kinds: ['transactions', 'schedules', 'rules', 'accounts'],
-    read: source => source.discoverSchedules(),
-  });
+/** Payments in the past that repeat and have no schedule yet. It goes through the whole history, so only ask when it shows. */
+export function useDiscoveredSchedules({ enabled }: { enabled: boolean }) {
+  return useSourceQuery<DiscoveredSchedule[]>(
+    {
+      key: ['discovered-schedules'],
+      kinds: ['transactions', 'schedules', 'rules', 'accounts'],
+      read: source => source.discoverSchedules(),
+    },
+    { enabled },
+  );
 }

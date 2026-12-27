@@ -71,6 +71,7 @@ export function PhoneExpenseGroup({
               spent: short(0 - category.spent),
             })}
             amount={category.balance}
+            amountPlace={`${month}/${category.id}`}
             amountTone={
               category.balance < 0 && !isPlanned ? 'plain' : 'balance'
             }

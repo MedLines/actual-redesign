@@ -57,24 +57,28 @@ export function TableEditRow({
     onSubmit();
   };
   return (
-    <form
-      className={formClass}
-      aria-label={label}
-      noValidate
-      onSubmit={submit}
-      onKeyDown={event => {
-        if (event.key === 'Escape' && !event.defaultPrevented) onCancel();
-      }}
-    >
-      <div
-        role="row"
-        className={fieldsClass}
-        style={{ gridTemplateColumns: editTemplateOf(columns) }}
-      >
-        <TableCells cells={cells} />
+    <div role="row">
+      <div role="cell">
+        <form
+          className={formClass}
+          aria-label={label}
+          noValidate
+          onSubmit={submit}
+          onKeyDown={event => {
+            if (event.key === 'Escape' && !event.defaultPrevented) onCancel();
+          }}
+        >
+          <div
+            data-row-fields
+            className={fieldsClass}
+            style={{ gridTemplateColumns: editTemplateOf(columns) }}
+          >
+            <TableCells cells={cells} areFields />
+          </div>
+          {children}
+          <div className={actionsClass}>{actions}</div>
+        </form>
       </div>
-      {children}
-      <div className={actionsClass}>{actions}</div>
-    </form>
+    </div>
   );
 }

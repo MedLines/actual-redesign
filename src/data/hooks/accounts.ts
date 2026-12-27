@@ -9,13 +9,13 @@ import { useSourceQuery } from './BudgetSourceContext';
 import type { SourceQuery } from './ReadCache';
 import { accountsRead, transactionsRead } from './reads';
 
-const accountGroupsRead: SourceQuery<AccountGroup[]> = {
+export const accountGroupsRead: SourceQuery<AccountGroup[]> = {
   key: ['account-groups'],
   kinds: ['accounts'],
   read: source => source.getAccountGroups(),
 };
 
-const accountBalancesRead: SourceQuery<Map<string, AccountTotals>> = {
+export const accountBalancesRead: SourceQuery<Map<string, AccountTotals>> = {
   key: ['account-balances'],
   kinds: ['transactions'],
   read: async (_, reads) => totalsByAccount(await reads.get(transactionsRead)),

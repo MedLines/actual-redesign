@@ -7,7 +7,6 @@ import {
   CalendarGridBody,
   CalendarGridHeader,
   CalendarHeaderCell,
-  Heading,
 } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 
@@ -165,9 +164,7 @@ export function Calendar({
           aria-expanded={picksMonth}
           onPress={() => setPicksMonth(!picksMonth)}
         >
-          <Heading level={2} className={css({ font: 'inherit' })}>
-            {picksMonth ? yearOf(month) : formatMonth(month, 'MMMM yyyy')}
-          </Heading>
+          {picksMonth ? yearOf(month) : formatMonth(month, 'MMMM yyyy')}
           <Icon name="chevron-down" size={14} />
         </Button>
         <Button

@@ -188,7 +188,11 @@ export function AccountItem({
     </>
   );
   if (hasOwnFold && !isCollapsed) {
-    return <div className={className}>{content}</div>;
+    return (
+      <div className={className} data-mark={isCurrent || undefined}>
+        {content}
+      </div>
+    );
   }
   const item =
     href === undefined ? (
@@ -196,7 +200,7 @@ export function AccountItem({
         {content}
       </Button>
     ) : (
-      <Link className={className} {...link}>
+      <Link className={className} data-mark={isCurrent || undefined} {...link}>
         {content}
       </Link>
     );

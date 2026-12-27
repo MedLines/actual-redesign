@@ -51,7 +51,17 @@ const titleClass = css({
   minWidth: 0,
   // A name someone chose can be long. It is cut, and the actions stay.
   maxWidth: '60%',
-  [media.phone]: { flex: '1 1 0', maxWidth: 'none' },
+  // A phone gives a long one two lines before it cuts.
+  [media.phone]: {
+    flex: '1 1 0',
+    maxWidth: 'none',
+    '& > h1': {
+      display: '-webkit-box',
+      WebkitBoxOrient: 'vertical',
+      WebkitLineClamp: 2,
+      whiteSpace: 'normal',
+    },
+  },
 });
 const titleActionClass = css({ flex: 'none', marginLeft: `-${space[8]}` });
 const besideClass = css({

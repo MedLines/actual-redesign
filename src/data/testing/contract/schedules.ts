@@ -177,6 +177,21 @@ export function describeSchedules(open: OpenEmptyBudget): void {
       ]);
     });
 
+    it('link no more payments once they are over', async () => {
+      const { source, today, checking } = budget;
+      const id = await source.createSchedule({ ...schedule, date: today });
+      const payment = {
+        date: today,
+        amount: schedule.amount as number,
+        payee: schedule.payee,
+      };
+      const { schedule: linked } = await source.runRules(checking, payment);
+      expect(linked).toBe(id);
+      await source.updateSchedule(id, { completed: true });
+      const after = await source.runRules(checking, payment);
+      expect(after.schedule).toBeNull();
+    });
+
     it('have a name of their own', async () => {
       const { source } = budget;
       await source.createSchedule(schedule);

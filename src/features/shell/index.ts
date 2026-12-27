@@ -1,5 +1,5 @@
 export { MorePage } from './MorePage';
-export { releasesLink } from './help/helpLinks';
+export { actualLink, releasesLink } from './help/helpLinks';
 export { Shell } from './Shell';
 export {
   canHidePage,

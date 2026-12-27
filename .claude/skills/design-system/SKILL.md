@@ -126,3 +126,11 @@ A page on a phone, `PhonePage`:
   </PageLayout>
 </AppFrame>
 ```
+
+## Movement
+
+Screens write none. `src/design-system/internal/movement` compares the page before a press with the page after it and moves what changed, from what the parts say about themselves: a row, a card, a column, a page.
+
+- What a `Segmented` or a pair of arrows changes goes in `Switched`, with its place among the choices as `order`.
+- Money that goes from one amount to another: give both `Amount`s a `place` and call `sendMoney`.
+- Nothing moves on the first load, while typing, with the keyboard (only figures and bars do), or for people who ask their computer for less movement. Nothing waits for a movement to end.

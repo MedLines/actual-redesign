@@ -11,18 +11,9 @@ import { readSubject, withSubject } from './summarySubject';
 import { SummaryView } from './SummaryView';
 
 import type { SummaryMeta } from '@/data';
-import { Divider, theme } from '@/design-system';
 
-const centerClass = css({
-  display: 'flex',
-  flex: 1,
-  flexDirection: 'column',
-  justifyContent: 'center',
-  gap: theme.space[20],
-  width: '100%',
-  maxWidth: '265px',
-  margin: '0 auto',
-});
+// Short lines, so a name stays close to its amount.
+const factsClass = css({ maxWidth: '320px' });
 
 export function SummaryPage({
   meta,
@@ -59,9 +50,8 @@ export function SummaryPage({
       settings={<SummarySettings meta={meta} onChange={onChange} />}
       explanation={explanations[meta.content?.type ?? 'sum']}
     >
-      <div className={centerClass}>
-        <SummaryView meta={meta} size="page" />
-        <Divider />
+      <SummaryView meta={meta} size="page" />
+      <div className={factsClass}>
         <SummaryFacts meta={meta} />
       </div>
     </ReportLayout>

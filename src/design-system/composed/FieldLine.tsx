@@ -3,15 +3,17 @@ import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 
 import { Text } from '../primitives/Text';
-import { theme } from '../theme';
+import { media, theme } from '../theme';
 
-const { size } = theme;
+const { size, space } = theme;
 
 type FieldLineProps = {
   /** One or two words before the fields, `Every`. Leave it out on a line that goes on from the one above. */
   label?: string;
   /** One or two fields with `isLabelHidden`, or a small `Button`. */
   children: ReactNode;
+  /** Two fields with long words stand under each other on a phone. */
+  stacksOnPhone?: boolean;
   /** At the end, an `IconButton` with `size="row"` that takes the line away. */
   end?: ReactNode;
 };
@@ -35,8 +37,17 @@ const fieldsClass = css({
   },
 });
 
+const stackedClass = css({
+  [media.phone]: { rowGap: space[8], '& > *': { gridColumn: '1 / -1' } },
+});
+
 /** One line of a `FieldPanel`. */
-export function FieldLine({ label, children, end }: FieldLineProps) {
+export function FieldLine({
+  label,
+  children,
+  stacksOnPhone = false,
+  end,
+}: FieldLineProps) {
   return (
     <div className={lineClass}>
       <span>
@@ -46,7 +57,9 @@ export function FieldLine({ label, children, end }: FieldLineProps) {
           </Text>
         )}
       </span>
-      <div className={fieldsClass}>{children}</div>
+      <div className={`${fieldsClass} ${stacksOnPhone ? stackedClass : ''}`}>
+        {children}
+      </div>
       {end}
     </div>
   );

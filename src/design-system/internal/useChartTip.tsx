@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useState,
   type FocusEvent,
   type PointerEvent,
@@ -25,12 +26,25 @@ const tipClass = css({
   transform: 'translate(-50%, calc(-100% - 8px))',
 });
 
-type Tip = { text: string; x: number; y: number };
+type Tip = { mark: Element; text: string; x: number; y: number };
 const edge = 96;
+
+/** What a mark says and where it stands, as it is drawn now. */
+function readTip(mark: Element): Tip {
+  const box = mark.getBoundingClientRect();
+  const middle = box.left + box.width / 2;
+  return {
+    mark,
+    text: mark.getAttribute('data-tip') ?? '',
+    x: Math.min(window.innerWidth - edge, Math.max(edge, middle)),
+    y: Math.max(48, box.top),
+  };
+}
 
 /** One tip for a whole chart. It stands above the mark you point at, and never past the edge of the window. */
 export function useChartTip(): {
   tipFor: (text: string) => {
+    'data-tip': string;
     onPointerEnter: (event: PointerEvent) => void;
     onPointerLeave: () => void;
     onFocus: (event: FocusEvent) => void;
@@ -39,21 +53,34 @@ export function useChartTip(): {
   tip: ReactNode;
 } {
   const [tip, setTip] = useState<Tip | null>(null);
-  const show = (text: string, element: Element) => {
-    const mark = element.getBoundingClientRect();
-    const middle = mark.left + mark.width / 2;
-    setTip({
-      text,
-      x: Math.min(window.innerWidth - edge, Math.max(edge, middle)),
-      y: Math.max(48, mark.top),
+  const mark = tip?.mark;
+  // The page may change under a pointer that rests on it, and no event tells.
+  useEffect(() => {
+    if (!mark) return;
+    const observer = new MutationObserver(() => {
+      setTip(shown => {
+        const now = mark.isConnected ? readTip(mark) : null;
+        const isSame =
+          now?.text === shown?.text &&
+          now?.x === shown?.x &&
+          now?.y === shown?.y;
+        return isSame ? shown : now;
+      });
     });
-  };
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ['data-tip'],
+    });
+    return () => observer.disconnect();
+  }, [mark]);
   const hide = () => setTip(null);
   return {
     tipFor: text => ({
-      onPointerEnter: event => show(text, event.currentTarget),
+      'data-tip': text,
+      onPointerEnter: event => setTip(readTip(event.currentTarget)),
       onPointerLeave: hide,
-      onFocus: event => show(text, event.currentTarget),
+      onFocus: event => setTip(readTip(event.currentTarget)),
       onBlur: hide,
     }),
     tip:

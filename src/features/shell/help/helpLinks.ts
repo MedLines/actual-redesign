@@ -21,3 +21,5 @@ export function documentationLink(pathname: string): string {
   const page = pagesWithHelp.find(([path]) => pathname.startsWith(path))?.[1];
   return `${DOCS}${page ?? ''}`;
 }
+/** The app this is a redesign of. */
+export const actualLink = 'https://actualbudget.org';

@@ -28,9 +28,13 @@ export function useBesideAnchor(
       // The veil ends where the scrollbar of the page starts.
       const room = box.parentElement?.clientWidth ?? window.innerWidth;
       const furthest = room - width - margin;
+      // It grows out of what opened it.
+      const fromLeft = anchor.left + anchor.width / 2;
+      const boxLeft = Math.max(margin, Math.min(anchor.left, furthest));
+      box.style.transformOrigin = `${fromLeft - boxLeft}px ${top === above ? '100%' : '0'}`;
       box.dataset.beside = '';
       box.style.top = `${Math.max(margin, Math.min(top, lowest))}px`;
-      box.style.left = `${Math.max(margin, Math.min(anchor.left, furthest))}px`;
+      box.style.left = `${boxLeft}px`;
     });
     return () => cancelAnimationFrame(frame);
   }, [boxRef, anchorRef, isOpen]);

@@ -107,6 +107,24 @@ describe('the order of rules', () => {
     });
   });
 
+  it('lets a payee win over the name an earlier rule gave', () => {
+    const rules = [
+      rule('name', {
+        stage: 'pre',
+        conditions: importedShell,
+        actions: [{ op: 'set', field: 'payee_name', value: 'Fuel stop' }],
+      }),
+      rule('payee', {
+        conditions: importedShell,
+        actions: [{ op: 'set', field: 'payee', value: 'shell' }],
+      }),
+    ];
+    expect(runRules(draft, rules, context)).toMatchObject({
+      payee: 'shell',
+      payee_name: null,
+    });
+  });
+
   it('never runs a rule without conditions', () => {
     const always = rule('always', { actions: [setCategory('fuel')] });
     expect(runRules(draft, [always], context).category).toBeNull();

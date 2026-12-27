@@ -1,6 +1,6 @@
 import { useAddressState } from '@/navigation';
 
-const spendingViews = ['so-far', 'days', 'biggest', 'months'] as const;
+export const spendingViews = ['so-far', 'days', 'biggest', 'months'] as const;
 
 export type SpendingView = (typeof spendingViews)[number];
 

@@ -25,6 +25,7 @@ const popoverClass = css({
   boxShadow: theme.shadow.near,
   outline: 'none',
   overflow: 'hidden',
+  transformOrigin: 'var(--trigger-anchor-point)',
   '&[data-entering]': motion.dialogIn,
   '&[data-exiting]': motion.dialogOut,
 });

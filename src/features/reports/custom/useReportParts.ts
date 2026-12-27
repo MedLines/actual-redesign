@@ -19,13 +19,14 @@ export function useReportParts(report: NewCustomReport) {
   const { setDevicePreferences } = usePreferenceActions();
   const { graphType, groupBy, mode } = report;
   const isOverTime = mode === 'time' && groupBy !== 'Interval';
+  const isShares = mode === 'total' && graphType === 'DonutGraph';
   const isRows = graphType === 'BarGraph' || graphType === 'TableGraph';
   const parts: { id: PartOfPage; label: string; isOffered: boolean }[] = [
     { id: 'reportsViewSummary', label: t('Summary'), isOffered: true },
     {
       id: 'reportsViewLegend',
       label: t('Legend'),
-      isOffered: isOverTime && !isRows,
+      isOffered: (isOverTime && !isRows) || isShares,
     },
     // Rows say their amounts already.
     {

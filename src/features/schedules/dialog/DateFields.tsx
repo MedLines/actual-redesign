@@ -11,7 +11,7 @@ import {
 } from './scheduleDates';
 import type { ScheduleFieldsProps } from './ScheduleFields';
 
-import { DateField, Grid, Inline, Select, Text } from '@/design-system';
+import { DateField, Grid, Select } from '@/design-system';
 
 export function DateFields({ form, problems, onChange }: ScheduleFieldsProps) {
   const { t } = useTranslation();
@@ -76,25 +76,19 @@ export function DateFields({ form, problems, onChange }: ScheduleFieldsProps) {
         />
       )}
       {!isOnce && (
-        <>
-          <Grid columns={2} phoneColumns={2}>
-            <Inline>
-              <Text weight="medium">{t('On a weekend')}</Text>
-            </Inline>
-            <Select
-              label={t('On a weekend')}
-              isLabelHidden
-              value={form.weekend}
-              options={[
-                { id: 'keep', label: t('Keep the date') },
-                { id: 'before', label: t('Move to Friday') },
-                { id: 'after', label: t('Move to Monday') },
-              ]}
-              onChange={weekend => onChange({ weekend })}
-            />
-          </Grid>
-          {recurrence && <NextDates recurrence={recurrence} />}
-        </>
+        <Select
+          label={t('On a weekend')}
+          value={form.weekend}
+          options={[
+            { id: 'keep', label: t('Keep the date') },
+            { id: 'before', label: t('Move to Friday') },
+            { id: 'after', label: t('Move to Monday') },
+          ]}
+          onChange={weekend => onChange({ weekend })}
+        />
+      )}
+      {!isOnce && recurrence && (
+        <NextDates recurrence={recurrence} from={isCustom ? null : form.date} />
       )}
     </>
   );

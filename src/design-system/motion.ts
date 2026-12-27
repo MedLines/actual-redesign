@@ -2,7 +2,11 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
 
 import { keyframes } from '@emotion/css';
 
+import { play as move } from './internal/movement/play';
+import { hasInteracted, wasPressed } from './internal/movement/watch';
 import { media, theme } from './theme';
+
+export { prefersLessMotion } from './internal/movement/play';
 
 /**
  * All movement in the app. Only `transform` and `opacity` move, nothing waits
@@ -17,6 +21,9 @@ const scaleOut = keyframes({ to: { opacity: 0, transform: 'scale(0.99)' } });
 const riseIn = keyframes({ from: { transform: 'translateY(100%)' } });
 const sinkOut = keyframes({ to: { transform: 'translateY(100%)' } });
 const lift = keyframes({ from: { opacity: 0, transform: 'translateY(16px)' } });
+const arrive = keyframes({
+  from: { opacity: 0, transform: 'translateY(12px)' },
+});
 const drop = keyframes({ to: { opacity: 0, transform: 'translateY(8px)' } });
 const digitInUp = keyframes({
   from: { opacity: 0, transform: 'translateY(70%)' },
@@ -54,6 +61,14 @@ const play = (
   [media.lessMotion]: { animation: 'none' },
 });
 
+const after = (time: number) => ({ animationDelay: `${time}ms` });
+
+/** Digits wait for money that is still on its way. See `sendMoney`. */
+const whenItArrives = (movement: ReturnType<typeof play>) => ({
+  ...movement,
+  animationDelay: 'var(--roll-delay, 0ms)',
+});
+
 export const motion = {
   whileMoreBefore: {
     animation: `${goneAtStart} linear both`,
@@ -89,14 +104,20 @@ export const motion = {
   tint: {
     transition: `background-color ${duration.fast} ${ease.out}, color ${duration.fast} ${ease.out}`,
   },
-  /** What is loading breathes, until it is there. */
+  /** What is loading breathes, until it is there. Most of it is there at once, so this waits a moment and never just flashes. */
   pulse: {
-    animation: `${pulse} ${duration.breath} ${ease.move} infinite`,
+    animation: `${fadeIn} ${duration.fast} ${ease.out} ${duration.move} both, ${pulse} ${duration.breath} ${ease.move} ${duration.sheet} infinite`,
     [media.lessMotion]: { animation: 'none' },
   },
   turn: {
     animation: `${turn} ${duration.turn} linear infinite`,
     [media.lessMotion]: { animation: 'none' },
+  },
+  /** The parts of the first page someone sees, one just after the other. */
+  arrive: {
+    '& > *': play(arrive, 'sheet', 'sheet'),
+    '& > :nth-child(2)': after(60),
+    '& > :nth-child(n + 3)': after(120),
   },
   fadeIn: play(fadeIn, 'fast'),
   fadeOut: play(fadeOut, 'fast'),
@@ -107,38 +128,22 @@ export const motion = {
   sheetOut: play(sinkOut, 'move', 'sheet'),
   toastIn: play(lift, 'move'),
   toastOut: play(drop, 'fast'),
-  digitInUp: play(digitInUp, 'move'),
-  digitOutUp: play(digitOutUp, 'move'),
-  digitInDown: play(digitInDown, 'move'),
-  digitOutDown: play(digitOutDown, 'move'),
+  digitInUp: whenItArrives(play(digitInUp, 'move')),
+  digitOutUp: whenItArrives(play(digitOutUp, 'move')),
+  digitInDown: whenItArrives(play(digitInDown, 'move')),
+  digitOutDown: whenItArrives(play(digitOutDown, 'move')),
 } as const;
 
-/** Whether the person asked their computer for less movement. */
-export function prefersLessMotion(): boolean {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
+/** The bar of a row when its column comes back for another month, so it goes on from there. */
+const lengthInRow = new WeakMap<Element, number>();
 
-// Nothing plays on the first load, so charts only grow in after a first press or key.
-let hasInteracted = false;
-if (typeof window !== 'undefined') {
-  const note = () => {
-    hasInteracted = true;
-  };
-  window.addEventListener('pointerdown', note, { capture: true, once: true });
-  window.addEventListener('keydown', note, { capture: true, once: true });
-}
-
-let timing: KeyframeAnimationOptions | undefined;
-/** Read once: to ask again for every bar makes the browser work out the whole page each time. */
-function moveTiming(): KeyframeAnimationOptions {
-  if (!timing) {
-    const style = getComputedStyle(document.documentElement);
-    timing = {
-      duration: parseFloat(style.getPropertyValue('--duration-move')),
-      easing: style.getPropertyValue('--ease-move') || 'ease-out',
-    };
-  }
-  return timing;
+/** Bars of a chart start one just after the other. All of them are there within half a second. */
+function delayOf(element: Element): number {
+  const slot = element.closest('[data-slot], li, [role="row"]');
+  const slots = slot?.parentElement?.children;
+  if (!slot || !slots) return 0;
+  const step = Math.min(14, 200 / slots.length);
+  return Math.min(200, Array.prototype.indexOf.call(slots, slot) * step);
 }
 
 /**
@@ -150,19 +155,43 @@ export function useLengthMotion(
   length: number,
   axis: 'X' | 'Y' = 'X',
 ): void {
-  const previous = useRef(hasInteracted ? 0 : length);
+  const previous = useRef<number | null>(null);
   useLayoutEffect(() => {
-    const from = previous.current;
-    previous.current = length;
     const element = ref.current;
-    if (!element || from === length || length === 0 || prefersLessMotion())
-      return;
-    element.animate?.(
-      [
-        { transform: `scale${axis}(${from / length})` },
-        { transform: `scale${axis}(1)` },
-      ],
-      moveTiming(),
+    const row = element?.closest('[role="row"]');
+    const isNew = previous.current === null;
+    const known = row ? lengthInRow.get(row) : undefined;
+    const from = previous.current ?? known ?? (hasInteracted() ? 0 : length);
+    previous.current = length;
+    if (row) lengthInRow.set(row, length);
+    if (!element || from === length || length === 0) return;
+    move(
+      element,
+      { transform: `scale${axis}(${from / length})` },
+      { transform: `scale${axis}(1)` },
+      isNew && from === 0
+        ? { time: 'grow', delay: delayOf(element) }
+        : { curve: 'move' },
     );
   }, [ref, length, axis]);
+}
+
+let popping = 0;
+
+/** A check that was just set pops. Several at once go one after the other. */
+export function usePop(ref: RefObject<Element | null>, state: string): void {
+  const previous = useRef(state);
+  useLayoutEffect(() => {
+    if (previous.current === state) return;
+    previous.current = state;
+    if (!ref.current || !wasPressed()) return;
+    if (popping === 0) requestAnimationFrame(() => (popping = 0));
+    const delay = Math.min(popping++, 14) * 24;
+    move(
+      ref.current,
+      { transform: 'scale(0.5)' },
+      { transform: 'none' },
+      { curve: 'pop', delay },
+    );
+  }, [ref, state]);
 }

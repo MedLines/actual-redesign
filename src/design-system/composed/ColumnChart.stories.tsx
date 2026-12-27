@@ -74,3 +74,40 @@ export const WithValues: Story = {
   ...Balance,
   args: { ...Balance.args, areValuesShown: true },
 };
+
+/** Every day of a year: too many to stand apart, so they read as one shape. */
+export const EveryDay: Story = {
+  args: {
+    label: 'Net worth over time',
+    columns: Array.from({ length: 365 }, (_, index) => ({
+      id: String(index),
+      label: `Day ${index + 1}`,
+      axisLabel: index % 60 === 4 ? `Day ${index + 1}` : undefined,
+      value: 1300000 + index * 1500 - (index % 30) * 4000,
+    })),
+  },
+};
+/** A name that does not fit ends in …, and the tip has it in full. */
+export const LongNames: Story = {
+  args: {
+    label: 'Amounts of the report',
+    columns: [
+      'Rent',
+      'Groceries',
+      'Eating out',
+      'Lunch at work',
+      'Electricity',
+      'Home insurance',
+      'Getting around',
+      'Presents and cards',
+      'Clothes',
+      'Internet',
+      'Bus pass',
+    ].map((name, index) => ({
+      id: name,
+      label: name,
+      axisLabel: name,
+      value: 744000 / (index + 1),
+    })),
+  },
+};

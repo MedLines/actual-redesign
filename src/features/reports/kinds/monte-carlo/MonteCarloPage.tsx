@@ -21,7 +21,7 @@ export function MonteCarloPage({
       frame={frame}
       settings={<MonteCarloSettings meta={meta} onChange={onChange} />}
       explanation={t(
-        'We play out many futures with good and bad years for your savings. Each tick is one in a hundred of them. Full ones still have money after {{count}} years.',
+        'We play out many futures with good and bad years for your savings. Each tick is one in a hundred of them. Full ones still have money after {{count}} years. What you spend and put away is in the money of today.',
         {
           count: meta.years ?? 30,
           defaultValue_one:

@@ -9,7 +9,7 @@ import {
   usePreferenceActions,
 } from '@/data';
 import { SettingRow, Switch, Text, TextLink } from '@/design-system';
-import { releasesLink } from '@/features/shell';
+import { actualLink, releasesLink } from '@/features/shell';
 
 /** The version, and the names under which support finds this budget. */
 export function AboutSection() {
@@ -29,6 +29,16 @@ export function AboutSection() {
   };
   return (
     <SettingsSection id="about" title={t('About')}>
+      <SettingRow
+        label={t('An unofficial redesign of Actual')}
+        description={t(
+          'It runs on sample data. Don’t keep your real money in it.',
+        )}
+      >
+        <TextLink href={actualLink} isExternal size="small">
+          {t('The real Actual')}
+        </TextLink>
+      </SettingRow>
       <SettingRow
         label={t('Version {{version}}', { version: current })}
         description={newest()}

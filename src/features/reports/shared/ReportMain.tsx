@@ -7,8 +7,8 @@ import { Card, theme } from '@/design-system';
 type ReportMainProps = {
   /** Above the report: on a phone its period and filters, and the filters that are on. */
   above?: ReactNode;
-  /** Without figures under it, the card takes the height of the page. */
-  hasFigures: boolean;
+  /** The card takes the height of the page, when no figures stand under it. */
+  isStretched: boolean;
   /** The number and the chart. */
   children: ReactNode;
 };
@@ -27,11 +27,11 @@ const contentClass = css({
 });
 
 /** The first card on the page of a report, with what narrows it down above it. */
-export function ReportMain({ above, hasFigures, children }: ReportMainProps) {
+export function ReportMain({ above, isStretched, children }: ReportMainProps) {
   return (
     <div className={mainClass}>
       {above}
-      <Card isStretched={!hasFigures}>
+      <Card isStretched={isStretched}>
         <div className={contentClass}>{children}</div>
       </Card>
     </div>

@@ -46,13 +46,17 @@ export function BalanceForecastView({
           <>
             <AmountSummary
               title={t('Lowest balance')}
-              isTitleShown={false}
+              isTitleShown={size === 'page'}
               value={lowest.balance}
               tone="negative"
               detail={
                 lowest.balance < 0
-                  ? t('lowest, on {{day}}. Move money before then', values)
-                  : t('lowest, on {{day}}', values)
+                  ? size === 'page'
+                    ? t('on {{day}}. Move money before then', values)
+                    : t('lowest, on {{day}}. Move money before then', values)
+                  : size === 'page'
+                    ? t('on {{day}}', values)
+                    : t('lowest, on {{day}}', values)
               }
             />
             <ColumnChart

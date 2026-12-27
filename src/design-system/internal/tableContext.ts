@@ -24,17 +24,20 @@ export const columnWidths = {
   bar: 'clamp(40px, 38.6cqi - 142px, 133px)',
   barNarrow: 'minmax(32px, 0.4fr)',
   equal: 'minmax(0, 1fr)',
+  /** Only for a `report`, where one long amount makes the column wider in every row: numbers that share the width, and numbers in many columns. */
+  figure: 'minmax(max-content, 1fr)',
+  figureNarrow: 'minmax(52px, max-content)',
 } as const;
 
-/** Rows wider than the table each measure themselves, so the names need one width for all of them. */
-const scrollingName = 'clamp(120px, 25cqi, 150px)';
+/** While figures scroll sideways, the names keep this much. */
+const scrollingName = 'minmax(120px, 1fr)';
 
-/** Figures in a narrow card take the room they need. Other tables have fields in their cells, which would take too much. */
-const growingAmounts = new Set(['amount', 'amountWide', 'amountNarrow']);
-const reportWidth = (width: keyof typeof columnWidths) =>
-  growingAmounts.has(width)
-    ? `minmax(${columnWidths[width]}, max-content)`
-    : columnWidths[width];
+/** Figures take the room they need. Other tables have fields in their cells, which would take too much. */
+const reportWidths: Partial<Record<keyof typeof columnWidths, string>> = {
+  amount: 'minmax(80px, max-content)',
+  amountWide: 'minmax(80px, max-content)',
+  amountNarrow: 'minmax(64px, max-content)',
+};
 
 /** In a register the notes give way before the payee and the category do. */
 const registerText = 'minmax(min(112px, 14.5cqi), 1.1fr)';
@@ -47,7 +50,9 @@ export const templateOf = (
   columns
     .map((column, index) => {
       if (isScrollable && index === 0) return scrollingName;
-      if (look === 'report' && !isScrollable) return reportWidth(column.width);
+      if (look === 'report') {
+        return reportWidths[column.width] ?? columnWidths[column.width];
+      }
       if (look === 'register' && column.width === 'text') return registerText;
       return columnWidths[column.width];
     })
@@ -81,7 +86,7 @@ export type TableRows = 'regular' | 'large';
 
 type TableContextValue = {
   columns: readonly TableColumn[];
-  /** Each column's width, for `grid-template-columns`. */
+  /** Each column's width, for `grid-template-columns`. In a `report` the table has the columns, and every row takes them over. */
   template: string;
   look: TableLook;
   rows: TableRows;

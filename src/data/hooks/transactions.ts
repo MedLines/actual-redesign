@@ -30,7 +30,7 @@ export function useTransactions(query: TransactionQuery = {}) {
   return useSourceQuery(transactionListRead(query));
 }
 
-const uncategorizedCountRead: SourceQuery<number> = {
+export const uncategorizedCountRead: SourceQuery<number> = {
   key: ['uncategorized-count'],
   kinds: ['transactions', ...filterContextRead.kinds],
   read: async (_, reads) => {

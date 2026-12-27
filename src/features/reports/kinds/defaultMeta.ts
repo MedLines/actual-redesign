@@ -25,16 +25,20 @@ export function defaultMeta(today: string, monthlySaving: number): ReportMetas {
       conditionsOp: 'and',
     },
     'budget-analysis': { timeFrame: lastMonths(12) },
-    sankey: { timeFrame: lastMonths(1), mode: 'spent' },
+    // Small categories as one, since a thin block has no room for its name.
+    sankey: {
+      timeFrame: lastMonths(1),
+      mode: 'spent',
+      categoryPercentage: 5,
+    },
     crossover: {
       estimatedReturn: 0.05,
       safeWithdrawalRate: 0.04,
       expectedContribution: monthlySaving,
     },
-    // Everything in the money of today, so prices do not rise.
     'monte-carlo': {
-      expectedReturnMean: 0.05,
-      inflationMean: 0,
+      expectedReturnMean: 0.06,
+      inflationMean: 0.025,
       annualContribution: 12 * monthlySaving,
       yearsUntilStart: 30,
     },

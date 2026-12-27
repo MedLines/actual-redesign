@@ -14,12 +14,18 @@ import {
   PageHeader,
   PageLayout,
   SettingRow,
+  Text,
   useIsPhone,
 } from '@/design-system';
 import { AppliedFilters, FilterMenu } from '@/features/transactions';
 
 /** Where a report stands: its name, and the page it was opened from. */
-export type ReportFrame = { title: string; backHref: string };
+export type ReportFrame = {
+  title: string;
+  /** What the chart or the method is called, when the title says it in other words. */
+  term?: string;
+  backHref: string;
+};
 
 type ReportLayoutProps = {
   frame: ReportFrame;
@@ -76,6 +82,14 @@ export function ReportLayout({
       header={
         <PageHeader
           title={frame.title}
+          beside={
+            frame.term &&
+            !isPhone && (
+              <Text tone="soft" weight="medium">
+                {frame.term}
+              </Text>
+            )
+          }
           backHref={frame.backHref}
           actions={
             !isPhone && (
@@ -103,7 +117,7 @@ export function ReportLayout({
       }
     >
       <ReportMain
-        hasFigures={hasFigures}
+        isStretched={!hasFigures}
         above={
           <>
             {isPhone && (

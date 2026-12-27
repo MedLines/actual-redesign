@@ -57,6 +57,7 @@ export function PartFields({
     <>
       <FieldLine
         label={t('Part {{number}}', { number })}
+        stacksOnPhone={method === 'remainder'}
         end={
           onRemove && (
             <IconButton
@@ -117,6 +118,7 @@ export function PartFields({
       {actions.map(action => (
         <FieldLine
           key={action.id}
+          stacksOnPhone
           end={
             <IconButton
               icon="close"

@@ -17,6 +17,7 @@ type IconProps = {
 
 const iconClass = css({ display: 'block', flex: 'none' });
 const turningClass = css(motion.turn);
+const foldingClass = css(motion.move);
 const angle = {
   none: undefined,
   left: 'rotate(-90deg)',
@@ -24,16 +25,11 @@ const angle = {
 };
 
 /** A drawing beside a word. It takes the colour of the text around it and says nothing to a screen reader. */
-export function Icon({
-  name,
-  size = 17,
-  turn = 'none',
-  isTurning = false,
-}: IconProps) {
+export function Icon({ name, size = 17, turn, isTurning = false }: IconProps) {
   return (
     <svg
-      className={`${iconClass} ${isTurning ? turningClass : ''}`}
-      style={{ transform: angle[turn] }}
+      className={`${iconClass} ${isTurning ? turningClass : ''} ${turn ? foldingClass : ''}`}
+      style={{ transform: turn && angle[turn] }}
       width={size}
       height={size}
       viewBox="0 0 24 24"

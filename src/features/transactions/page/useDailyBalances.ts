@@ -38,6 +38,9 @@ export function useDailyBalances(
       ),
     [view.id, accountId, scope, accounts],
   );
+  // Nothing more comes to an account that is closed.
+  const isClosed =
+    accounts?.find(({ id }) => id === accountId)?.closed ?? false;
   const { data: forecast } = useBalanceForecast({
     accounts: ids,
     monthsFromToday: 1,
@@ -59,9 +62,10 @@ export function useDailyBalances(
       return { date, balance, isExpected: false, payments: [] };
     });
     const ahead = forecast.points
+      .filter(() => !isClosed)
       .filter(({ date }) => date > today)
       .slice(0, after)
       .map(point => ({ ...point, isExpected: true }));
     return [...past, ...ahead];
-  }, [forecast, found, today, before, after]);
+  }, [forecast, found, today, before, after, isClosed]);
 }

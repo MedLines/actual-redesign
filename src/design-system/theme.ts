@@ -141,8 +141,15 @@ export const theme = {
     regular: 'var(--veil)',
     sheet: 'var(--veil-sheet)',
   },
-  duration: names('duration', ['fast', 'move', 'sheet', 'turn', 'breath']),
-  ease: names('ease', ['out', 'move', 'sheet']),
+  duration: names('duration', [
+    'fast',
+    'move',
+    'grow',
+    'sheet',
+    'turn',
+    'breath',
+  ]),
+  ease: names('ease', ['out', 'move', 'sheet', 'pop']),
 } as const;
 
 /** Widths where the layout changes. */

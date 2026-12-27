@@ -8,7 +8,7 @@ import {
   useBatch,
   useBudgetActions,
 } from '@/data';
-import { useFormat } from '@/design-system';
+import { sendMoney, useFormat } from '@/design-system';
 
 /** Where money comes from or goes to: a category, or `TO_BUDGET`. */
 export type Place = { id: string; name: string };
@@ -21,6 +21,10 @@ export function useMoneyMoves(month: string) {
   const { batchBudgetUpdates } = useBatch();
   const write = useWrite();
 
+  /** Where an amount stands on the page. Only one that is in sight can be seen to move. */
+  const send = (from: string, to: string, amount: number) =>
+    sendMoney(`${month}/${from}`, `${month}/${to}`, formatAmount(amount));
+
   const movedText = (amount: number, to: Place) =>
     t('{{amount}} moved to {{name}}', {
       amount: formatAmount(amount),
@@ -30,19 +34,28 @@ export function useMoneyMoves(month: string) {
   return {
     assign: (to: Place, amount: number) =>
       write(
-        () => actions.transferAvailable(month, amount, to.id),
+        () => {
+          send(TO_BUDGET, to.id, amount);
+          return actions.transferAvailable(month, amount, to.id);
+        },
         movedText(amount, to),
       ),
 
     transfer: (from: Place, to: Place, amount: number) =>
       write(
-        () => actions.transferBudget(month, amount, from.id, to.id),
+        () => {
+          send(from.id, to.id, amount);
+          return actions.transferBudget(month, amount, from.id, to.id);
+        },
         movedText(amount, to),
       ),
 
     cover: (category: Place, from: Place, amount: number) =>
       write(
-        () => actions.coverOverspending(month, category.id, from.id, amount),
+        () => {
+          send(from.id, category.id, amount);
+          return actions.coverOverspending(month, category.id, from.id, amount);
+        },
         t('{{amount}} moved from {{from}} to {{to}}', {
           amount: formatAmount(amount),
           from: from.name,
@@ -56,6 +69,7 @@ export function useMoneyMoves(month: string) {
         () =>
           batchBudgetUpdates(async () => {
             for (const { id, balance } of overspent) {
+              send(TO_BUDGET, id, 0 - balance);
               await actions.coverOverspending(
                 month,
                 id,
@@ -74,7 +88,10 @@ export function useMoneyMoves(month: string) {
 
     takeBack: (from: Place, amount: number) =>
       write(
-        () => actions.coverOverbudgeted(month, from.id, amount),
+        () => {
+          send(from.id, TO_BUDGET, amount);
+          return actions.coverOverbudgeted(month, from.id, amount);
+        },
         t('{{amount}} taken back from {{name}}', {
           amount: formatAmount(amount),
           name: from.name,

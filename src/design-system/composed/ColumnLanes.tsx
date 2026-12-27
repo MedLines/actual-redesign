@@ -1,7 +1,13 @@
 import { css } from '@emotion/css';
 
+import { ChartAxis } from '../internal/ChartAxis';
 import { ChartMark } from '../internal/ChartMark';
 import { ChartSlot } from '../internal/ChartSlot';
+import {
+  areColumnsJoined,
+  columnGap,
+  columnGapStyle,
+} from '../internal/columnGap';
 import { useChartTip } from '../internal/useChartTip';
 import { Amount } from '../primitives/Amount';
 import { useFormat } from '../primitives/FormatProvider';
@@ -9,7 +15,7 @@ import { PlainButton } from '../primitives/PlainButton';
 import { Text } from '../primitives/Text';
 import { theme, type Hue } from '../theme';
 
-const { color, space, text, weight } = theme;
+const { color, space } = theme;
 
 export type ColumnLane = {
   id: string;
@@ -51,31 +57,23 @@ const laneClass = css({
 });
 const plotClass = css({
   display: 'flex',
-  gap: space[4],
+  ...columnGap,
   height: 'calc(100% - 8px)',
   borderBottom: `1px solid ${color.line}`,
 });
 const axisClass = css({
   gridColumn: 2,
   '&&': { justifySelf: 'stretch' },
-  display: 'flex',
   alignSelf: 'start',
-  gap: space[4],
-  color: color.inkSoft,
-  fontSize: text.small,
-  '& > span': {
-    flex: '1 1 0',
-    minWidth: 0,
-    paddingTop: space[4],
-    textAlign: 'center',
-  },
+  minWidth: 0,
 });
-const currentClass = css({ color: color.ink, fontWeight: weight.medium });
 const markPosition = {
   position: 'absolute',
   bottom: 0,
   insetInline: '10%',
 } as const;
+
+const joinedPosition = { ...markPosition, insetInline: 0, borderRadius: 0 };
 
 /** A row of small columns for each category, each on its own scale, to see how several of them change. To compare their amounts use `BarList`. */
 export function ColumnLanes({
@@ -105,7 +103,7 @@ export function ColumnLanes({
             ) : (
               name
             )}
-            <div className={plotClass}>
+            <div className={plotClass} style={columnGapStyle(columns.length)}>
               {columns.map((column, index) => {
                 const value = item.values[index] ?? 0;
                 const words = `${item.label}, ${column.label}: ${formatAmount(value)}`;
@@ -120,7 +118,11 @@ export function ColumnLanes({
                       hue={item.hue}
                       length={Math.max(0, value) / highest}
                       direction="up"
-                      position={markPosition}
+                      position={
+                        areColumnsJoined(columns.length)
+                          ? joinedPosition
+                          : markPosition
+                      }
                     />
                   </ChartSlot>
                 );
@@ -141,14 +143,7 @@ export function ColumnLanes({
       })}
       <div className={laneClass} aria-hidden>
         <div className={axisClass}>
-          {columns.map(column => (
-            <span
-              key={column.id}
-              className={column.isCurrent ? currentClass : undefined}
-            >
-              {column.axisLabel}
-            </span>
-          ))}
+          <ChartAxis labels={columns} hasGaps />
         </div>
       </div>
       {tip}

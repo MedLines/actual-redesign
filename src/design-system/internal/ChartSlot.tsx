@@ -30,7 +30,7 @@ const insideClass = css({
 /** The place of one value in a chart: it takes the pointer over its whole height, and is a button when there is more to see. */
 export function ChartSlot({ label, tip, onPress, children }: ChartSlotProps) {
   return (
-    <span className={slotClass} {...tip}>
+    <span className={slotClass} data-slot {...tip}>
       {onPress ? (
         <PlainButton label={label} isFullWidth onPress={onPress}>
           <span className={insideClass}>{children}</span>

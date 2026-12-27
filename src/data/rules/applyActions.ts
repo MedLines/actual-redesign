@@ -31,9 +31,14 @@ function editNotes(
 function applyToWhole(draft: RuleDraft, action: RuleAction): RuleDraft {
   switch (action.op) {
     case 'set':
-      return action.field === 'payee_name'
-        ? { ...draft, payee: null, payee_name: action.value }
-        : { ...draft, [action.field]: action.value };
+      if (action.field === 'payee_name')
+        return { ...draft, payee: null, payee_name: action.value };
+      return {
+        ...draft,
+        [action.field]: action.value,
+        // A payee picked later wins over a name from an earlier rule.
+        ...(action.field === 'payee' && { payee_name: null }),
+      };
     case 'link-schedule':
       return { ...draft, schedule: action.value };
     case 'prepend-notes':

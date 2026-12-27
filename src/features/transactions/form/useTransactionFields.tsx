@@ -5,8 +5,8 @@ import { AccountPicker } from '../pickers/AccountPicker';
 import { PayeePicker } from '../pickers/PayeePicker';
 import { useTransactionNames } from '../shared/useTransactionNames';
 
-import { CategoryPlace } from './CategoryPlace';
 import { FormCategoryField } from './FormCategoryField';
+import { useNoCategoryWords } from './useNoCategoryWords';
 import type { TransactionForm } from './useTransactionForm';
 
 import { Checkbox, DateField, Field, Switch, TextField } from '@/design-system';
@@ -21,6 +21,7 @@ export function useTransactionFields(
 > {
   const { t } = useTranslation();
   const { categoryKind } = useTransactionNames();
+  const noCategoryWords = useNoCategoryWords();
   const { draft, errors, change, pick, commit } = form;
   const kind = categoryKind({
     account: draft.accountId ?? '',
@@ -50,9 +51,12 @@ export function useTransactionFields(
           onChange={categoryId => pick({ categoryId })}
         />
       ) : (
-        <Field label={t('Category')}>
-          <CategoryPlace kind={kind} />
-        </Field>
+        <TextField
+          label={t('Category')}
+          value={noCategoryWords[kind]}
+          isDisabled
+          onChange={() => undefined}
+        />
       ),
     account: (
       <AccountPicker

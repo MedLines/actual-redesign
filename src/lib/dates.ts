@@ -1,7 +1,5 @@
 import {
-  addDays as addDaysToDate,
   addMonths as addMonthsToDate,
-  differenceInCalendarDays,
   endOfWeek,
   format,
   isValid,
@@ -24,8 +22,23 @@ function toDate(day: string): Date {
   );
 }
 
+const twoDigits = (number: number) => String(number).padStart(2, '0');
+
 export function fromDate(date: Date): string {
-  return format(date, DAY);
+  return `${String(date.getFullYear()).padStart(4, '0')}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
+}
+
+const MS_IN_A_DAY = 86_400_000;
+
+/** Counts days without a clock, because long histories compare thousands of them. */
+function dayNumber(day: string): number {
+  return (
+    Date.UTC(
+      Number(day.slice(0, 4)),
+      Number(day.slice(5, 7)) - 1,
+      Number(day.slice(8, 10)),
+    ) / MS_IN_A_DAY
+  );
 }
 
 /** Whether the text is a day that exists, such as `2026-12-26`. */
@@ -36,7 +49,9 @@ export function isDay(text: string): boolean {
 }
 
 export function addDays(day: string, count: number): string {
-  return fromDate(addDaysToDate(toDate(day), count));
+  return new Date((dayNumber(day) + count) * MS_IN_A_DAY)
+    .toISOString()
+    .slice(0, 10);
 }
 
 /** Keeps the day of the month, or takes the last one of a shorter month. */
@@ -46,7 +61,7 @@ export function addMonthsToDay(day: string, count: number): string {
 
 /** How many days `later` is after `earlier`, negative when it is before. */
 export function daysBetween(earlier: string, later: string): number {
-  return differenceInCalendarDays(toDate(later), toDate(earlier));
+  return dayNumber(later) - dayNumber(earlier);
 }
 
 /** Every day from `start` to `end`, both included. */

@@ -28,6 +28,8 @@ type AmountProps = {
   hasSymbol?: boolean;
   /** Puts a ~ in front, for a schedule whose amount varies. */
   isApproximate?: boolean;
+  /** Its name for `sendMoney`, which lets money travel to and from it. */
+  place?: string;
 };
 
 const baseClass = {
@@ -35,7 +37,7 @@ const baseClass = {
   fontVariantNumeric: 'tabular-nums',
   whiteSpace: 'nowrap',
 } as const;
-const negativeCentsClass = css({ '&&': { color: 'inherit', opacity: 0.75 } });
+const negativeCentsClass = css({ '&&': { color: 'inherit', opacity: 0.9 } });
 
 // Dots of one width, so they do not tell how large the number is. Pointing at them shows it, from the same edge.
 const maskedClass = css({
@@ -70,6 +72,7 @@ export function Amount({
   fraction,
   hasSymbol = true,
   isApproximate = false,
+  place,
 }: AmountProps) {
   const { money, hidesAmounts } = useFormat();
   const written = formatMoney(value, money, {
@@ -101,6 +104,7 @@ export function Amount({
 
   return (
     <span
+      data-money={place}
       className={css({
         ...baseClass,
         ...(size === 'display' ? displayStyle : { fontSize: theme.text[size] }),

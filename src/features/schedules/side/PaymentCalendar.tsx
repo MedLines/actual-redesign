@@ -13,6 +13,7 @@ import {
   ChartLegend,
   IconButton,
   MonthCalendar,
+  Switched,
   useHasSideColumn,
 } from '@/design-system';
 import { groupBy } from '@/lib/collections';
@@ -21,6 +22,7 @@ import {
   formatMonth,
   monthEnd,
   monthOf,
+  monthsBetween,
   yearOf,
 } from '@/lib/months';
 
@@ -79,23 +81,25 @@ export function PaymentCalendar({ rows }: PaymentCalendarProps) {
           </>
         }
       />
-      <MonthCalendar
-        label={t('Payments in {{month}}', { month: title })}
-        month={month}
-        today={today}
-        height={hasSideColumn ? 'fill' : undefined}
-        days={[...byDay].map(([day, payments]) => ({
-          day,
-          content: <PaymentsOfDay payments={payments} />,
-          note: payments
-            .map(({ row, isPaid }) =>
-              isPaid
-                ? t('{{name}}, paid', { name: row.name })
-                : t('{{name}}, to come', { name: row.name }),
-            )
-            .join('\n'),
-        }))}
-      />
+      <Switched id={month} order={monthsBetween(monthOf(today), month)}>
+        <MonthCalendar
+          label={t('Payments in {{month}}', { month: title })}
+          month={month}
+          today={today}
+          height={hasSideColumn ? 'fill' : undefined}
+          days={[...byDay].map(([day, payments]) => ({
+            day,
+            content: <PaymentsOfDay payments={payments} />,
+            note: payments
+              .map(({ row, isPaid }) =>
+                isPaid
+                  ? t('{{name}}, paid', { name: row.name })
+                  : t('{{name}}, to come', { name: row.name }),
+              )
+              .join('\n'),
+          }))}
+        />
+      </Switched>
       <ChartLegend
         items={[
           { id: 'paid', label: t('Paid'), hue: 'gray', look: 'dot' },

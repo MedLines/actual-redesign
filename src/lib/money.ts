@@ -50,8 +50,10 @@ export function formatMoney(
     fraction === 'hide' || (fraction === 'auto' && format.hideFraction);
   const decimalPlaces = hidesFraction ? 0 : currency.decimalPlaces;
   const scale = 10 ** decimalPlaces;
+  // The size is rounded and not the value, or half a unit would go one way in and another way out.
+  const size = Math.abs(toUnits(amount, currency));
   const value =
-    Math.round((toUnits(amount, currency) + Number.EPSILON) * scale) / scale;
+    (Math.sign(amount) * Math.round((size + Number.EPSILON) * scale)) / scale;
   const digits = formatDigits(value, format.numberFormat, decimalPlaces);
   const prefix = signOf(value, sign);
   if (!symbol || currency.symbol === '') return prefix + digits;

@@ -17,6 +17,7 @@ import {
   PickGrid,
   Skeleton,
   Stack,
+  Switched,
   Text,
 } from '@/design-system';
 import { useDayText, useUndoToast } from '@/features/shared';
@@ -109,21 +110,25 @@ export function CategorizeSteps({
         }
       >
         {current ? (
-          <Stack gap={16}>
-            <Inline gap={12} layout="wrap">
-              <Amount value={current.amount} sign="auto" />
-              <Text tone="soft">{dayText(current.date)}</Text>
-              <Text tone="soft">{names.accountOf(current.account)?.name}</Text>
-              {current.notes && <Text tone="soft">{current.notes}</Text>}
-            </Inline>
-            <PickGrid
-              label={t('Category')}
-              items={choices}
-              onPick={id => {
-                if (!isPending) pick(id).catch(() => undefined);
-              }}
-            />
-          </Stack>
+          <Switched id={current.id} order={position}>
+            <Stack gap={16}>
+              <Inline gap={12} layout="wrap">
+                <Amount value={current.amount} sign="auto" />
+                <Text tone="soft">{dayText(current.date)}</Text>
+                <Text tone="soft">
+                  {names.accountOf(current.account)?.name}
+                </Text>
+                {current.notes && <Text tone="soft">{current.notes}</Text>}
+              </Inline>
+              <PickGrid
+                label={t('Category')}
+                items={choices}
+                onPick={id => {
+                  if (!isPending) pick(id).catch(() => undefined);
+                }}
+              />
+            </Stack>
+          </Switched>
         ) : data ? (
           <EmptyState>{t('Everything has a category.')}</EmptyState>
         ) : (

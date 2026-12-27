@@ -10,7 +10,7 @@ import {
   type TableRows,
 } from '../internal/tableContext';
 import { motion } from '../motion';
-import { theme } from '../theme';
+import { media, theme } from '../theme';
 
 export type { TableColumn };
 
@@ -26,7 +26,7 @@ type TableProps<Id extends string> = {
   look?: TableLook;
   /** `large` for rows that end with a `Button`, and for a `report` in a narrow card. */
   rows?: TableRows;
-  /** For more columns than fit: they scroll sideways, starting at the end, and the first and the last one stay in sight. */
+  /** For a `report` with many columns: when they do not fit, they scroll sideways, starting at the end, and the first and the last one stay in sight. */
   isScrollable?: boolean;
   /** `TableHeader`, `TableRow` and, between them, a `Card` with a `TableGroupHeader`. */
   children: ReactNode;
@@ -43,13 +43,20 @@ const tableClass = css({
 const spacedClass = css({ gap: theme.space[12] });
 const registerClass = css({
   '@container (max-width: 800px)': {
-    '& [role="row"]': { columnGap: theme.space[8] },
+    '& :is([role="row"], [data-row-fields])': { columnGap: theme.space[8] },
   },
 });
+// One grid for all rows, so a long amount moves its column in every row.
+const reportClass = css({
+  display: 'grid',
+  alignContent: 'start',
+  columnGap: theme.space[12],
+  '& > *': { gridColumn: '1 / -1' },
+  [media.phone]: { columnGap: theme.space[8] },
+});
 const scrollClass = css({
-  overflowX: 'auto',
+  overflow: 'auto hidden',
   overscrollBehaviorX: 'contain',
-  '& > [role="row"]': { minWidth: 'max-content' },
   '& > [role="row"] > :is(:first-child, :last-child)': {
     position: 'sticky',
     zIndex: 1,
@@ -101,7 +108,8 @@ export function Table<Id extends string>({
   const context = useMemo(
     () => ({
       columns,
-      template: templateOf(columns, look, isScrollable),
+      template:
+        look === 'report' ? 'subgrid' : templateOf(columns, look, isScrollable),
       look,
       rows,
     }),
@@ -119,7 +127,12 @@ export function Table<Id extends string>({
         ref={tableRef}
         role="table"
         aria-label={label}
-        className={`${tableClass} ${look === 'list' ? spacedClass : ''} ${look === 'register' ? registerClass : ''} ${isScrollable ? scrollClass : ''}`}
+        className={`${tableClass} ${look === 'list' ? spacedClass : ''} ${look === 'register' ? registerClass : ''} ${look === 'report' ? reportClass : ''} ${isScrollable ? scrollClass : ''}`}
+        style={
+          look === 'report'
+            ? { gridTemplateColumns: templateOf(columns, look, isScrollable) }
+            : undefined
+        }
         tabIndex={isScrollable ? 0 : undefined}
       >
         {children}

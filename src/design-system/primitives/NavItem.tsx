@@ -27,6 +27,7 @@ type NavItemProps = {
 };
 
 const itemClass = css({
+  position: 'relative',
   display: 'flex',
   alignItems: 'center',
   gap: space[12],
@@ -40,7 +41,16 @@ const itemClass = css({
   letterSpacing: 'normal',
   ...motion.tint,
   '&[data-hovered]': { color: color.ink },
-  '&[aria-current]': { background: color.track, color: color.ink },
+  '&[aria-current]': { color: color.ink },
+  // Of its own, so it can slide to the next page.
+  '&[aria-current]::before': {
+    content: '""',
+    position: 'absolute',
+    zIndex: -1,
+    inset: 0,
+    borderRadius: corner.nav,
+    background: color.track,
+  },
 });
 // It stands among the accounts, on the line of the page names.
 const actionClass = css({
@@ -107,6 +117,7 @@ export function NavItem({
       className={className}
       href={href}
       aria-current={isCurrent ? 'page' : undefined}
+      data-mark={isCurrent || undefined}
     >
       {content}
     </Link>

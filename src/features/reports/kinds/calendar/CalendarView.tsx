@@ -48,6 +48,7 @@ export function CalendarView({ meta, size }: ReportViewProps<CalendarMeta>) {
                 month={last}
                 filters={meta}
                 height={isPhone ? undefined : 'fill'}
+                areAmountsShown
               />
             </>
           );

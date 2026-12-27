@@ -4,6 +4,7 @@ import type { BudgetDocument, StoredTransaction } from '../document';
 import { conditionContext, transferPayeeOf } from '../lookups';
 
 import { toDraft } from './drafts';
+import { runningRules } from './runningRules';
 
 /** What a transfer looks like from the other account, with its rules run. */
 export function otherHalfOf(
@@ -31,7 +32,7 @@ export function otherHalfOf(
   };
   const { notes, cleared, schedule } = runRules(
     toDraft(half),
-    document.rules,
+    runningRules(document),
     conditionContext(document, 'rule'),
   );
   return { ...half, notes, cleared, schedule };

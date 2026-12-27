@@ -18,10 +18,7 @@ async function upload(user: UserEvent, file: File) {
   await user.upload(input, file);
 }
 
-// A whole page takes a while when the machine is busy.
-const PAGE_TEST_TIME = 20_000;
-
-describe('ImportPage', { timeout: PAGE_TEST_TIME }, () => {
+describe('ImportPage', () => {
   afterEach(cleanup);
 
   it('imports the lines that are ticked and leaves out the bad one', async () => {

@@ -93,3 +93,15 @@ export const WithValues: Story = {
   ...Lines,
   args: { ...Lines.args, areValuesShown: true },
 };
+
+/** Categories of one group have its hue, each in a shade of its own. */
+export const Shades: Story = {
+  args: {
+    ...Lines.args,
+    series: series.map((part, index) => ({
+      ...part,
+      hue: 'leaf',
+      shade: ([0, 1, 2] as const)[index],
+    })),
+  },
+};

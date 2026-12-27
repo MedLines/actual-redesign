@@ -11,6 +11,7 @@ import { conditionContext, joinSplits } from '../lookups';
 
 import { changeTransactions } from './changeTransactions';
 import { toDraft } from './drafts';
+import { runningRules } from './runningRules';
 
 /** What a rule can change, besides the parts of a split. */
 const ruleFields = [
@@ -81,7 +82,7 @@ export function applyRules(
   const transactions = withParts(document);
   const results = ids.map(id => {
     const before = findById(transactions, id);
-    const after = runRules(toDraft(before), document.rules, context);
+    const after = runRules(toDraft(before), runningRules(document), context);
     return {
       before,
       changes: changesIn(before, after),

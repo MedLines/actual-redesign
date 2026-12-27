@@ -5,12 +5,14 @@ import type { ReportViewProps } from '../../shared/reportProps';
 import { useChartHeight } from '../../shared/useChartHeight';
 import { useIntervalAxis } from '../../shared/useIntervalAxis';
 import { useIntervalName } from '../../shared/useIntervalName';
+import { withShades } from '../../shared/withShades';
 
 import { pointsInPeriod } from './pointsInPeriod';
 
 import { type NetWorthMeta, type NetWorthReport, useNetWorth } from '@/data';
 import {
   AmountSummary,
+  ChartLegend,
   ColumnChart,
   type Hue,
   StackedColumnChart,
@@ -73,6 +75,13 @@ export function NetWorthView({
           value: point.netWorth,
         }));
         const label = t('Net worth over time');
+        const accounts = withShades(
+          report.accounts.map(({ id, name }, index) => ({
+            id,
+            label: name,
+            hue: accountHues[index % accountHues.length] ?? 'gray',
+          })),
+        );
         return (
           <>
             <AmountSummary
@@ -83,17 +92,20 @@ export function NetWorthView({
               detail={change(report)}
             />
             {meta.mode === 'stacked' ? (
-              <StackedColumnChart
-                label={label}
-                columns={columns}
-                height={height}
-                series={report.accounts.map(({ id, name }, index) => ({
-                  id,
-                  label: name,
-                  hue: accountHues[index % accountHues.length] ?? 'gray',
-                  values: points.map(point => point.balances[id] ?? 0),
-                }))}
-              />
+              <>
+                <StackedColumnChart
+                  label={label}
+                  columns={columns}
+                  height={height}
+                  series={accounts.map(account => ({
+                    ...account,
+                    values: points.map(
+                      point => point.balances[account.id] ?? 0,
+                    ),
+                  }))}
+                />
+                <ChartLegend items={accounts} />
+              </>
             ) : (
               <ColumnChart label={label} columns={columns} height={height} />
             )}

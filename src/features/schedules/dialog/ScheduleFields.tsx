@@ -1,15 +1,15 @@
 import { useTranslation } from 'react-i18next';
 
 import { SwitchLine } from '../shared/SwitchLine';
-import { ScheduleLengthField } from '../upcoming/ScheduleLengthField';
 
 import { AmountFields } from './AmountFields';
 import { DateFields } from './DateFields';
+import { MoreFields } from './MoreFields';
 import type { ScheduleForm } from './scheduleForm';
 import type { ScheduleProblems } from './useScheduleProblems';
 
 import { type ScheduleAmountOp, usePayees } from '@/data';
-import { Grid, Select, Stack, TextField } from '@/design-system';
+import { Grid, Select, Stack } from '@/design-system';
 import {
   AccountPicker,
   CategoryPicker,
@@ -70,21 +70,12 @@ export function ScheduleFields({
           onChange={category => onChange({ category })}
         />
       </Grid>
-      <TextField
-        label={t('Name, if you want one')}
-        value={form.name}
-        error={problems.name}
-        onChange={name => onChange({ name })}
-      />
-      <ScheduleLengthField
-        value={form.upcomingLength}
-        onChange={upcomingLength => onChange({ upcomingLength })}
-      />
       <SwitchLine
         label={t('Add it to the account by itself on the day')}
         isSelected={form.posts}
         onChange={posts => onChange({ posts })}
       />
+      <MoreFields form={form} problems={problems} onChange={onChange} />
     </Stack>
   );
 }

@@ -5,10 +5,14 @@ import { css } from '@emotion/css';
 import { useLengthMotion } from '../motion';
 import { media, theme, type Hue } from '../theme';
 
+import { paleShade, shadeColor, type HueShade } from './hueShade';
+
 const { color, hue: hueColor } = theme;
 
 type ChartMarkProps = {
   hue: Hue;
+  /** To tell it from others of the same hue. */
+  shade?: HueShade;
   /** Its length as a share of the chart, from 0 to 1. */
   length: number;
   direction: 'up' | 'down' | 'along';
@@ -38,6 +42,7 @@ const origins = { up: '50% 100%', down: '50% 0', along: '0 50%' };
 /** One bar of a chart. */
 export function ChartMark({
   hue,
+  shade = 0,
   length,
   direction,
   isExpected = false,
@@ -48,9 +53,14 @@ export function ChartMark({
 }: ChartMarkProps) {
   const ref = useRef<HTMLSpanElement>(null);
   useLengthMotion(ref, length, direction === 'along' ? 'X' : 'Y');
-  const [start, end] = isExpected
-    ? [hueColor.paleStart, hueColor.pale]
-    : [hueColor.columnStart, hueColor.base];
+  const [start, end] = shade
+    ? [
+        paleShade(shade, isExpected ? 20 : 55),
+        isExpected ? paleShade(shade, 34) : shadeColor(shade),
+      ]
+    : isExpected
+      ? [hueColor.paleStart, hueColor.pale]
+      : [hueColor.columnStart, hueColor.base];
   const size = `${length * 100}%`;
   return (
     <span

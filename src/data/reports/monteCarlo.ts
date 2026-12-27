@@ -59,8 +59,11 @@ function simulate(plan: Plan, nextNormal: () => number): MonteCarloRun {
       ));
 
   let savings = plan.startingSavings;
+  // Amounts are in the money of today, so what is put away rises with prices too.
+  let contribution = plan.annualContribution;
   for (let year = 0; year < plan.yearsUntilStart; year++) {
-    savings = grow(savings) + plan.annualContribution;
+    contribution *= 1 + plan.inflation;
+    savings = grow(savings) + contribution;
   }
   let withdrawal =
     plan.annualWithdrawal * (1 + plan.inflation) ** plan.yearsUntilStart;

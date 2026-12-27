@@ -1,14 +1,13 @@
-import { useLocation } from 'react-router';
-
 import { pageLinks } from './sidebarPages';
 import { usePageNames } from './usePageNames';
 import { useSidebarPages } from './useSidebarPages';
 
 import { NavItem } from '@/design-system';
+import { useShownPath } from '@/navigation';
 
 /** The pages of the budget. A page that is switched off shows while it is open. */
 export function SidebarPages() {
-  const { pathname } = useLocation();
+  const pathname = useShownPath();
   const { pages } = useSidebarPages();
   const names = usePageNames();
   const isOpen = (href: string) =>

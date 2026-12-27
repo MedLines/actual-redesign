@@ -34,6 +34,7 @@ export function Skeleton({ shape = 'line', width = 'medium' }: SkeletonProps) {
     <span
       className={`${skeletonClass} ${shapes[shape]}`}
       style={shape === 'circle' ? undefined : { width: widths[width] }}
+      data-waiting
       aria-hidden
     />
   );

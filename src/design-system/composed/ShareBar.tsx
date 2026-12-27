@@ -1,6 +1,7 @@
 import { css } from '@emotion/css';
 
 import { ChartMark } from '../internal/ChartMark';
+import { paleShade, shadeColor, type HueShade } from '../internal/hueShade';
 import { truncate } from '../internal/styles';
 import { useChartTip } from '../internal/useChartTip';
 import { Amount } from '../primitives/Amount';
@@ -16,6 +17,8 @@ type ShareBarProps = {
     id: string;
     label: string;
     hue: Hue;
+    /** To tell it from others of the same hue. */
+    shade?: HueShade;
     /** Whole cents, above zero. */
     value: number;
   }[];
@@ -40,8 +43,9 @@ const dotClass = css({
   width: '10px',
   height: '10px',
   borderRadius: corner.full,
-  background: `linear-gradient(to top, ${hue.light}, ${hue.base})`,
 });
+const dotColor = (shade: HueShade = 0) =>
+  `linear-gradient(to top, ${shade ? paleShade(shade, 70) : hue.light}, ${shadeColor(shade)})`;
 const nameClass = css({ ...truncate, color: color.inkMid });
 const shareClass = css({
   color: color.inkSoft,
@@ -66,6 +70,7 @@ export function ShareBar({ label, parts }: ShareBarProps) {
           >
             <ChartMark
               hue={part.hue}
+              shade={part.shade}
               length={1}
               direction="along"
               position={{ height: '100%' }}
@@ -76,7 +81,11 @@ export function ShareBar({ label, parts }: ShareBarProps) {
       <ul>
         {parts.map(part => (
           <li key={part.id} className={rowClass}>
-            <span className={dotClass} data-hue={part.hue} />
+            <span
+              className={dotClass}
+              data-hue={part.hue}
+              style={{ background: dotColor(part.shade) }}
+            />
             <span className={nameClass}>{part.label}</span>
             <Amount value={part.value} fraction="hide" />
             <span className={shareClass}>

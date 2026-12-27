@@ -43,7 +43,10 @@ const narrowClass = css({
 const columnsClass = css({
   display: 'grid',
   flex: 1,
+  gridTemplateColumns: 'minmax(0, 1fr)',
   gap: space[12],
+});
+const besideClass = css({
   [media.beside]: {
     gridTemplateColumns: `minmax(0, 1fr) ${size.sideColumn}`,
   },
@@ -92,18 +95,19 @@ export function PageLayout({
   return (
     <main className={`${pageClass} ${width === 'narrow' ? narrowClass : ''}`}>
       {header}
-      {side ? (
-        <div className={columnsClass}>
-          <div
-            className={`${mainClass} ${sidePlace === 'afterFirst' ? firstOnPhoneClass : ''}`}
-          >
-            {children}
-          </div>
-          <aside className={sideClass}>{side}</aside>
+      {/* One tree with and without the column, so the cards stay as they are when it comes or goes. */}
+      <div className={`${columnsClass} ${side ? besideClass : ''}`}>
+        <div
+          className={`${mainClass} ${side && sidePlace === 'afterFirst' ? firstOnPhoneClass : ''}`}
+        >
+          {children}
         </div>
-      ) : (
-        <div className={mainClass}>{children}</div>
-      )}
+        {side && (
+          <aside className={sideClass} data-moves="side">
+            {side}
+          </aside>
+        )}
+      </div>
     </main>
   );
 }

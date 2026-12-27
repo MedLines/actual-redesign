@@ -4,7 +4,7 @@ import { ToBudgetActions } from './ToBudgetActions';
 import { useLeadAmount } from './useLeadAmount';
 import { useMonthFacts } from './useMonthFacts';
 
-import type { BudgetMonth } from '@/data';
+import { type BudgetMonth, TO_BUDGET } from '@/data';
 import { AmountSummary, Facts, Stack } from '@/design-system';
 
 /** What leads the month, what to do with it and what it is made of. */
@@ -13,7 +13,12 @@ export function BudgetSummary({ budget }: { budget: BudgetMonth }) {
   const facts = useMonthFacts(budget);
   return (
     <Stack gap={12}>
-      <AmountSummary title={title} value={amount} tone="negative" />
+      <AmountSummary
+        title={title}
+        value={amount}
+        tone="negative"
+        place={`${budget.month}/${TO_BUDGET}`}
+      />
       {budget.type === 'envelope' && (
         <ToBudgetActions budget={budget}>
           <HoldButton budget={budget} />

@@ -5,16 +5,22 @@ import { useNearDayText } from '../shared/useNearDayText';
 import { type RecurConfig, useDates, useScheduleDates } from '@/data';
 import { Field, Grid, Stack, Text } from '@/design-system';
 
-/** The dates a recurrence leads to, so that a mistake shows before it is saved. */
-export function NextDates({
-  recurrence,
-}: {
+type NextDatesProps = {
   recurrence: string | RecurConfig;
-}) {
+  /** The next date, when some before it were skipped. */
+  from: string | null;
+};
+
+/** The dates a recurrence leads to, so that a mistake shows before it is saved. */
+export function NextDates({ recurrence, from }: NextDatesProps) {
   const { t } = useTranslation();
-  const { format } = useDates();
+  const { format, today } = useDates();
   const dayText = useNearDayText();
-  const { data: dates } = useScheduleDates(recurrence, 4);
+  const { data: dates } = useScheduleDates(
+    recurrence,
+    4,
+    from !== null && from > today ? from : today,
+  );
   if (!dates) return null;
   return (
     <Field label={t('Next dates')}>

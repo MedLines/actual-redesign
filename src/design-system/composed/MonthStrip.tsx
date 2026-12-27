@@ -73,9 +73,17 @@ const besideClass = css({
   color: color.ink,
 });
 const chosenClass = css({
-  background: color.picked,
-  boxShadow: `0 0 0 1px ${color.line}, ${shadow.picked}`,
   color: color.ink,
+  // Of its own, so it can slide to the next month.
+  '&::before': {
+    content: '""',
+    position: 'absolute',
+    inset: 0,
+    borderRadius: corner.full,
+    background: color.picked,
+    boxShadow: `0 0 0 1px ${color.line}, ${shadow.picked}`,
+  },
+  '& > *': { position: 'relative' },
 });
 const fullNameClass = css({ [media.medium]: { display: 'none' } });
 const shortNameClass = css({
@@ -128,6 +136,7 @@ export function MonthStrip({
       ref={stripRef}
       role="group"
       aria-label={label}
+      data-marks
       className={`${stripClass} ${isCut ? cutClass : ''}`}
       onScroll={noteCut}
     >
@@ -151,7 +160,10 @@ export function MonthStrip({
               isCurrent={place === 0}
               onPress={() => onChange(month)}
             >
-              <span className={`${monthClass} ${look ?? ''}`}>
+              <span
+                className={`${monthClass} ${look ?? ''}`}
+                data-mark={place === 0 || undefined}
+              >
                 <span className={fullNameClass}>
                   {formatMonth(month, 'MMMM')}
                 </span>

@@ -92,6 +92,9 @@ export function SpendingView({
                 value: part.spent,
                 marker: part.comparedWith,
               }))}
+            markerLabel={
+              size === 'page' ? namesOf(report).comparedWith : undefined
+            }
             onSelect={id => openPath(parts.find(part => part.id === id)?.href)}
           />
         </>

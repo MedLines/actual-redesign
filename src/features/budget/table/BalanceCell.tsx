@@ -36,6 +36,7 @@ export function BalanceCell({
   const amount = (
     <Amount
       value={balance}
+      place={`${month}/${category.id}`}
       fraction="hide"
       tone={balance < 0 && !isPlanned ? 'plain' : 'balance'}
     />

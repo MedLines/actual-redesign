@@ -7,10 +7,7 @@ import { TagsPage } from './TagsPage';
 import { createMemoryStorage, createSampleBudgetSource } from '@/data/sample';
 import { renderFeature } from '@/testing/renderFeature';
 
-// A whole page takes a while when the machine is busy.
-const PAGE_TEST_TIME = 20_000;
-
-describe('TagsPage', { timeout: PAGE_TEST_TIME }, () => {
+describe('TagsPage', () => {
   afterEach(cleanup);
 
   it('makes one tag of two when it gets a name that exists', async () => {

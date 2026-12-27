@@ -10,6 +10,8 @@ import { ChartMark } from '../internal/ChartMark';
 import { extentOf, valueRoom } from '../internal/chartScale';
 import { ChartSlot } from '../internal/ChartSlot';
 import { ChartValue } from '../internal/ChartValue';
+import { areColumnsJoined } from '../internal/columnGap';
+import type { HueShade } from '../internal/hueShade';
 import { useChartTip } from '../internal/useChartTip';
 import { useFormat } from '../primitives/FormatProvider';
 import { theme, type Hue } from '../theme';
@@ -30,6 +32,8 @@ type StackedColumnChartProps = {
     id: string;
     label: string;
     hue: Hue;
+    /** To tell it from others of the same hue. Give the `ChartLegend` the same one. */
+    shade?: HueShade;
     values: readonly number[];
   }[];
   /** Writes the total above every column, where it fits. */
@@ -55,6 +59,7 @@ const stackClass = css({
   marginInline: 'auto',
   '& > span': { flex: 'none' },
 });
+const joinedClass = css({ '&&': { insetInline: 0 } });
 const downClass = css({ '&&': { flexDirection: 'column' } });
 /** The parts of a whole for each month or week, on top of each other. */
 export function StackedColumnChart({
@@ -79,6 +84,7 @@ export function StackedColumnChart({
     );
   const above = sumsOf(true);
   const extent = extentOf([...above, ...sumsOf(false)]);
+  const isJoined = areColumnsJoined(columns.length);
   const { low } = extent;
   const range = extent.range / (areValuesShown ? valueRoom : 1);
   const floor = (-low / range) * 100;
@@ -117,7 +123,7 @@ export function StackedColumnChart({
                 return (
                   <span
                     key={direction}
-                    className={`${stackClass} ${isUp ? '' : downClass}`}
+                    className={`${stackClass} ${isUp ? '' : downClass} ${isJoined ? joinedClass : ''}`}
                     style={end}
                   >
                     {series.map(part => {
@@ -128,10 +134,14 @@ export function StackedColumnChart({
                           <ChartMark
                             key={part.id}
                             hue={part.hue}
+                            shade={part.shade}
                             length={value / whole}
                             direction={direction}
                             isExpected={column.isExpected}
                             isFlat
+                            position={
+                              isJoined ? { borderRadius: 0 } : undefined
+                            }
                           />
                         )
                       );

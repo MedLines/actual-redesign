@@ -73,7 +73,7 @@ export function CustomReportEditor({
       side={<CustomReportSide isSaved={isSaved} saving={saving} />}
     >
       <ReportMain
-        hasFigures={hasFigures}
+        isStretched={!hasFigures}
         above={
           <>
             {isPhone && (

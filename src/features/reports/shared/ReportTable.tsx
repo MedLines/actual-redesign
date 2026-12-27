@@ -13,7 +13,10 @@ import {
   useIsPhone,
 } from '@/design-system';
 
-/** More columns than this scroll sideways. */
+/** With more columns than this they are as narrow as their amounts. */
+const COLUMNS_WITH_ROOM = 6;
+const COLUMNS_WITH_ROOM_ON_A_PHONE = 4;
+/** More columns than this scroll sideways where the window is narrow, and leave out the cents. */
 const COLUMNS_THAT_FIT = 8;
 const COLUMNS_THAT_FIT_ON_A_PHONE = 5;
 
@@ -21,7 +24,6 @@ const COLUMNS_THAT_FIT_ON_A_PHONE = 5;
 const nameWidthOnAPhone: Partial<Record<number, TableColumn['width']>> = {
   3: 'name',
   4: 'label',
-  5: 'amountNarrow',
 };
 
 type ReportTableProps = {
@@ -39,12 +41,16 @@ export function ReportTable({ data, sort, onSortChange }: ReportTableProps) {
     shown.length > (isPhone ? COLUMNS_THAT_FIT_ON_A_PHONE : COLUMNS_THAT_FIT);
   const lastId = shown.at(-1)?.id;
   const widthOf = (index: number): TableColumn['width'] => {
+    const hasRoom =
+      shown.length <=
+      (isPhone ? COLUMNS_WITH_ROOM_ON_A_PHONE : COLUMNS_WITH_ROOM);
     if (index === 0) {
-      return isPhone ? (nameWidthOnAPhone[shown.length] ?? 'equal') : 'equal';
+      if (isPhone) return nameWidthOnAPhone[shown.length] ?? 'equal';
+      return hasRoom ? 'equal' : 'name';
     }
-    const isLast = index === shown.length - 1;
-    if (shown.length <= COLUMNS_THAT_FIT_ON_A_PHONE) return 'equal';
-    return isLast ? 'amount' : 'number';
+    if (shown[index]?.isText) return 'equal';
+    if (hasRoom) return 'figure';
+    return index === shown.length - 1 && !isPhone ? 'amount' : 'figureNarrow';
   };
   const columns = shown.map((column, index): TableColumn => ({
     id: column.id,
@@ -74,7 +80,7 @@ export function ReportTable({ data, sort, onSortChange }: ReportTableProps) {
     return cell.href === undefined ? (
       content
     ) : (
-      <TextLink look="plain" href={cell.href}>
+      <TextLink look="plain" size={size} href={cell.href}>
         {content}
       </TextLink>
     );

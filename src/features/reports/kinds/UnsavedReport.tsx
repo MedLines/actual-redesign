@@ -19,7 +19,7 @@ type UnsavedReportProps = {
 /** A report whose settings stay in the address. */
 export function UnsavedReport({ kind, monthlySaving }: UnsavedReportProps) {
   const { today } = useDates();
-  const { titleOf } = useReportTitles();
+  const { titleOf, kindTerms } = useReportTitles();
   const start = useMemo(
     () => defaultMeta(today, monthlySaving)[kind],
     [today, monthlySaving, kind],
@@ -34,7 +34,11 @@ export function UnsavedReport({ kind, monthlySaving }: UnsavedReportProps) {
       kind={kind}
       meta={settings}
       onChange={change}
-      frame={{ title: titleOf(widget), backHref: paths.reports() }}
+      frame={{
+        title: titleOf(widget),
+        term: kindTerms[kind],
+        backHref: paths.reports(),
+      }}
     />
   );
 }

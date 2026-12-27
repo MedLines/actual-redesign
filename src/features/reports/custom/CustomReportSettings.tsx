@@ -106,35 +106,40 @@ export function CustomReportSettings({
         options={graphs}
         onChange={graphType => onChange({ graphType })}
       />
-      <SelectSetting
-        label={t('Sort')}
-        value={report.sortBy}
-        options={[
-          { id: 'desc', label: t('Largest first') },
-          { id: 'asc', label: t('Smallest first') },
-          { id: 'name', label: t('By name') },
-          { id: 'budget', label: t('As in the budget') },
-        ]}
-        onChange={sortBy => onChange({ sortBy })}
-      />
-      <SelectSetting
-        label={t('How many')}
-        value={
-          rowLimit === undefined
-            ? 'all'
-            : (limits.find(id => id === String(rowLimit)) ?? null)
-        }
-        options={limits.map(id => ({
-          id,
-          label:
-            id === 'all'
-              ? t('All of them')
-              : t('First {{number}}', { number: id }),
-        }))}
-        onChange={id =>
-          onChange({ rowLimit: id === 'all' ? undefined : Number(id) })
-        }
-      />
+      {/* Time stands in its own order, and all of it. */}
+      {report.groupBy !== 'Interval' && (
+        <>
+          <SelectSetting
+            label={t('Sort')}
+            value={report.sortBy}
+            options={[
+              { id: 'desc', label: t('Largest first') },
+              { id: 'asc', label: t('Smallest first') },
+              { id: 'name', label: t('By name') },
+              { id: 'budget', label: t('As in the budget') },
+            ]}
+            onChange={sortBy => onChange({ sortBy })}
+          />
+          <SelectSetting
+            label={t('How many')}
+            value={
+              rowLimit === undefined
+                ? 'all'
+                : (limits.find(id => id === String(rowLimit)) ?? null)
+            }
+            options={limits.map(id => ({
+              id,
+              label:
+                id === 'all'
+                  ? t('All of them')
+                  : t('First {{number}}', { number: id }),
+            }))}
+            onChange={id =>
+              onChange({ rowLimit: id === 'all' ? undefined : Number(id) })
+            }
+          />
+        </>
+      )}
       {canLeaveOut(report) && (
         <CategoriesSetting report={report} onChange={onChange} />
       )}

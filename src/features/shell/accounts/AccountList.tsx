@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router';
 
 import { AccountBranchItems } from './AccountBranchItems';
 import { AccountListMenuItems } from './AccountListMenuItems';
@@ -18,7 +17,7 @@ import {
   SearchField,
   SkeletonRows,
 } from '@/design-system';
-import { paths, useDialog } from '@/navigation';
+import { paths, useDialog, useShownPath } from '@/navigation';
 
 /** From here on, finding an account by its name is quicker than looking. */
 const MANY_ACCOUNTS = 12;
@@ -26,7 +25,7 @@ const MANY_ACCOUNTS = 12;
 /** Every account with its balance, on and off budget, in groups. */
 export function AccountList() {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
+  const pathname = useShownPath();
   const { tree, accounts, balanceOf } = useAccountTree();
   const { data: uncategorized = 0 } = useUncategorizedCount();
   const { isOpen, setOpen, toggle } = useOpenBranches();

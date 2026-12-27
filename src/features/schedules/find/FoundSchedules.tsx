@@ -24,14 +24,14 @@ export function FoundSchedules({
   const showUndoToast = useUndoToast();
   // Creating them takes them off the list while the dialog closes.
   const [shown] = useState(found);
-  const [skippedIds, setSkippedIds] = useState<ReadonlySet<string>>(new Set());
-  const picked = shown.filter(({ id }) => !skippedIds.has(id));
+  const [pickedIds, setPickedIds] = useState<ReadonlySet<string>>(new Set());
+  const picked = shown.filter(({ id }) => pickedIds.has(id));
 
   const toggle = (id: string, isPicked: boolean) => {
-    const next = new Set(skippedIds);
-    if (isPicked) next.delete(id);
-    else next.add(id);
-    setSkippedIds(next);
+    const next = new Set(pickedIds);
+    if (isPicked) next.add(id);
+    else next.delete(id);
+    setPickedIds(next);
   };
   const submit = async () => {
     await create.run(picked);
@@ -57,7 +57,12 @@ export function FoundSchedules({
           type="submit"
           isDisabled={picked.length === 0 || create.isPending}
         >
-          {t('Create schedules')}
+          {picked.length === 0
+            ? t('Create schedules')
+            : t('Create {{count}} schedules', {
+                count: picked.length,
+                defaultValue_one: 'Create {{count}} schedule',
+              })}
         </Button>
       }
     >
@@ -69,7 +74,7 @@ export function FoundSchedules({
           <FoundScheduleRow
             key={schedule.id}
             schedule={schedule}
-            isPicked={!skippedIds.has(schedule.id)}
+            isPicked={pickedIds.has(schedule.id)}
             onChange={isPicked => toggle(schedule.id, isPicked)}
           />
         ))}

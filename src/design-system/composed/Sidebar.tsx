@@ -63,7 +63,7 @@ const nameClass = css({
 });
 const accountsClass = css({
   margin: `${space[12]} ${space[12]} 0`,
-  padding: `${space[12]} 0 ${space[2]}`,
+  padding: `${space[12]} 0`,
   borderTop: `1px solid ${color.line}`,
 });
 const footerClass = css({
@@ -140,9 +140,12 @@ export function Sidebar({
           </div>
           {tools}
         </div>
-        <nav aria-label={t('Pages')}>{pages}</nav>
+        <nav aria-label={t('Pages')} data-marks>
+          {pages}
+        </nav>
         <nav
           aria-label={t('Accounts')}
+          data-marks
           className={`${accountsClass} ${isCollapsed ? collapsedAccountsClass : ''}`}
         >
           {accounts}

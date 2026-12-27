@@ -12,10 +12,16 @@ type MonthOfMoneyProps = {
   month: CalendarMonth;
   filters: Partial<FilterConditions>;
   height?: ComponentProps<typeof MonthCalendar>['height'];
+  areAmountsShown?: boolean;
 };
 
 /** The days of a month with what came in and went out, and what they add up to. */
-export function MonthOfMoney({ month, filters, height }: MonthOfMoneyProps) {
+export function MonthOfMoney({
+  month,
+  filters,
+  height,
+  areAmountsShown,
+}: MonthOfMoneyProps) {
   const { t } = useTranslation();
   const { today } = useDates();
   const monthName = useMonthName();
@@ -28,6 +34,7 @@ export function MonthOfMoney({ month, filters, height }: MonthOfMoneyProps) {
         })}
         month={month.month}
         height={height}
+        areAmountsShown={areAmountsShown}
         today={today}
         days={month.days
           .filter(

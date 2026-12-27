@@ -10,7 +10,7 @@ import { useFormDialog } from '@/navigation';
 export function FindSchedulesDialog() {
   const { t } = useTranslation();
   const { key, isOpen, close } = useFormDialog('find-schedules');
-  const { data: found } = useDiscoveredSchedules();
+  const { data: found } = useDiscoveredSchedules({ enabled: isOpen });
   if (!found) return null;
   if (found.length > 0) {
     return (

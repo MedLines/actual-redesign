@@ -11,7 +11,12 @@ import { cashFlowPart } from './cashFlowPart';
 import { CashFlowTotals } from './CashFlowTotals';
 
 import { type CashFlowMeta, useCashFlow } from '@/data';
-import { AmountSummary, InOutChart, useFormat } from '@/design-system';
+import {
+  AmountSummary,
+  ChartLegend,
+  InOutChart,
+  useFormat,
+} from '@/design-system';
 
 /** What came in and went out, each month or each day. */
 export function CashFlowView({
@@ -93,6 +98,18 @@ export function CashFlowView({
                 openPath(cashFlowPart({ filters: meta, part, start }))
               }
             />
+            {isPage && meta.showBalance && (
+              <ChartLegend
+                items={[
+                  {
+                    id: 'balance',
+                    label: t('Balance'),
+                    hue: 'gray',
+                    look: 'line',
+                  },
+                ]}
+              />
+            )}
           </>
         );
       }}

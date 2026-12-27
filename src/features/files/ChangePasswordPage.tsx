@@ -23,7 +23,7 @@ export function ChangePasswordPage() {
       <Card inset="form">
         <NewPasswordForm
           explanation={t(
-            'The password for {{host}}. Other devices sign in again.',
+            'The password for {{host}}. Other devices will have to sign in again.',
             {
               host: hostOf(server.url),
             },

@@ -70,7 +70,7 @@ export function moneyFlowParts(
         .filter(({ id }) => id !== group.id && parentOf.get(id) === group.id)
         .map(part => ({
           ...toPart(part),
-          icon: part.kind === 'category' ? iconOf(part.id) : undefined,
+          icon: part.kind === 'category' ? iconOf(part.id) : 'more',
         }));
       return {
         ...toPart(group),

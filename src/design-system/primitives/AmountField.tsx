@@ -40,6 +40,8 @@ type AmountFieldProps = FieldProps & {
   hasFill?: boolean;
   /** `hide` leaves the cents out of a `cell` or `line` until you type in it. */
   fraction?: 'auto' | 'hide';
+  /** An empty `row` says 0.00, where an amount has to be typed. */
+  showsZero?: boolean;
   autoFocus?: boolean;
   /** Leaving the field or pressing Enter, with an amount that could be read. */
   onCommit?: (value: number | null) => void;
@@ -57,6 +59,7 @@ export function AmountField({
   isFullWidth = false,
   hasFill = false,
   fraction = 'auto',
+  showsZero = false,
   autoFocus,
   onCommit,
   isDisabled,
@@ -110,7 +113,9 @@ export function AmountField({
   );
   const placeholders = {
     box: undefined,
-    row: undefined,
+    row: showsZero
+      ? formatMoney(0, money, { symbol: false, fraction: 'show' })
+      : undefined,
     bar: write(0),
     line: write(0),
     cell: formatMoney(0, money, { symbol: false, fraction: 'hide' }),

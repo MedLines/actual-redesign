@@ -36,6 +36,7 @@ export function SplitFields({ form }: { form: TransactionForm }) {
               look="row"
               placeholder={t('Category')}
               autoFocus={isNew && part.categoryId === null}
+              startsClosed
               value={part.categoryId}
               onChange={categoryId => pickPart(part.key, { categoryId })}
             />
@@ -61,6 +62,7 @@ export function SplitFields({ form }: { form: TransactionForm }) {
               label={t('Amount for part {{number}}', { number })}
               isLabelHidden
               look="row"
+              showsZero
               autoFocus={isNew && part.categoryId !== null}
               value={part.amount}
               onChange={amount => changePart(part.key, { amount })}

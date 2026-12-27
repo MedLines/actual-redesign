@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { useMutation } from '@tanstack/react-query';
 
@@ -235,6 +235,12 @@ export function usePending<Args extends unknown[], Result>(
 }
 
 const nothingToUndo: UndoState = { canUndo: false, canRedo: false };
+
+/** Takes back the last change. For a part that does not show whether there is one. */
+export function useUndoAction(): () => Promise<void> {
+  const { source } = useBudgetSource();
+  return useCallback(() => source.undo(), [source]);
+}
 
 export function useUndo() {
   const { source } = useBudgetSource();

@@ -11,7 +11,8 @@ export function useMoneyFlowTable(
   meta: SankeyMeta,
 ): ReportTableData | undefined {
   const { t } = useTranslation();
-  const { data: report } = useMoneyFlow(meta);
+  // The chart may join the small ones. The table names each.
+  const { data: report } = useMoneyFlow({ ...meta, categoryPercentage: 0 });
   const { areAccountsShown, groupsOf, hrefOf } = useMoneyFlowView(meta);
   if (!report) return undefined;
   return {

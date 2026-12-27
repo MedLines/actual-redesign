@@ -12,6 +12,7 @@ import { stackLines } from '../internal/chartLines';
 import { extentOf, roundSteps, valueRoom } from '../internal/chartScale';
 import { ChartSlot } from '../internal/ChartSlot';
 import { ChartValue } from '../internal/ChartValue';
+import { paleShade, shadeColor, type HueShade } from '../internal/hueShade';
 import { useChartTip } from '../internal/useChartTip';
 import { useFormat } from '../primitives/FormatProvider';
 import { theme, type Hue } from '../theme';
@@ -22,6 +23,8 @@ export type LineSeries = {
   id: string;
   label: string;
   hue: Hue;
+  /** To tell it from others of the same hue. Give the `ChartLegend` the same one. */
+  shade?: HueShade;
   /** Whole cents, one for each point. Leave out what is not known yet. */
   values: readonly (number | null)[];
   /** `quiet` is what the main line is compared with, such as last month. */
@@ -85,7 +88,6 @@ const dotClass = css({
   width: '8px',
   height: '8px',
   borderRadius: corner.full,
-  background: hue.base,
   boxShadow: `0 0 0 2px ${color.card}`,
   opacity: 0,
   transform: 'translate(-50%, 50%)',
@@ -154,18 +156,21 @@ export function LineChart({
               .filter(({ part }) => part.length > 1)
               .map(({ part, isExpected }) => {
                 const isPale = isExpected || line.look === 'quiet';
+                const { shade = 0 } = line;
+                const paleColor = shade ? paleShade(shade, 34) : hue.pale;
+                const wash = isPale ? hue.wash : hue.washStrong;
                 return (
                   <g key={`${line.id}-${isExpected}`} data-hue={line.hue}>
                     {kind === 'area' && (
                       <path
                         d={`M${pathOf(part, 'top')}L${pathOf([...part].reverse(), 'bottom')}Z`}
-                        fill={isPale ? hue.wash : hue.washStrong}
+                        fill={shade ? paleShade(shade, isPale ? 15 : 36) : wash}
                       />
                     )}
                     <path
                       d={`M${pathOf(part, 'top')}`}
                       fill="none"
-                      stroke={isPale ? hue.pale : hue.base}
+                      stroke={isPale ? paleColor : shadeColor(shade)}
                       strokeWidth={2}
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -212,7 +217,10 @@ export function LineChart({
                         <span
                           className={dotClass}
                           data-hue={line.hue}
-                          style={{ bottom: `${100 - y(value.top)}%` }}
+                          style={{
+                            bottom: `${100 - y(value.top)}%`,
+                            background: shadeColor(line.shade),
+                          }}
                         />
                         {areValuesShown && line.look !== 'quiet' && (
                           <ChartValue

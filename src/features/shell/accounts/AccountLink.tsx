@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router';
 
 import { AccountMenuItems } from './AccountMenuItems';
 import { needsAttention } from './bankState';
@@ -8,7 +7,7 @@ import type { Account } from '@/data';
 import { AccountItem, ContextMenu, Markdown } from '@/design-system';
 import { useNoteTip } from '@/features/notes';
 import { useSyncBanks } from '@/features/sync';
-import { paths } from '@/navigation';
+import { paths, useShownPath } from '@/navigation';
 
 type AccountLinkProps = {
   account: Account;
@@ -22,7 +21,7 @@ export function AccountLink({
   isNested = false,
 }: AccountLinkProps) {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
+  const pathname = useShownPath();
   const { isSyncing } = useSyncBanks();
   const note = useNoteTip(`account-${account.id}`);
   const href = paths.account(account.id);

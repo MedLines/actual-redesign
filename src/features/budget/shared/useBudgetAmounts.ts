@@ -15,14 +15,14 @@ export function useBudgetAmounts(month: string) {
     useBudgetActions();
   const write = useWrite();
 
-  const monthTexts: Record<BudgetAction, string> = {
+  const monthTexts = (): Record<BudgetAction, string> => ({
     'copy-last-month': t("Last month's budgets are copied"),
     'set-zero': t('Budgets are set to zero'),
     'set-3-month-average': t('Budgets are set to the 3 month average'),
     'set-6-month-average': t('Budgets are set to the 6 month average'),
     'set-12-month-average': t('Budgets are set to the 12 month average'),
     'copy-until-year-end': t('Budgets are copied until the end of the year'),
-  };
+  });
 
   return {
     setAmount: async (
@@ -80,6 +80,6 @@ export function useBudgetAmounts(month: string) {
       ),
 
     fillMonth: (action: BudgetAction) =>
-      write(() => applyBudgetAction(month, action), monthTexts[action]),
+      write(() => applyBudgetAction(month, action), monthTexts()[action]),
   };
 }

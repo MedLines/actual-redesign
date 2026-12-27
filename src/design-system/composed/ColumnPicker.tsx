@@ -37,11 +37,14 @@ export function ColumnPicker({ columns, onChange }: ColumnPickerProps) {
         id: column.id,
         label: column.label,
         content: <Text weight="medium">{column.label}</Text>,
-        end: (
+        end: column.isRequired ? (
+          <Text size="small" tone="soft">
+            {t('Always shown')}
+          </Text>
+        ) : (
           <Switch
             label={t('Show {{name}}', { name: column.label })}
             isSelected={column.isShown}
-            isDisabled={column.isRequired}
             onChange={isShown => show(column.id, isShown)}
           />
         ),

@@ -8,6 +8,7 @@ import {
   CategoryIcon,
   Dialog,
   StepIndicator,
+  Switched,
   Text,
 } from '@/design-system';
 
@@ -47,9 +48,11 @@ export function Tour({
         </>
       }
     >
-      <Text as="p" tone="mid">
-        {step.text}
-      </Text>
+      <Switched id={step.title} order={index}>
+        <Text as="p" tone="mid">
+          {step.text}
+        </Text>
+      </Switched>
       <StepIndicator current={index + 1} total={steps.length} />
     </Dialog>
   );

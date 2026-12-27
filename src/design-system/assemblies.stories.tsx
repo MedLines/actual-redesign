@@ -487,6 +487,7 @@ export const PhonePage: Story = {
     const { formatAmount } = useFormat();
     return (
       <AppFrame
+        page={{ id: '/budget', order: 0, depth: 0 }}
         sidebar={null}
         tabBar={
           <TabBar

@@ -21,7 +21,7 @@ const hitClass = css({
 export function ChartHit({ label, position, onPress }: ChartHitProps) {
   return (
     <span className={hitClass} style={position}>
-      <PlainButton label={label} onPress={onPress}>
+      <PlainButton label={label} isFullWidth onPress={onPress}>
         {null}
       </PlainButton>
     </span>

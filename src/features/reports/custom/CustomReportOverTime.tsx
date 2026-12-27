@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { useOpenPath } from '../shared/useOpenPath';
 
 import type { CustomReportChartProps } from './CustomReportChart';
+import { CustomReportLegend } from './CustomReportLegend';
 import { trendOf } from './trendOf';
 import { useCustomReportParts } from './useCustomReportParts';
 
 import {
-  ChartLegend,
   ColumnLanes,
   LineChart,
   type LineSeries,
@@ -93,15 +93,7 @@ export function CustomReportOverTime({
           areValuesShown={areValuesShown}
         />
       )}
-      {isLegendShown && (
-        <ChartLegend
-          items={series.map(({ id, label: name, hue }) => ({
-            id,
-            label: name,
-            hue,
-          }))}
-        />
-      )}
+      {isLegendShown && <CustomReportLegend parts={series} />}
     </>
   );
 }

@@ -2,6 +2,7 @@ import type { KeyboardEvent } from 'react';
 
 import { css } from '@emotion/css';
 
+import { shadeColor, type HueShade } from '../internal/hueShade';
 import { useChartTip } from '../internal/useChartTip';
 import { Amount } from '../primitives/Amount';
 import { useFormat } from '../primitives/FormatProvider';
@@ -21,6 +22,8 @@ type DonutChartProps = {
   /** The parts, the largest first. Put what is small together before it gets here. */
   parts: readonly (DonutPart & {
     hue: Hue;
+    /** To tell it from others of the same hue. Give the `ChartLegend` the same one. */
+    shade?: HueShade;
     /** What it is made of, in a thin ring around it: the categories of a group. */
     parts?: readonly DonutPart[];
   })[];
@@ -39,14 +42,13 @@ const figureClass = css({
 const svgClass = css({ display: 'block', transform: 'rotate(-90deg)' });
 const partClass = css({
   fill: 'none',
-  stroke: theme.hue.base,
   strokeWidth: 26,
   '&:hover, &:focus-visible': { filter: 'brightness(0.9)' },
   '&[role="button"]': { cursor: 'pointer', outline: 'none' },
   '&:focus-visible': { strokeWidth: 30 },
 });
 const outerClass = css({
-  '&&': { stroke: theme.hue.pale, strokeWidth: 10 },
+  '&&': { strokeWidth: 10 },
 });
 const withValuesClass = css({ marginBlock: theme.space[28] });
 const valueClass = css({
@@ -83,7 +85,7 @@ export function DonutChart({
   const hasOuterRing = parts.some(part => part.parts);
 
   const drawRing = (
-    ring: readonly (DonutPart & { hue: Hue })[],
+    ring: readonly (DonutPart & { hue: Hue; shade?: HueShade })[],
     radius: number,
     isOuter = false,
   ) => {
@@ -103,6 +105,7 @@ export function DonutChart({
           cx={110}
           cy={110}
           r={radius}
+          stroke={isOuter ? theme.hue.pale : shadeColor(part.shade)}
           strokeDasharray={`${Math.max(0.5, length - gap)} ${around}`}
           strokeDashoffset={-offset}
           {...tipFor(words)}

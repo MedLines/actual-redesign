@@ -21,10 +21,7 @@ const page = (
   </>
 );
 
-// A whole page takes a while when the machine is busy.
-const PAGE_TEST_TIME = 20_000;
-
-describe('SchedulesPage', { timeout: PAGE_TEST_TIME }, () => {
+describe('SchedulesPage', () => {
   afterEach(cleanup);
 
   it('renames a schedule without touching its dates', async () => {
@@ -49,6 +46,19 @@ describe('SchedulesPage', { timeout: PAGE_TEST_TIME }, () => {
     );
   });
 
+  it('counts the next dates from the one that was not skipped', async () => {
+    const source = homeBudget();
+    const [rent] = (await source.getSchedules()).filter(
+      ({ name }) => name === 'Rent',
+    );
+    const id = rent?.id ?? '';
+    await source.skipNextDate(id);
+    renderFeature(page, `/schedules?dialog=schedule&item=${id}`, source);
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByText('Feb 1')).toBeTruthy();
+    expect(within(dialog).queryByText('Jan 1')).toBeNull();
+  });
+
   it('creates the schedules it finds in past transactions', async () => {
     const user = userEvent.setup();
     const source = homeBudget();
@@ -57,13 +67,12 @@ describe('SchedulesPage', { timeout: PAGE_TEST_TIME }, () => {
     const dialog = await screen.findByRole('dialog');
     const found = within(dialog).getAllByRole('checkbox');
     await user.click(found[0] ?? dialog);
+    await user.click(found[1] ?? dialog);
     await user.click(
-      within(dialog).getByRole('button', { name: 'Create schedules' }),
+      within(dialog).getByRole('button', { name: 'Create 2 schedules' }),
     );
     await waitFor(async () =>
-      expect((await source.getSchedules()).length).toBe(
-        before.length + found.length - 1,
-      ),
+      expect((await source.getSchedules()).length).toBe(before.length + 2),
     );
   });
 

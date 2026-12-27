@@ -1,5 +1,6 @@
 import { css } from '@emotion/css';
 
+import { ChartAxis } from '../internal/ChartAxis';
 import {
   fillClassFor,
   plotHeights,
@@ -14,9 +15,14 @@ import {
 import { extentOf, valueRoom } from '../internal/chartScale';
 import { ChartSlot } from '../internal/ChartSlot';
 import { ChartValue } from '../internal/ChartValue';
+import {
+  areColumnsJoined,
+  columnGap,
+  columnGapStyle,
+} from '../internal/columnGap';
 import { useChartTip } from '../internal/useChartTip';
 import { useFormat } from '../primitives/FormatProvider';
-import { media, theme, type Hue } from '../theme';
+import { theme, type Hue } from '../theme';
 
 const { color, space, text, weight } = theme;
 
@@ -24,7 +30,7 @@ export type ColumnChartColumn = {
   id: string;
   /** What it is in full, `December 26`. */
   label: string;
-  /** Under the column. Leave most of them out when there are many. */
+  /** Under the column. Leave most of them out when there are many. With one under every column, a long one ends in …, and the tip has it in full. */
   axisLabel?: string;
   /** Whole cents. */
   value: number;
@@ -73,8 +79,7 @@ const plotClass = css({
   position: 'relative',
   display: 'flex',
   alignItems: 'stretch',
-  gap: space[4],
-  [media.phone]: { gap: space[2] },
+  ...columnGap,
   // The line everything stands on.
   backgroundImage: `linear-gradient(${color.line}, ${color.line})`,
   backgroundRepeat: 'no-repeat',
@@ -98,30 +103,7 @@ const valueLabelClass = css({
 });
 const labelAtStartClass = css({ left: 0, transform: 'none' });
 const labelAtEndClass = css({ right: 0, left: 'auto', transform: 'none' });
-const edgeAxisClass = css({
-  '& > :first-child': { justifyContent: 'flex-start' },
-  '& > :last-child': { justifyContent: 'flex-end' },
-});
-const axisClass = css({
-  position: 'relative',
-  display: 'flex',
-  height: space[24],
-  gap: space[4],
-  [media.phone]: { gap: space[2] },
-  color: color.inkSoft,
-  fontSize: text.small,
-  '& > span': {
-    display: 'flex',
-    flex: '1 1 0',
-    justifyContent: 'center',
-    minWidth: 0,
-    paddingTop: space[4],
-    whiteSpace: 'nowrap',
-  },
-});
-const currentClass = css({ color: color.ink, fontWeight: weight.medium });
-
-/** One value for each day or month, standing on a line: a balance, the age of money. */
+/** One value for each day or month, standing on a line: a balance, the age of money. Many values stand side by side as one shape. */
 export function ColumnChart({
   label,
   columns,
@@ -172,6 +154,7 @@ export function ColumnChart({
       <div
         className={`${plotClass} ${besideStyle} ${isReferenceOnTop ? referenceRoomClass : ''}`}
         style={{
+          ...columnGapStyle(columns.length),
           height: heights[height],
           backgroundPositionY: `${(1 - floor) * 100}%`,
         }}
@@ -201,6 +184,7 @@ export function ColumnChart({
                   insetInline: 0,
                   maxWidth: '20px',
                   marginInline: 'auto',
+                  ...(areColumnsJoined(columns.length) && { borderRadius: 0 }),
                   ...(isUp
                     ? { bottom: `${floor * 100}%` }
                     : { top: `${(1 - floor) * 100}%` }),
@@ -231,18 +215,8 @@ export function ColumnChart({
         )}
       </div>
       {columns.some(column => column.axisLabel) && (
-        <div
-          className={`${axisClass} ${besideStyle} ${columns.every(column => column.axisLabel) ? '' : edgeAxisClass}`}
-          aria-hidden
-        >
-          {columns.map(column => (
-            <span
-              key={column.id}
-              className={column.isCurrent ? currentClass : undefined}
-            >
-              {column.axisLabel}
-            </span>
-          ))}
+        <div className={besideStyle}>
+          <ChartAxis labels={columns} hasGaps />
         </div>
       )}
       {tip}

@@ -13,10 +13,7 @@ const homeBudget = () =>
     storage: createMemoryStorage(),
   });
 
-// A whole page takes a while when the machine is busy.
-const PAGE_TEST_TIME = 20_000;
-
-describe('PayeesPage', { timeout: PAGE_TEST_TIME }, () => {
+describe('PayeesPage', () => {
   afterEach(cleanup);
 
   it('merges two payees into the one that is kept, and takes it back', async () => {

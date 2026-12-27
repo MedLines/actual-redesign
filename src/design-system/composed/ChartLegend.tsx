@@ -1,5 +1,6 @@
 import { css } from '@emotion/css';
 
+import { shadeColor, type HueShade } from '../internal/hueShade';
 import { Amount } from '../primitives/Amount';
 import { theme, type Hue } from '../theme';
 
@@ -10,6 +11,8 @@ type ChartLegendProps = {
     id: string;
     label: string;
     hue: Hue;
+    /** The one its part of the chart has. */
+    shade?: HueShade;
     /** Whole cents. */
     value?: number;
     /** Drawn as the chart draws it: paler, as the dark line, or as the round pictures of a calendar. `due` and `back` are the kinds of a `ColumnChart`. */
@@ -90,6 +93,9 @@ export function ChartLegend({ items, layout = 'line' }: ChartLegendProps) {
           <span
             className={`${dotClass} ${dots[item.look ?? 'solid']}`}
             data-hue={item.hue}
+            style={
+              item.shade ? { background: shadeColor(item.shade) } : undefined
+            }
           />
           <span className={nameClass}>{item.label}</span>
           {item.value !== undefined && (

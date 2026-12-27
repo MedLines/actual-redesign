@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { css } from '@emotion/css';
 
+import { putAside } from '../internal/styles';
 import { useHold } from '../internal/useHold';
 import { Amount, type AmountTone } from '../primitives/Amount';
 import { PlainButton } from '../primitives/PlainButton';
@@ -24,6 +25,8 @@ type ListItemProps = {
   /** Whole cents. */
   amount?: number;
   amountTone?: AmountTone;
+  /** The name of the amount for `sendMoney`. */
+  amountPlace?: string;
   fraction?: 'auto' | 'hide';
   /** Under the amount: a `Badge` or a word. */
   state?: ReactNode;
@@ -73,13 +76,14 @@ const denseClass = css({
   '--bar-height': '9px',
 });
 const selectedClass = css({ '&&': { background: color.fill } });
-const dimmedClass = css({ opacity: 0.5 });
+const dimmedClass = css(putAside);
 const tintClass = css({
   '&&': {
     margin: 0,
     padding: `${space[8]} ${space[16]} ${space[8]} ${space[8]}`,
     borderRadius: corner.list,
     background: hue.wash,
+    '--color-ink-dim': color.inkMid,
   },
   '& [data-picture] > *': { background: color.card },
 });
@@ -117,6 +121,7 @@ export function ListItem({
   chart,
   amount,
   amountTone,
+  amountPlace,
   fraction,
   state,
   end,
@@ -155,6 +160,7 @@ export function ListItem({
             {amount !== undefined && (
               <Amount
                 value={amount}
+                place={amountPlace}
                 size={bar ? 'title' : 'body'}
                 tone={amountTone}
                 fraction={fraction}
@@ -173,6 +179,7 @@ export function ListItem({
     <li
       className={`${itemClass} ${size === 'large' ? largeClass : ''} ${bar ? withBarClass : ''} ${isDense ? denseClass : ''} ${isSelected ? selectedClass : ''} ${isDimmed ? dimmedClass : ''} ${tint ? tintClass : ''}`}
       data-hue={tint}
+      data-moves="row"
       {...holdHandlers}
     >
       {isPressable ? (

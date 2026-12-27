@@ -22,10 +22,7 @@ const page = (
   </>
 );
 
-// A whole page takes a while when the machine is busy.
-const PAGE_TEST_TIME = 20_000;
-
-describe('RulesPage', { timeout: PAGE_TEST_TIME }, () => {
+describe('RulesPage', () => {
   afterEach(cleanup);
 
   it('adds a rule for a payee that has none', async () => {

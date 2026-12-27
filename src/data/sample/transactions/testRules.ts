@@ -5,6 +5,7 @@ import { conditionContext } from '../lookups';
 
 import { newDraft } from './drafts';
 import { PayeeNames } from './payeeNames';
+import { runningRules } from './runningRules';
 
 /** A payee that does not exist yet stays a name, so nothing is created. */
 export function testRules(
@@ -20,7 +21,7 @@ export function testRules(
   });
   const { draft, ruleIds } = traceRules(
     typed,
-    document.rules,
+    runningRules(document),
     conditionContext(payees.addAll(document), 'rule'),
   );
   const isKnown = document.payees.some(({ id }) => id === draft.payee);

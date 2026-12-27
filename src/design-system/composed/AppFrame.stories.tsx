@@ -24,6 +24,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
+    page: { id: '/budget', order: 0, depth: 0 },
     sidebar: (
       <ResizablePanel
         label="Width of the sidebar"

@@ -11,8 +11,14 @@ import {
   useCalendar,
   useDates,
 } from '@/data';
-import { Card, CardHeader, IconButton, useIsPhone } from '@/design-system';
-import { addMonths, isMonth, monthOf } from '@/lib/months';
+import {
+  Card,
+  CardHeader,
+  IconButton,
+  Switched,
+  useIsPhone,
+} from '@/design-system';
+import { addMonths, isMonth, monthOf, monthsBetween } from '@/lib/months';
 import { useAddressState } from '@/navigation';
 
 type CalendarCardProps = {
@@ -83,12 +89,17 @@ export function CalendarCard({ filters, earliestMonth }: CalendarCardProps) {
       >
         {({ months }) =>
           months.map(shownMonth => (
-            <MonthOfMoney
-              key={shownMonth.month}
-              month={shownMonth}
-              filters={shown}
-              height={isPhone ? undefined : 'fill'}
-            />
+            <Switched
+              key="month"
+              id={shownMonth.month}
+              order={monthsBetween(first, shownMonth.month)}
+            >
+              <MonthOfMoney
+                month={shownMonth}
+                filters={shown}
+                height={isPhone ? undefined : 'fill'}
+              />
+            </Switched>
           ))
         }
       </ReportContent>

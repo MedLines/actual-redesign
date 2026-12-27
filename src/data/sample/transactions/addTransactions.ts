@@ -7,6 +7,7 @@ import { conditionContext } from '../lookups';
 import { newDraft } from './drafts';
 import { learnCategories } from './learnCategories';
 import { PayeeNames } from './payeeNames';
+import { runningRules } from './runningRules';
 import { TransactionEditor } from './TransactionEditor';
 
 type InsertedFields = Omit<StoredTransaction, 'id' | 'sort_order'>;
@@ -64,7 +65,7 @@ export function addTransactions(
   const drafts = given
     .map(({ draft, importedId }) => {
       const result = usesRules
-        ? runRules(draft, document.rules, context)
+        ? runRules(draft, runningRules(document), context)
         : draft;
       return {
         draft: result.payee_name

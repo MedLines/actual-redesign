@@ -13,6 +13,7 @@ import { ScrollHere } from './ScrollHere';
 import { type RowActions, TransactionRow } from './TransactionRow';
 import { UpcomingTableRows } from './UpcomingTableRows';
 import { useFittingColumns } from './useFittingColumns';
+import { useIsDrawn } from './useIsDrawn';
 import { useRegisterEditing } from './useRegisterEditing';
 import { useRowNames } from './useRowNames';
 import type { useSplits } from './useSplits';
@@ -59,6 +60,9 @@ type RegisterTableProps = {
 };
 
 const PAGE = 100;
+/** More than fit on a screen. */
+const FIRST = 30;
+const ROW_HEIGHT = 36;
 
 const moreClass = css({
   display: 'grid',
@@ -90,10 +94,13 @@ export function RegisterTable({
   const { editing, openRow, start, close } = useRegisterEditing();
   const { ref, fitting, folded } = useFittingColumns(columns);
   const [limit, setLimit] = useState(PAGE);
+  const isDrawn = useIsDrawn();
 
   const currentIndex = transactions.findIndex(({ id }) => id === currentId);
   const shown = transactions.slice(0, Math.max(limit, currentIndex + 1));
   const rest = transactions.length - shown.length;
+  // What is in sight comes first, and the rest of the page a moment later.
+  const drawn = isDrawn || currentIndex >= 0 ? shown : shown.slice(0, FIRST);
   const isByDay = sort === undefined || sort.field === 'date';
 
   const toggleSelected = selection?.toggle;
@@ -126,7 +133,7 @@ export function RegisterTable({
           />
           {adding && <AddTransactionRow ref={openRow} {...adding} />}
           {upcoming && <UpcomingTableRows rows={upcoming} names={names} />}
-          {shown.map((transaction, index) => {
+          {drawn.map((transaction, index) => {
             const { id, date } = transaction;
             if (editing?.id === id) {
               return (
@@ -159,6 +166,11 @@ export function RegisterTable({
               </Place>
             );
           })}
+          {drawn.length < shown.length && (
+            <div
+              style={{ height: (shown.length - drawn.length) * ROW_HEIGHT }}
+            />
+          )}
           {rest > 0 && (
             <TableAction>
               <div className={moreClass}>

@@ -53,6 +53,7 @@ export function Card({
       className={`${cardClass} ${insets[inset]} ${isStretched ? stretchedClass : ''}`}
       aria-label={label}
       data-stretched={isStretched || undefined}
+      data-moves="block"
     >
       {children}
     </section>

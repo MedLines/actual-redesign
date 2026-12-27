@@ -43,14 +43,13 @@ export default defineConfig({
     {
       command: 'yarn vite build && yarn preview --strictPort',
       url: APP,
-      timeout: 180_000,
+      timeout: 400_000,
       reuseExistingServer: false,
     },
     {
-      command:
-        'yarn build:storybook && yarn vite preview --outDir storybook-static --port 4222 --strictPort',
+      command: 'yarn build:storybook && node e2e/serveStorybook.mjs 4222',
       url: STORYBOOK,
-      timeout: 180_000,
+      timeout: 400_000,
       reuseExistingServer: false,
     },
   ],

@@ -80,7 +80,7 @@ const widgets: NewDashboardWidget[] = [
   {
     ...at(1, 0, 3),
     type: 'sankey-card',
-    meta: { timeFrame: thisMonth, mode: 'spent' },
+    meta: { timeFrame: thisMonth, mode: 'spent', categoryPercentage: 5 },
   },
   {
     ...at(2, 0, 2),
@@ -114,8 +114,8 @@ const widgets: NewDashboardWidget[] = [
     ...at(3, 2),
     type: 'monte-carlo-card',
     meta: {
-      expectedReturnMean: 0.05,
-      inflationMean: 0,
+      expectedReturnMean: 0.06,
+      inflationMean: 0.025,
       annualContribution: 9600_00,
       yearsUntilStart: 30,
     },

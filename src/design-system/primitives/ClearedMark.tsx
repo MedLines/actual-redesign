@@ -1,10 +1,11 @@
+import { useRef } from 'react';
 import { Button } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 
 import { css } from '@emotion/css';
 
 import { touchTarget } from '../internal/styles';
-import { motion } from '../motion';
+import { motion, usePop } from '../motion';
 import { theme } from '../theme';
 
 import { Icon } from './Icon';
@@ -35,6 +36,8 @@ const markClass = css({
   '&[data-pressed]': { transform: 'scale(0.92)' },
 });
 
+const pictureClass = css({ display: 'grid' });
+
 /** Whether the bank has confirmed a transaction. A press changes it. */
 export function ClearedMark({ state, onPress }: ClearedMarkProps) {
   const { t } = useTranslation();
@@ -43,9 +46,13 @@ export function ClearedMark({ state, onPress }: ClearedMarkProps) {
     cleared: t('Cleared'),
     locked: t('Reconciled'),
   };
+  const pictureRef = useRef<HTMLSpanElement>(null);
+  usePop(pictureRef, state);
   const className = `${markClass} ${looks[state]}`;
   const picture = state !== 'uncleared' && (
-    <Icon name={state === 'locked' ? 'lock' : 'check'} size={14} />
+    <span ref={pictureRef} className={pictureClass}>
+      <Icon name={state === 'locked' ? 'lock' : 'check'} size={14} />
+    </span>
   );
   if (!onPress) {
     return (

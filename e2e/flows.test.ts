@@ -16,6 +16,21 @@ test('money given to a category leaves To Budget, and Undo brings it back', asyn
   await expect(page.getByText('$148.00').first()).toBeVisible();
 });
 
+test('a name can be typed key by key', async ({ page }) => {
+  await page.goto('/budget?dialog=transaction');
+  const dialog = page.getByRole('dialog', { name: 'Add transaction' });
+  const payee = dialog.getByRole('combobox', { name: 'Payee' });
+  await payee.click();
+  await page.keyboard.type('Netflix', { delay: 40 });
+  await expect(payee).toHaveValue('Netflix');
+  await page.keyboard.press('Enter');
+  const category = dialog.getByRole('combobox', { name: 'Category' });
+  await category.click();
+  await page.keyboard.type('Groc', { delay: 40 });
+  await page.keyboard.press('Enter');
+  await expect(category).toHaveValue('Groceries');
+});
+
 test('a new transaction is still there after a reload', async ({ page }) => {
   await page.goto('/budget?dialog=transaction');
   const dialog = page.getByRole('dialog', { name: 'Add transaction' });
@@ -47,4 +62,29 @@ test('hiding amounts moves nothing', async ({ page, isMobile }) => {
     page.getByRole('button', { name: 'Show amounts' }),
   ).toBeVisible();
   expect(await boxesOf()).toEqual(before);
+});
+
+test('a press is followed by movement that can be seen', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The sidebar is for wide windows.');
+  await page.goto('/budget');
+  await page.getByRole('row').first().waitFor();
+  await page.evaluate(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...args) {
+      const movement = animate.apply(this, args);
+      const { duration } = movement.effect?.getTiming() ?? {};
+      document.body.dataset.longest = String(
+        Math.max(Number(document.body.dataset.longest ?? 0), Number(duration)),
+      );
+      return movement;
+    };
+  });
+  await page.getByRole('link', { name: 'Payees' }).click();
+  await expect(page.getByRole('heading', { name: 'Payees' })).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => Number(document.body.dataset.longest ?? 0)))
+    .toBeGreaterThan(200);
 });

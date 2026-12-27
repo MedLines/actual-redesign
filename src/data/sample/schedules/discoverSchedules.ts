@@ -101,11 +101,11 @@ function findRepeats(
   const dates = firstDates(config, config.start, TIMES_TO_COUNT);
   const latestDate = dates.at(-1);
   if (dates.length < TIMES_TO_COUNT || !latestDate) return [];
-  const near = (date: string) =>
-    transactions.filter(
-      transaction =>
-        Math.abs(daysBetween(transaction.date, date)) <= DAYS_AROUND,
-    );
+  const near = (date: string) => {
+    const first = addDays(date, -DAYS_AROUND);
+    const last = addDays(date, DAYS_AROUND);
+    return transactions.filter(({ date: day }) => day >= first && day <= last);
+  };
   return near(latestDate).flatMap(latest => {
     const threshold = approximateThreshold(latest.amount);
     const earlier = dates.slice(0, -1).map(date => ({

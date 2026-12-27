@@ -22,7 +22,7 @@ export function useCommonPayees() {
   });
 }
 
-const payeeUsageRead: SourceQuery<Map<string, PayeeUsage>> = {
+export const payeeUsageRead: SourceQuery<Map<string, PayeeUsage>> = {
   key: ['payee-usage'],
   kinds: ['payees', 'transactions', 'rules'],
   read: async (_, reads) => {

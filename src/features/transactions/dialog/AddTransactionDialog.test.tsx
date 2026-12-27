@@ -1,10 +1,4 @@
-import {
-  cleanup,
-  configure,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -13,9 +7,6 @@ import { TransactionDialog } from './TransactionDialog';
 import type { BudgetSource, RuleAction, RuleCondition } from '@/data';
 import { createMemoryStorage, createSampleBudgetSource } from '@/data/sample';
 import { renderFeature } from '@/testing/renderFeature';
-
-// A whole form takes a while when the machine is busy.
-configure({ asyncUtilTimeout: 5000 });
 
 describe('AddTransactionDialog', () => {
   let source: BudgetSource;

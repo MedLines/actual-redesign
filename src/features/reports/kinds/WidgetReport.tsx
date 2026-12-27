@@ -16,7 +16,7 @@ import { paths } from '@/navigation';
 export function WidgetReport({ id }: { id: string }) {
   const { data: widgets } = useDashboardWidgets();
   const { updateDashboardWidget } = useDashboardActions();
-  const { titleOf } = useReportTitles();
+  const { titleOf, kindTerms } = useReportTitles();
   if (!widgets) return <LoadingReport />;
 
   const widget = widgets.find(candidate => candidate.id === id);
@@ -33,6 +33,7 @@ export function WidgetReport({ id }: { id: string }) {
       }
       frame={{
         title: titleOf(widget),
+        term: kindTerms[kindOf(widget)],
         backHref: paths.reports(widget.dashboard_page_id),
       }}
     />

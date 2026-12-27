@@ -5,10 +5,10 @@ import { DaysView } from './DaysView';
 import { MonthsView } from './MonthsView';
 import { SoFarView } from './SoFarView';
 import { useMonthSpending } from './useMonthSpending';
-import { useSpendingView } from './useSpendingView';
+import { spendingViews, useSpendingView } from './useSpendingView';
 
 import type { BudgetMonth } from '@/data';
-import { media, theme } from '@/design-system';
+import { media, Switched, theme } from '@/design-system';
 
 const views = {
   'so-far': SoFarView,
@@ -33,7 +33,11 @@ export function SpendingContent({ budget }: { budget: BudgetMonth }) {
   const Shown = views[view];
   return (
     <div className={columnClass}>
-      {spending && <Shown spending={spending} budget={budget} />}
+      {spending && (
+        <Switched id={view} order={spendingViews.indexOf(view)}>
+          <Shown spending={spending} budget={budget} />
+        </Switched>
+      )}
     </div>
   );
 }

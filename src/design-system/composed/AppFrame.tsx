@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 
 import { css } from '@emotion/css';
 
+import { watchMovement } from '../internal/movement/watch';
 import { media, theme } from '../theme';
 
 type AppFrameProps = {
@@ -11,6 +12,11 @@ type AppFrameProps = {
   tabBar: ReactNode;
   /** A `Banner` about the whole budget. */
   banner?: ReactNode;
+  /**
+   * Which page shows. `order` is its place among the others, and `depth` how
+   * many steps in it lies, so a new page comes in from the right side.
+   */
+  page: { id: string; order: number; depth: number };
   children: ReactNode;
 };
 
@@ -31,14 +37,30 @@ const bannerClass = css({
   // A banner that has nothing to say renders nothing.
   '&:empty': { display: 'none' },
 });
-const contentClass = css({ minWidth: 0 });
+const contentClass = css({
+  minWidth: 0,
+  '&[data-coming] > main > :not(header)': { opacity: 0 },
+});
 
 /** The window of the app: the sidebar or the tab bar, and the page beside it. */
-export function AppFrame({ sidebar, tabBar, banner, children }: AppFrameProps) {
+export function AppFrame({
+  sidebar,
+  tabBar,
+  banner,
+  page,
+  children,
+}: AppFrameProps) {
+  useEffect(watchMovement, []);
   return (
     <div className={frameClass}>
       <div className={sidebarClass}>{sidebar}</div>
-      <div className={contentClass}>
+      <div
+        className={contentClass}
+        data-moves="page"
+        data-page={page.id}
+        data-order={page.order}
+        data-depth={page.depth}
+      >
         {banner && <div className={bannerClass}>{banner}</div>}
         {children}
       </div>

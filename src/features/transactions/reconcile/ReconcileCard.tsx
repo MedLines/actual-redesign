@@ -1,6 +1,8 @@
 import type { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { css } from '@emotion/css';
+
 import type { Reconcile } from './useReconcile';
 
 import {
@@ -12,6 +14,9 @@ import {
   Stack,
   Text,
 } from '@/design-system';
+
+// As high as the card beside it.
+const placeClass = css({ display: 'flex', flexDirection: 'column' });
 
 type ReconcileCardProps = {
   ref?: Ref<HTMLDivElement>;
@@ -25,8 +30,8 @@ export function ReconcileCard({ ref, reconcile }: ReconcileCardProps) {
     reconcile;
   const isMatched = difference === 0;
   return (
-    <div ref={ref}>
-      <Card>
+    <div ref={ref} className={placeClass}>
+      <Card isStretched>
         <Stack gap={16}>
           <AmountSummary
             title={isMatched ? t('All matched') : t('Difference')}

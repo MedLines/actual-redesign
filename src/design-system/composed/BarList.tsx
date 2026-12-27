@@ -47,6 +47,8 @@ type BarListProps = {
   today?: { share: number; label: string };
   /** In front of `$2,805`, the word for "of". */
   ofLabel?: (amount: ReactNode) => ReactNode;
+  /** Above the first marker, what the markers are. */
+  markerLabel?: string;
   onSelect?: (id: string) => void;
 };
 
@@ -55,12 +57,6 @@ const listClass = css({
   display: 'grid',
   gridTemplateColumns: 'fit-content(40%) minmax(24px, 1fr) fit-content(45%)',
   columnGap: space[12],
-});
-// Names under each other in a wide card get the same part of it, so the bars do not run across the page.
-const roomyClass = css({
-  '@container (min-width: 560px)': {
-    gridTemplateColumns: '41% minmax(64px, 1fr) fit-content(45%)',
-  },
 });
 const wrapClass = css({ display: 'grid', containerType: 'inline-size' });
 const itemClass = css({
@@ -77,6 +73,17 @@ const denseClass = css({
   '--row-height': '25px',
   [media.phone]: { '--row-height': space[32] },
 });
+const barClass = css({ position: 'relative', minWidth: 0 });
+// Ends at the marker, so a long word stays over the bars.
+const markerLabelClass = css({
+  position: 'absolute',
+  bottom: '100%',
+  color: color.inkSoft,
+  fontSize: text.small,
+  lineHeight: space[16],
+  whiteSpace: 'nowrap',
+});
+const markedClass = css({ marginTop: space[12] });
 const partClass = css({ paddingLeft: space[16] });
 const nameClass = css({ display: 'flex', minWidth: 0 });
 const amountClass = css({
@@ -118,6 +125,7 @@ export function BarList({
   isDense = false,
   today,
   ofLabel,
+  markerLabel,
   onSelect,
 }: BarListProps) {
   const { tipFor, tip } = useChartTip();
@@ -127,6 +135,7 @@ export function BarList({
       .filter(item => !item.isTotal)
       .map(item => Math.max(Math.abs(item.value), item.marker ?? 0)),
   );
+  const marked = items.find(item => item.marker !== undefined);
   const shareOf = (item: BarListItem) =>
     kind === 'progress' && item.of !== undefined
       ? item.value / (item.of || 1)
@@ -147,7 +156,7 @@ export function BarList({
     <div className={`${wrapClass} ${isFilled ? fillClass : ''}`}>
       <ul
         aria-label={label}
-        className={`${listClass} ${clipClass} ${kind === 'progress' ? progressClass : roomyClass} ${isDense ? denseClass : ''}`}
+        className={`${listClass} ${clipClass} ${kind === 'progress' ? progressClass : ''} ${isDense ? denseClass : ''} ${markerLabel ? markedClass : ''}`}
         style={{
           gridTemplateRows: `repeat(${items.length}, minmax(var(--row-height, 32px), 1fr)) ${today ? '20px' : ''}`,
         }}
@@ -176,14 +185,28 @@ export function BarList({
                   name
                 )}
               </span>
-              <CategoryBar
-                hue={isOver ? 'red' : item.hue}
-                share={shareOf(item)}
-                rest={isSmall && item.of !== undefined ? 'ticks' : 'none'}
-                marker={
-                  item.marker === undefined ? undefined : item.marker / highest
-                }
-              />
+              <span className={barClass}>
+                {markerLabel !== undefined && item === marked && (
+                  <span
+                    className={markerLabelClass}
+                    style={{
+                      right: `${(1 - (item.marker ?? 0) / highest) * 100}%`,
+                    }}
+                  >
+                    {markerLabel}
+                  </span>
+                )}
+                <CategoryBar
+                  hue={isOver ? 'red' : item.hue}
+                  share={shareOf(item)}
+                  rest={isSmall && item.of !== undefined ? 'ticks' : 'none'}
+                  marker={
+                    item.marker === undefined
+                      ? undefined
+                      : item.marker / highest
+                  }
+                />
+              </span>
               <span className={amountClass}>
                 <Amount value={item.value} size={size} fraction="hide" />
                 {item.of !== undefined && ofLabel && (

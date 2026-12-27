@@ -8,7 +8,7 @@ import type {
 import { useSourceQuery } from './BudgetSourceContext';
 import type { SourceQuery } from './ReadCache';
 
-const filtersRead: SourceQuery<TransactionFilter[]> = {
+export const filtersRead: SourceQuery<TransactionFilter[]> = {
   key: ['filters'],
   kinds: ['filters'],
   read: source => source.getFilters(),

@@ -15,6 +15,14 @@ export const truncate = {
   whiteSpace: 'nowrap',
 } as const;
 
+/** Something put aside, such as a hidden category: every text goes quiet, and its picture and bar fade. */
+export const putAside = {
+  color: color.inkSoft,
+  '--color-ink': 'var(--color-ink-soft)',
+  '--color-ink-mid': 'var(--color-ink-soft)',
+  '& [data-hue]': { opacity: 0.5 },
+} as const;
+
 /** Takes touches 44px high around a control that is drawn smaller. */
 export const touchTarget = (extra: string) =>
   ({
@@ -84,6 +92,8 @@ export const popoverSurface = {
   background: color.popover,
   color: color.onPopover,
   boxShadow: shadow.popover,
+  // It grows out of what opened it.
+  transformOrigin: 'var(--trigger-anchor-point)',
   outline: 'none',
   '&[data-entering]': motion.listIn,
   '&[data-exiting]': motion.fadeOut,

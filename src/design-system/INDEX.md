@@ -13,6 +13,8 @@ Reach for a composed part first. Whole pages to start from are in `assemblies.st
 
 ### Page
 
+- Arrival: The parts of a first page, one just after the other. Only for a page that people see once. `composed/Arrival`
+- Switched: What a `Segmented` or a pair of arrows changes. The new content comes in from the side of the choice, while the old one fades. `composed/Switched`
 - AppFrame: The window of the app: the sidebar or the tab bar, and the page beside it. `composed/AppFrame`
 - PageHeader: The top of a page: its name, what it shows and what you can do. `composed/PageHeader`
 - PageLayout: The frame of a page: its header, its cards and the column at the side. `composed/PageLayout`

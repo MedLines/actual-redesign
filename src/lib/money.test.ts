@@ -43,6 +43,12 @@ describe('formatMoney', () => {
     expect(formatMoney(-20, dollars, { fraction: 'hide' })).toBe('$0');
   });
 
+  it('rounds money in and money out the same way', () => {
+    const whole = { fraction: 'hide' } as const;
+    expect(formatMoney(254_450, dollars, whole)).toBe('$2,545');
+    expect(formatMoney(-254_450, dollars, whole)).toBe('−$2,545');
+  });
+
   it('knows currencies without cents', () => {
     expect(
       formatMoney(1234, { ...dollars, currency: getCurrency('JPY') }),

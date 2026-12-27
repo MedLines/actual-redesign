@@ -14,7 +14,8 @@ export function App() {
   return (
     <I18nextProvider i18n={translations}>
       <BudgetSourceProvider source={source}>
-        <RouterProvider router={router} />
+        {/* As a transition a page would be drawn in small slices, and shows much later. */}
+        <RouterProvider router={router} useTransitions={false} />
       </BudgetSourceProvider>
     </I18nextProvider>
   );

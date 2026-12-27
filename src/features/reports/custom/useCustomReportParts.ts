@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { type IntervalLabel, useIntervalAxis } from '../shared/useIntervalAxis';
+import { withShades } from '../shared/withShades';
 
 import { transactionsOfRow } from './customReportRows';
 import { useRowLook } from './useRowLook';
@@ -11,7 +12,7 @@ import {
   type CustomReportRow,
   type NewCustomReport,
 } from '@/data';
-import type { Hue } from '@/design-system';
+import type { Hue, LineSeries } from '@/design-system';
 import { sum } from '@/lib/money';
 
 /** The id of the row that stands for those past the limit. */
@@ -21,6 +22,8 @@ export type ReportPart = {
   id: string;
   label: string;
   hue: Hue;
+  /** Tells it from the others of its hue in one chart. */
+  shade?: LineSeries['shade'];
   value: number;
   /** One for each interval. */
   values: number[];
@@ -85,14 +88,14 @@ export function useCustomReportParts(
         hrefOf: () => transactionsOfRow(report, null, interval),
       }));
     },
-    /** Keeps the first few, and puts the others together at the end. */
+    /** Keeps the first few, puts the others together at the end, and gives each its colour in the chart. */
     limit: (
       parts: readonly ReportPart[],
       most = report.rowLimit ?? parts.length,
     ): ReportPart[] => {
-      if (parts.length <= most + 1) return [...parts];
+      if (parts.length <= most + 1) return withShades(parts);
       const rest = parts.slice(most);
-      return [
+      return withShades([
         ...parts.slice(0, most),
         {
           id: REST,
@@ -105,7 +108,7 @@ export function useCustomReportParts(
           parts: [],
           hrefOf: () => undefined,
         },
-      ];
+      ]);
     },
   };
 }

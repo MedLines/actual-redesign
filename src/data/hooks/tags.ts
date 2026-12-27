@@ -9,7 +9,7 @@ import { sumBy } from '@/lib/collections';
 
 export type TagWithCount = Tag & { transactionCount: number };
 
-const tagsRead: SourceQuery<TagWithCount[]> = {
+export const tagsRead: SourceQuery<TagWithCount[]> = {
   key: ['tags'],
   kinds: ['tags', 'transactions'],
   read: async (source, reads) => {

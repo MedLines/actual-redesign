@@ -11,7 +11,7 @@ import { type SummaryMeta, type SummaryReport, useSummary } from '@/data';
 import { AmountSummary } from '@/design-system';
 
 /** One number out of all transactions. */
-export function SummaryView({ meta, size }: ReportViewProps<SummaryMeta>) {
+export function SummaryView({ meta }: ReportViewProps<SummaryMeta>) {
   const { t } = useTranslation();
   const { describe } = usePeriodNames();
   const { nameOf, isSpent } = useSubjectNames();
@@ -54,7 +54,6 @@ export function SummaryView({ meta, size }: ReportViewProps<SummaryMeta>) {
           <AmountSummary
             title={nameOf(subject)}
             isTitleShown={false}
-            align={size === 'page' ? 'center' : undefined}
             value={
               isPercentage
                 ? Math.abs(value).toFixed(Math.abs(value) < 10 ? 1 : 0)

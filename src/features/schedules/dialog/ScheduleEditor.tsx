@@ -13,7 +13,7 @@ import {
 } from './useScheduleProblems';
 
 import { BudgetSourceError, usePayees } from '@/data';
-import { Button, Dialog, Segmented } from '@/design-system';
+import { Button, Dialog, Segmented, Switched } from '@/design-system';
 import { useUndoToast } from '@/features/shared';
 
 type Tab = 'details' | 'transactions';
@@ -144,16 +144,18 @@ export function ScheduleEditor({
         </>
       }
     >
-      {tab === 'details' ? (
-        <ScheduleFields form={form} problems={problems} onChange={change} />
-      ) : (
-        <LinkedTransactions
-          form={form}
-          initialLinkedIds={opened.linkedIds}
-          linkedIds={linkedIds}
-          onChange={setLinkedIds}
-        />
-      )}
+      <Switched id={tab} order={tab === 'details' ? 0 : 1}>
+        {tab === 'details' ? (
+          <ScheduleFields form={form} problems={problems} onChange={change} />
+        ) : (
+          <LinkedTransactions
+            form={form}
+            initialLinkedIds={opened.linkedIds}
+            linkedIds={linkedIds}
+            onChange={setLinkedIds}
+          />
+        )}
+      </Switched>
     </Dialog>
   );
 }

@@ -33,3 +33,14 @@ export const Kinds: Story = {
     ],
   },
 };
+/** Several things of one hue, as their chart draws them. */
+export const Shades: Story = {
+  args: {
+    items: ([0, 1, 2, 3, 4, 5] as const).map(shade => ({
+      id: String(shade),
+      label: `Shade ${shade}`,
+      hue: 'leaf',
+      shade,
+    })),
+  },
+};

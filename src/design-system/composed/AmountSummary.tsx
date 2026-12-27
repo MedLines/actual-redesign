@@ -29,6 +29,8 @@ type AmountSummaryProps = {
   aside?: ReactNode;
   /** Under the amount, one sentence that explains it. */
   detail?: ReactNode;
+  /** Its name for `sendMoney`. */
+  place?: string;
   /** `center` for a card with nothing but this number. */
   align?: 'start' | 'center';
   /** At the end, level with the amount: a button, or `Facts` in columns. On a phone facts go below. */
@@ -72,6 +74,7 @@ export function AmountSummary({
   sign,
   aside,
   detail,
+  place,
   align = 'start',
   end,
 }: AmountSummaryProps) {
@@ -98,6 +101,7 @@ export function AmountSummary({
               <Amount
                 value={value}
                 size="display"
+                place={place}
                 tone={tone}
                 sign={sign}
                 fraction={fraction}

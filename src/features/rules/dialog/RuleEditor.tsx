@@ -104,21 +104,26 @@ export function RuleEditor({
       <Stack gap={24}>
         <ConditionsSection draft={draft} errorOf={errorOf} onChange={change} />
         <ActionsSection draft={draft} errorOf={errorOf} onChange={change} />
-        <Inline justify="between">
-          <Text size="small" weight="medium" tone="soft">
-            {t('Runs')}
+        <Stack gap={8}>
+          <Inline justify="between">
+            <Text size="small" weight="medium" tone="soft">
+              {t('Runs')}
+            </Text>
+            <Segmented<StageId>
+              label={t('Runs')}
+              value={stage}
+              choices={[
+                { id: 'first', label: t('First') },
+                { id: 'then', label: t('Then') },
+                { id: 'last', label: t('Last') },
+              ]}
+              onChange={id => change({ stage: stages[id] })}
+            />
+          </Inline>
+          <Text as="p" size="small" tone="soft">
+            {t('First tidies the names, Then sorts, Last finishes off.')}
           </Text>
-          <Segmented<StageId>
-            label={t('Runs')}
-            value={stage}
-            choices={[
-              { id: 'first', label: t('First') },
-              { id: 'then', label: t('Then') },
-              { id: 'last', label: t('Last') },
-            ]}
-            onChange={id => change({ stage: stages[id] })}
-          />
-        </Inline>
+        </Stack>
         {rule ? (
           <RuleMatches rule={rule} />
         ) : (

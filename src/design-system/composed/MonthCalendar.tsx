@@ -6,6 +6,7 @@ import { fillClassFor, plotHeights } from '../internal/chartHeight';
 import { ChartMark } from '../internal/ChartMark';
 import { ChartSlot } from '../internal/ChartSlot';
 import { useChartTip } from '../internal/useChartTip';
+import { Amount } from '../primitives/Amount';
 import { useFormat } from '../primitives/FormatProvider';
 import { theme } from '../theme';
 
@@ -37,6 +38,8 @@ type MonthCalendarProps = {
   shape?: 'square' | 'tall';
   /** In place of the shape, the weeks share the height of a page or of a stretched `Card`. */
   height?: 'page' | 'fill';
+  /** Writes the amounts in the days, where a day is wide enough. */
+  areAmountsShown?: boolean;
   onSelect?: (day: string) => void;
 };
 
@@ -49,6 +52,9 @@ const sharedClass = css({
   gridTemplateRows: 'auto',
   gridAutoRows: 'minmax(0, 1fr)',
 });
+/** Six weeks of days high enough for a number with bars under it. */
+const LEAST_HEIGHT = 240;
+
 const weekdayClass = css({
   color: color.inkFaint,
   fontSize: text.small,
@@ -61,6 +67,7 @@ const dayClass = css({
   borderRadius: corner.day,
   background: color.day,
   overflow: 'hidden',
+  containerType: 'inline-size',
 });
 const shapes = {
   square: css({ aspectRatio: '1' }),
@@ -86,6 +93,17 @@ const barsClass = css({
   width: 'min(38%, 16px)',
   height: 'calc(100% - 11px)',
   '& > span': { flex: 1 },
+  // In a narrow day they stay below the number.
+  '@container (max-width: 34px)': { height: 'calc(100% - 20px)' },
+});
+const amountsClass = css({
+  position: 'absolute',
+  bottom: '4px',
+  left: '6px',
+  display: 'grid',
+  fontSize: text.small,
+  lineHeight: space[16],
+  '@container (max-width: 79px)': { display: 'none' },
 });
 const contentClass = css({
   position: 'absolute',
@@ -105,6 +123,7 @@ export function MonthCalendar({
   today,
   shape = 'square',
   height,
+  areAmountsShown = false,
   onSelect,
 }: MonthCalendarProps) {
   const { firstDayOfWeek, formatAmount } = useFormat();
@@ -122,7 +141,12 @@ export function MonthCalendar({
     value > 0 ? Math.max(0.08, Math.min(1, value / top)) : 0;
 
   return (
-    <figure role="group" aria-label={label} className={fillClassFor(height)}>
+    <figure
+      role="group"
+      aria-label={label}
+      className={fillClassFor(height)}
+      style={{ minHeight: height === 'fill' ? LEAST_HEIGHT : undefined }}
+    >
       <div
         className={`${gridClass} ${height ? sharedClass : ''}`}
         style={{ height: height && plotHeights[height] }}
@@ -172,18 +196,40 @@ export function MonthCalendar({
                   <span className={contentClass}>{day.content}</span>
                 ) : (
                   day && (
-                    <span className={barsClass}>
-                      <ChartMark
-                        hue="leaf"
-                        length={length(day.income)}
-                        direction="up"
-                      />
-                      <ChartMark
-                        hue="amber"
-                        length={length(day.expenses)}
-                        direction="up"
-                      />
-                    </span>
+                    <>
+                      {areAmountsShown && (
+                        <span className={amountsClass}>
+                          {!!day.income && (
+                            <Amount
+                              value={day.income}
+                              fraction="hide"
+                              size="small"
+                              tone="income"
+                              sign="never"
+                            />
+                          )}
+                          {!!day.expenses && (
+                            <Amount
+                              value={day.expenses}
+                              fraction="hide"
+                              size="small"
+                            />
+                          )}
+                        </span>
+                      )}
+                      <span className={barsClass}>
+                        <ChartMark
+                          hue="leaf"
+                          length={length(day.income)}
+                          direction="up"
+                        />
+                        <ChartMark
+                          hue="amber"
+                          length={length(day.expenses)}
+                          direction="up"
+                        />
+                      </span>
+                    </>
                   )
                 )}
               </ChartSlot>

@@ -16,6 +16,7 @@ import { newDraft } from './drafts';
 import { changedFields, importedFields } from './importOutcome';
 import { findSimilar, type Incoming, pairUp } from './matchIncoming';
 import { PayeeNames } from './payeeNames';
+import { runningRules } from './runningRules';
 import { TransactionEditor } from './TransactionEditor';
 
 type ImportRules = {
@@ -113,7 +114,7 @@ export function importTransactions(
   const context = conditionContext(payees.addAll(document), 'rule');
   const incoming = given.map(({ candidate, draft: unruled }): Incoming => {
     const importedId = candidate.imported_id ?? null;
-    const draft = runRules(unruled, document.rules, context);
+    const draft = runRules(unruled, runningRules(document), context);
     const match = importedId
       ? existing.find(({ imported_id }) => imported_id === importedId)
       : undefined;

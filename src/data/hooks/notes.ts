@@ -3,7 +3,7 @@ import type { Note } from '../types';
 import { useSourceQuery } from './BudgetSourceContext';
 import type { SourceQuery } from './ReadCache';
 
-const notesRead: SourceQuery<Note[]> = {
+export const notesRead: SourceQuery<Note[]> = {
   key: ['notes'],
   kinds: ['notes'],
   read: source => source.getNotes(),

@@ -27,6 +27,16 @@ const countClass = css({
   whiteSpace: 'nowrap',
 });
 
+// Its actions stay in reach while more rows are picked further down.
+const stickyClass = css({
+  [media.wide]: {
+    position: 'sticky',
+    zIndex: 4,
+    top: '76px',
+    borderRadius: theme.corner.card,
+    background: theme.color.card,
+  },
+});
 const headerClass = css({
   borderRadius: theme.corner.card,
   background: theme.color.card,
@@ -62,5 +72,9 @@ export function SelectionBar({
       </div>
     </Toolbar>
   );
-  return place === 'header' ? <div className={headerClass}>{bar}</div> : bar;
+  return (
+    <div className={`${stickyClass} ${place === 'header' ? headerClass : ''}`}>
+      {bar}
+    </div>
+  );
 }

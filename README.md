@@ -4,12 +4,12 @@ An unofficial redesign concept of [Actual Budget](https://actualbudget.org), the
 
 It is not made by or connected to the Actual team, and it is not a replacement for Actual. It runs on a sample budget, so **don't use it for your real money**.
 
-![The budget page](docs/images/budget.png)
+![The budget page](docs/images/budget.webp)
 
-|                                                              |                                                                             |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| ![An account with its transactions](docs/images/account.png) | ![The reports](docs/images/reports.png)                                     |
-| ![The budget in the dark theme](docs/images/budget-dark.png) | ![The budget, an account and the reports on a phone](docs/images/phone.png) |
+|                                                               |                                                                              |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| ![An account with its transactions](docs/images/account.webp) | ![The reports](docs/images/reports.webp)                                     |
+| ![The budget in the dark theme](docs/images/budget-dark.webp) | ![The budget, an account and the reports on a phone](docs/images/phone.webp) |
 
 ## Run it
 
@@ -32,7 +32,7 @@ Everything you do works on the sample budget and is kept in your browser: budget
 These parts only act as if:
 
 - **Banks, the server, sync, encryption and sign-in.** The screens and their steps are there, with nothing behind them.
-- **Opening an Actual file.** Export writes this app's own format. A real Actual budget needs the real data source described below.
+- **Opening an Actual file.** Import has a tab for Actual, but it only reads files that this app exported. A real Actual budget needs the real data source described below.
 - **Import from YNAB** was only tested on made-up files. Files from a bank (CSV, QIF, OFX, CAMT and Excel) are read for real.
 
 ## How it is built

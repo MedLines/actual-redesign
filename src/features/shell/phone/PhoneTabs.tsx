@@ -1,16 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router';
 
 import { phoneTabOf } from './phoneTabOf';
 
 import { TabBar, type TabBarItem } from '@/design-system';
 import { useAddTransaction } from '@/features/transactions';
-import { paths } from '@/navigation';
+import { paths, useShownPath } from '@/navigation';
 
 /** The four places of a phone, and the button that adds a transaction. */
 export function PhoneTabs() {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
+  const pathname = useShownPath();
   const addTransaction = useAddTransaction();
   const tabs: TabBarItem[] = [
     { id: 'budget', label: t('Budget'), icon: 'wallet', href: paths.budget() },

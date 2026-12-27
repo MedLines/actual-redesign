@@ -1,6 +1,6 @@
-import { useTranslation } from 'react-i18next';
-
 import type { CategoryKind } from '../shared/useTransactionNames';
+
+import { useNoCategoryWords } from './useNoCategoryWords';
 
 import { CategoryIcon, type IconName, Inline, Text } from '@/design-system';
 
@@ -16,12 +16,7 @@ export function CategoryPlace({
 }: {
   kind: Exclude<CategoryKind, 'category'>;
 }) {
-  const { t } = useTranslation();
-  const words = {
-    split: t('Split'),
-    transfer: t('Transfer'),
-    offBudget: t('Off budget'),
-  };
+  const words = useNoCategoryWords();
   return (
     <Inline gap={8}>
       <CategoryIcon hue="gray" icon={icons[kind]} size={24} />
