@@ -36,11 +36,11 @@ export function DeleteTagDialog({
       onOpenChange={onClose}
       actions={
         <>
-          <Button variant="main" size="large" onPress={() => void remove()}>
-            {t('Delete')}
-          </Button>
           <Button size="large" onPress={onClose}>
             {t('Cancel')}
+          </Button>
+          <Button variant="main" size="large" onPress={() => void remove()}>
+            {t('Delete')}
           </Button>
         </>
       }

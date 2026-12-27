@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { css } from '@emotion/css';
 
+import { BesideNumber } from '../internal/BesideNumber';
 import { Amount } from '../primitives/Amount';
 import { Heading } from '../primitives/Heading';
 import { Icon } from '../primitives/Icon';
@@ -66,10 +67,13 @@ const headerClass = css({
 const withLabelClass = css({
   [media.phone]: { '& h2': { fontSize: theme.text.body, lineHeight: 1.4 } },
 });
+// Equal styles share one class, which stands where it was first written. `&&` lets this one win anywhere.
 const foldedClass = css({
-  marginBottom: `-${space[8]}`,
-  borderRadius: corner.card,
-  boxShadow: 'none',
+  '&&': {
+    marginBottom: `-${space[8]}`,
+    borderRadius: corner.card,
+    boxShadow: 'none',
+  },
 });
 // A finger needs more than the picture of the chevron.
 const foldClass = css({
@@ -150,11 +154,13 @@ export function CardHeader({
         ))}
       <div className={endClass}>
         {amount !== undefined && (
-          <span className={amountClass}>
+          <span className={amountClass} data-side="end">
             {amountLabel !== undefined && (
-              <Text size="small" tone="soft" weight="medium">
-                {amountLabel}
-              </Text>
+              <BesideNumber number={amount}>
+                <Text size="small" tone="soft" weight="medium">
+                  {amountLabel}
+                </Text>
+              </BesideNumber>
             )}
             <Amount
               value={amount}

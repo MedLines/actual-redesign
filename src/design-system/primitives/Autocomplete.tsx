@@ -38,8 +38,6 @@ type AutocompleteProps = FieldProps & {
   look?: FieldLook;
   placeholder?: string;
   autoFocus?: boolean;
-  /** With `autoFocus`, the list waits until someone types or presses, so it covers nothing yet. */
-  startsClosed?: boolean;
   onChange: (value: string | null) => void;
   /** Offers to add what was typed when nothing has that name. */
   onCreate?: (name: string) => void;
@@ -85,7 +83,6 @@ export function Autocomplete({
   look = 'box',
   placeholder,
   autoFocus,
-  startsClosed = false,
   onChange,
   onCreate,
   isDisabled,
@@ -97,7 +94,6 @@ export function Autocomplete({
   const chosen = options.find(option => option.id === value)?.label ?? '';
 
   // What is typed while searching. Nothing typed means the choice is shown.
-  const [isQuiet, setIsQuiet] = useState(startsClosed && autoFocus);
   const [typed, setTyped] = useState<string | null>(null);
   const isSearching = typed !== null && typed !== chosen;
   const shownGroups = groups
@@ -154,14 +150,14 @@ export function Autocomplete({
         setTyped(null);
       }}
       onBlur={() => {
-        setIsQuiet(false);
         if (typed?.trim() === '' && value !== null) onChange(null);
         else keepMatch();
         setTyped(null);
       }}
       // The options arrive filtered, so React Aria must not build its own filtered copy of the list.
       items={shownOptions}
-      menuTrigger={isQuiet ? 'input' : 'focus'}
+      // It opens for typing, an arrow key or a press on the field. A form that puts the cursor here covers nothing.
+      menuTrigger="input"
       allowsEmptyCollection
       isDisabled={isDisabled}
       isRequired={isRequired}

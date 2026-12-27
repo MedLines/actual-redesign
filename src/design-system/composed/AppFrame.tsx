@@ -39,6 +39,8 @@ const bannerClass = css({
 });
 const contentClass = css({
   minWidth: 0,
+  // A page that comes in from the side would make a phone show more than its width.
+  [media.phone]: { overflowX: 'clip' },
   '&[data-coming] main > :not(header)': { opacity: 0 },
 });
 

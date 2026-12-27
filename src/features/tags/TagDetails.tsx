@@ -1,17 +1,11 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { TagDescription } from './TagDescription';
 import { TagPayees } from './TagPayees';
 import { useTagChanges } from './useTagChanges';
 import type { TagWithTotals } from './useTagTotals';
 
-import {
-  AmountSummary,
-  Button,
-  HuePicker,
-  Stack,
-  TextField,
-} from '@/design-system';
+import { AmountSummary, Button, HuePicker, Stack } from '@/design-system';
 import {
   DetailColumn,
   LastTwelveMonths,
@@ -40,7 +34,6 @@ export function TagDetails({
   const { t } = useTranslation();
   const dayText = useDayText();
   const { rename, setHue, describe, setHidden } = useTagChanges(tag, onMerged);
-  const [description, setDescription] = useState(tag.description ?? '');
   const hue = tagHue(tag);
 
   const summary = () => {
@@ -109,13 +102,10 @@ export function TagDetails({
           value={hue}
           onChange={next => void setHue(next)}
         />
-        <TextField
-          label={t('Description')}
-          isLabelHidden
-          placeholder={t('What is it for?')}
-          value={description}
-          onChange={setDescription}
-          onCommit={text => void describe(text)}
+        <TagDescription
+          key={tag.id}
+          description={tag.description ?? ''}
+          onChange={text => void describe(text)}
         />
       </Stack>
       {!isInPanel && <TagPayees tag={tag} />}

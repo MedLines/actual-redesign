@@ -50,6 +50,7 @@ export function ReconcileCard({ ref, reconcile }: ReconcileCardProps) {
               : t('Tick the transactions your bank already shows.')}
           </Text>
           <Inline gap={8}>
+            <Button onPress={stop}>{t('Stop')}</Button>
             {isMatched ? (
               <Button
                 variant="main"
@@ -66,7 +67,6 @@ export function ReconcileCard({ ref, reconcile }: ReconcileCardProps) {
                 {t('Add the difference')}
               </Button>
             )}
-            <Button onPress={stop}>{t('Stop')}</Button>
           </Inline>
         </Stack>
       </Card>

@@ -11,17 +11,22 @@ type Editing = { id: string; columnId: RegisterColumnId };
 export function useRegisterEditing() {
   const [editing, setEditing] = useState<Editing | null>(null);
   const openRow = useRef<EditRowHandle>(null);
+  /** Takes the place of the open row in one step, once that is saved. */
+  const next = useRef<Editing>(null);
 
   const start = useCallback(
     async ({ id }: Pick<Transaction, 'id'>, columnId: RegisterColumnId) => {
-      if (openRow.current && !(await openRow.current.finish())) return;
-      setEditing({ id, columnId });
+      const editing = { id, columnId };
+      next.current = editing;
+      const isFinished = !openRow.current || (await openRow.current.finish());
+      next.current = null;
+      if (isFinished) setEditing(editing);
     },
     [],
   );
   const close = useCallback(
     (id: string) =>
-      setEditing(current => (current?.id === id ? null : current)),
+      setEditing(current => (current?.id === id ? next.current : current)),
     [],
   );
   return { editing, openRow, start, close };

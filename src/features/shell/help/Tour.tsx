@@ -33,6 +33,11 @@ export function Tour({
       onOpenChange={onClose}
       actions={
         <>
+          {index > 0 && (
+            <Button size="large" onPress={() => setIndex(index - 1)}>
+              {t('Back')}
+            </Button>
+          )}
           <Button
             variant="main"
             size="large"
@@ -40,11 +45,6 @@ export function Tour({
           >
             {isLast ? t('Start budgeting') : t('Next')}
           </Button>
-          {index > 0 && (
-            <Button size="large" onPress={() => setIndex(index - 1)}>
-              {t('Back')}
-            </Button>
-          )}
         </>
       }
     >

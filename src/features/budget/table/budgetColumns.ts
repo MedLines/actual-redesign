@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 
 import type { TFunction } from 'i18next';
 
+import type { MonthSlots } from './monthSlots';
+
 import type { BudgetMonth, BudgetType } from '@/data';
 import type { TableColumn } from '@/design-system';
 
@@ -33,6 +35,7 @@ export function budgetColumns(
   t: TFunction,
   /** Whether the window has room for more space beside the pictures. */
   isRoomy: boolean,
+  slots: MonthSlots,
 ): TableColumn[] {
   const isOnlyMonth = budgets.length === 1;
   const amount = {
@@ -43,19 +46,25 @@ export function budgetColumns(
     {
       id: 'picture',
       label: '',
-      width: isOnlyMonth && isRoomy ? 'pictureWide' : 'picture',
+      width: isRoomy ? 'pictureWide' : 'picture',
     },
     { id: 'name', label: '', width: isOnlyMonth ? 'text' : 'name' },
-    ...budgets.flatMap(({ month }): TableColumn[] => [
-      {
-        id: columnId(month, 'bar'),
-        label: isOnlyMonth ? t('Left') : '',
-        width: isOnlyMonth ? 'bar' : 'barNarrow',
-      },
-      { id: columnId(month, 'budgeted'), label: t('Budgeted'), ...amount },
-      { id: columnId(month, 'spent'), label: t('Spent'), ...amount },
-      { id: columnId(month, 'balance'), label: t('Balance'), ...amount },
-    ]),
+    ...budgets.flatMap(({ month }) => {
+      const columns: TableColumn[] = [
+        {
+          id: columnId(month, 'bar'),
+          label: isOnlyMonth ? t('Left') : '',
+          width: isOnlyMonth ? 'bar' : 'barNarrow',
+        },
+        { id: columnId(month, 'budgeted'), label: t('Budgeted'), ...amount },
+        { id: columnId(month, 'spent'), label: t('Spent'), ...amount },
+        { id: columnId(month, 'balance'), label: t('Balance'), ...amount },
+      ];
+      return columns.map((column, index) => ({
+        ...column,
+        slot: `${slots[month]}-${index}`,
+      }));
+    }),
   ];
 }
 

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { type DialogState, useDialog } from './useDialog';
 
 export type FormDialogState = DialogState & {
-  /** Changes each time the dialog opens, so that its form starts afresh. */
+  /** Changes each time the dialog opens, so that its form starts afresh. `0` until then. */
   key: number;
 };
 
@@ -14,7 +14,8 @@ export type FormDialogState = DialogState & {
 export function useFormDialog(name: string): FormDialogState {
   const dialog = useDialog(name);
   const { isOpen, itemId } = dialog;
-  const [shown, setShown] = useState({ key: 0, isOpen, itemId });
+  // One that is open from the start has opened once.
+  const [shown, setShown] = useState({ key: isOpen ? 1 : 0, isOpen, itemId });
 
   if (isOpen && (!shown.isOpen || itemId !== shown.itemId)) {
     setShown({ key: shown.key + 1, isOpen, itemId });

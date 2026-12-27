@@ -76,7 +76,9 @@ const axisClass = css({
   },
   [media.phone]: { '& > span > span': { display: 'none' } },
 });
-const currentClass = css({ color: color.ink, fontWeight: weight.medium });
+const currentClass = css({
+  '&&': { color: color.ink, fontWeight: weight.medium },
+});
 const markPosition = {
   position: 'absolute',
   insetInline: '14%',

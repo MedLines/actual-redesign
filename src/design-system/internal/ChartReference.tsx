@@ -1,5 +1,8 @@
+import { useRef } from 'react';
+
 import { css } from '@emotion/css';
 
+import { useFollow } from '../motion';
 import { theme } from '../theme';
 
 export type ChartReferenceValue = {
@@ -47,8 +50,11 @@ export function ChartReference({
   reference: { label, look = 'line' },
   height,
 }: ChartReferenceProps) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useFollow(ref, height, 'Y');
   return (
     <span
+      ref={ref}
       className={`${lineClass} ${look === 'dotted' ? dottedClass : ''}`}
       style={{ bottom: `${height * 100}%` }}
       aria-hidden

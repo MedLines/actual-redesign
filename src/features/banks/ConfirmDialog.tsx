@@ -34,6 +34,9 @@ export function ConfirmDialog({
       onOpenChange={onClose}
       actions={
         <>
+          <Button size="large" onPress={onClose}>
+            {t('Cancel')}
+          </Button>
           <Button
             variant="main"
             size="large"
@@ -44,9 +47,6 @@ export function ConfirmDialog({
             }}
           >
             {confirmLabel}
-          </Button>
-          <Button size="large" onPress={onClose}>
-            {t('Cancel')}
           </Button>
         </>
       }

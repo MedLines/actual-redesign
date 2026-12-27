@@ -40,6 +40,9 @@ export function ConfirmSyncDialog({
       onOpenChange={onClose}
       actions={
         <>
+          <Button size="large" onPress={onClose}>
+            {t('Cancel')}
+          </Button>
           <Button
             variant="main"
             size="large"
@@ -50,9 +53,6 @@ export function ConfirmSyncDialog({
             }}
           >
             {confirm.isPending ? t('Working…') : confirmLabel}
-          </Button>
-          <Button size="large" onPress={onClose}>
-            {t('Cancel')}
           </Button>
         </>
       }

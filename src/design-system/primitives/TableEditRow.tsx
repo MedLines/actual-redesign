@@ -22,7 +22,6 @@ type TableEditRowProps = {
 
 const formClass = css({
   position: 'relative',
-  zIndex: 1,
   display: 'grid',
   gap: space[8],
   margin: `${space[4]} ${space[8]}`,
@@ -61,6 +60,7 @@ export function TableEditRow({
       <div role="cell">
         <form
           className={formClass}
+          data-moves="form"
           aria-label={label}
           noValidate
           onSubmit={submit}

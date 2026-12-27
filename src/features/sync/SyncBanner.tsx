@@ -23,17 +23,20 @@ export function SyncBanner() {
       title={title}
       icon="alert"
       hue="red"
-      actions={fixes.slice(0, 2).map((fix, index) => (
-        <Button
-          key={fix}
-          size="small"
-          variant={index === 0 ? 'main' : 'light'}
-          isDisabled={isPending}
-          onPress={buttons[fix].run}
-        >
-          {isPending && index === 0 ? t('Working…') : buttons[fix].label}
-        </Button>
-      ))}
+      actions={fixes
+        .slice(0, 2)
+        .reverse()
+        .map(fix => (
+          <Button
+            key={fix}
+            size="small"
+            variant={fix === fixes[0] ? 'main' : 'light'}
+            isDisabled={isPending}
+            onPress={buttons[fix].run}
+          >
+            {isPending && fix === fixes[0] ? t('Working…') : buttons[fix].label}
+          </Button>
+        ))}
     >
       {text}
     </Banner>

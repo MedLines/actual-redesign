@@ -35,11 +35,11 @@ export function QuestionDialog({
       onOpenChange={() => onAnswer(null)}
       actions={
         <>
-          <Button variant="main" size="large" onPress={() => onAnswer('yes')}>
-            {question.yes}
-          </Button>
           <Button size="large" onPress={() => onAnswer('no')}>
             {question.no ?? t('Cancel')}
+          </Button>
+          <Button variant="main" size="large" onPress={() => onAnswer('yes')}>
+            {question.yes}
           </Button>
         </>
       }

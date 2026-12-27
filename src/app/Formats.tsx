@@ -7,13 +7,14 @@ import { FormatProvider } from '@/design-system';
 export function Formats({ children }: { children: ReactNode }) {
   const { data: preferences } = usePreferences();
   const { settings } = useMoney();
-  const { firstDayOfWeek } = useDates();
+  const { firstDayOfWeek, today } = useDates();
   return (
     <FormatProvider
       money={settings}
       hidesAmounts={preferences?.isPrivacyEnabled === 'true'}
       datePattern={preferences?.dateFormat}
       firstDayOfWeek={firstDayOfWeek}
+      today={today}
     >
       {children}
     </FormatProvider>

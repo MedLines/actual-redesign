@@ -17,7 +17,9 @@ export function LatestPayments({ transactions }: LatestPaymentsProps) {
   const nameOfAccount = new Map(accounts.map(({ id, name }) => [id, name]));
   const latest = [...transactions]
     .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, MOST_SHOWN);
+    .slice(0, MOST_SHOWN)
+    // A line stays for another payee, and what it says changes.
+    .map((payment, index) => ({ ...payment, line: `line-${index}` }));
   return (
     <Stack gap={4}>
       <Heading level={3} look="label">
@@ -33,9 +35,9 @@ export function LatestPayments({ transactions }: LatestPaymentsProps) {
           { id: 'amount', label: t('Amount'), width: 'amount', align: 'end' },
         ]}
       >
-        {latest.map(({ id, date, account, amount }) => (
+        {latest.map(({ line, date, account, amount }) => (
           <TableRow
-            key={id}
+            key={line}
             cells={{
               date: <Text tone="mid">{dayText(date)}</Text>,
               account: <Text tone="mid">{nameOfAccount.get(account)}</Text>,

@@ -10,15 +10,13 @@ import {
 import { enter, play, travel } from './play';
 import { withoutScrollbar } from './withoutScrollbar';
 
-/** More than this and it is another list, which simply appears. */
-const MOST_CHANGES = 14;
-/** Rows that make room move by one or two distances. A new order moves each by another. */
-const MOST_DISTANCES = 4;
 /** From one month to three, an amount further away than this is not followed by the eye. */
 const FURTHEST = 460;
+/** The column beside the cards is nearly gone before other amounts come in at its place. */
+const SIDE_GOES = 120;
 
-const shift = (x: number, y = 0) => `translate(${x}px, ${y}px)`;
-const ofKind = ({ seen }: Picture, kind: Kind) =>
+export const shift = (x: number, y = 0) => `translate(${x}px, ${y}px)`;
+export const ofKind = ({ seen }: Picture, kind: Kind) =>
   [...seen.values()].filter(each => each.kind === kind);
 
 /**
@@ -91,7 +89,9 @@ export function holdPage(
 
 export function enterPage(before: Picture, now: Picture, isPhone: boolean) {
   const { x, y } = wayOfPage(before, now, isPhone);
-  for (const { element } of now.content) enter(element, shift(x, y), 'grow');
+  for (const { element } of now.content) {
+    enter(element, shift(x, y), { time: 'grow' });
+  }
 }
 
 /** The room of a pop-up before and after it changed size, since both contents show for a moment. */
@@ -121,10 +121,8 @@ export function movePlaces(before: Picture, now: Picture): boolean {
     const orderOf = ({ element }: Seen) => Number(element.dataset.order);
     const way = orderOf(fresh) >= orderOf(old) ? 1 : -1;
     const { axis } = fresh.element.dataset;
-    const by = (length: number) => {
-      if (axis === 'z') return `scale(${1 - length / 500})`;
-      return axis === 'y' ? shift(0, length) : shift(length);
-    };
+    const by = (length: number) =>
+      axis === 'z' ? `scale(${1 - length / 500})` : shift(length);
     const dialog = fresh.element.closest<HTMLElement>('[role=dialog]');
     leave(old.element, old.parent, old.box, {
       to: by(way * -PLACE_WAY),
@@ -162,17 +160,27 @@ export function moveCells(
   direction: number,
 ): boolean {
   const cells = ofKind(now, 'cell').filter(({ box }) => isInSight(box));
+  // A whole column can be new in a line that was there, such as the header.
+  const isInOldLine = (parent: Element) =>
+    [parent, parent.parentElement?.closest('[data-moves="line"]')].some(
+      line => line && before.seen.has(line),
+    );
   const fresh = cells.filter(
     ({ element, parent }) =>
-      !before.seen.has(element) && parent && before.seen.has(parent),
+      !before.seen.has(element) && parent && isInOldLine(parent),
   );
   const isGone = ofKind(before, 'cell').some(
     ({ element, parent }) => !element.isConnected && parent?.isConnected,
   );
   if (fresh.length === 0 && !isGone) return false;
 
-  for (const { element } of fresh) {
-    enter(element, shift((direction || 1) * 12));
+  // It is on the page once more while it fades, so only the pictures tell that it went.
+  const goneSide = ofKind(before, 'side').find(
+    ({ element }) => !now.seen.has(element),
+  );
+  for (const { element, box } of fresh) {
+    const delay = goneSide && box.right > goneSide.box.left ? SIDE_GOES : 0;
+    enter(element, shift((direction || 1) * 12), { delay });
   }
   for (const { element, box, parent } of cells) {
     const old = before.seen.get(element)?.box;
@@ -203,57 +211,19 @@ export function moveCells(
   return true;
 }
 
-/** Rows and cards that make room walk to their new place, new ones fade in, and those that are gone fade out. */
-export function moveRows(before: Picture, now: Picture): boolean {
-  const lift = new Map<Element, number>();
-  const moves: (() => void)[] = [];
-  for (const kind of ['block', 'row'] as const) {
-    const old = ofKind(before, kind);
-    const shown = ofKind(now, kind);
-    const kept = shown.filter(({ element }) => before.seen.has(element));
-    const fresh = shown.filter(({ element }) => !before.seen.has(element));
-    const gone = old.filter(({ element }) => !element.isConnected);
-    if (kept.length === 0) continue;
-    if (fresh.length > MOST_CHANGES || gone.length > MOST_CHANGES) return false;
-
-    const walks = kept.flatMap(({ element, box }) => {
-      const was = before.seen.get(element)?.box;
-      const card = element.parentElement?.closest('[data-moves="block"]');
-      const y = (was?.top ?? box.top) - box.top;
-      if (kind === 'block') lift.set(element, y);
-      const own = y - (card ? (lift.get(card) ?? 0) : 0);
-      const isShown = isInSight(box) || (was && isInSight(was));
-      return Math.abs(own) > 1 && isShown ? [{ element, own }] : [];
-    });
-    if (new Set(walks.map(({ own }) => Math.round(own))).size > MOST_DISTANCES)
-      return false;
-    for (const { element, own } of walks) {
-      moves.push(() =>
-        travel(
-          element,
-          { transform: shift(0, own) },
-          { transform: 'none' },
-          { curve: 'move' },
-        ),
-      );
-    }
-    for (const { element, box } of fresh) {
-      if (isInSight(box) && !isInside(element, fresh))
-        moves.push(() => travel(element, { opacity: 0 }, { opacity: 1 }));
-    }
-    const below = gone.length > 0 ? headerEnd() : 0;
-    for (const { element, parent, box } of gone) {
-      if (!isInside(element, gone))
-        moves.push(() => leave(element, parent, box, { below }));
-    }
+/** A card above can change once more while the others are on their way. They go on from where they are. */
+export function moveBlocksAgain({ seen }: Picture): void {
+  for (const block of seen.values()) {
+    const { element, box, top } = block;
+    if (top === undefined || !element.isConnected) continue;
+    const way = top - element.offsetTop;
+    block.top = element.offsetTop;
+    if (Math.abs(way) <= 1 || !isInSight(box)) continue;
+    travel(
+      element,
+      { transform: shift(0, way) },
+      { transform: 'none' },
+      { curve: 'move', composite: 'add' },
+    );
   }
-  for (const move of moves) move();
-  return moves.length > 0;
-}
-
-/** Whether something around it comes in already. */
-function isInside(element: Element, others: readonly Seen[]): boolean {
-  return others.some(
-    other => other.element !== element && other.element.contains(element),
-  );
 }

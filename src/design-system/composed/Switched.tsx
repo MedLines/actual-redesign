@@ -7,8 +7,8 @@ type SwitchedProps = {
   id: string;
   /** Its place among the choices, which decides the side it comes from. */
   order: number;
-  /** `y` when the choices stand under each other, `z` for steps that lie behind each other. */
-  axis?: 'x' | 'y' | 'z';
+  /** `z` for steps that lie behind each other. */
+  axis?: 'x' | 'z';
   children: ReactNode;
 };
 

@@ -109,12 +109,13 @@ export function NavItem({
     </>
   );
   const item = isAction ? (
-    <Button className={className} onPress={onPress}>
+    <Button className={className} data-moves="row" onPress={onPress}>
       {content}
     </Button>
   ) : (
     <Link
       className={className}
+      data-moves="row"
       href={href}
       aria-current={isCurrent ? 'page' : undefined}
       data-mark={isCurrent || undefined}

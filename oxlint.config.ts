@@ -33,6 +33,7 @@ export default defineConfig({
   rules: {
     'design/icons-through-icon': 'error',
     'design/layout-only-css': 'error',
+    'design/main-action-last': 'error',
     'design/no-raw-elements': 'error',
     'design/no-raw-values': 'error',
     'design/no-repainting': 'error',

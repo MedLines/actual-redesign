@@ -26,6 +26,9 @@ export function SampleReset() {
         onOpenChange={close}
         actions={
           <>
+            <Button size="large" onPress={close}>
+              {t('Cancel')}
+            </Button>
             <Button
               variant="main"
               size="large"
@@ -33,9 +36,6 @@ export function SampleReset() {
               onPress={() => void reset.run()}
             >
               {reset.isPending ? t('Starting again…') : t('Start again')}
-            </Button>
-            <Button size="large" onPress={close}>
-              {t('Cancel')}
             </Button>
           </>
         }

@@ -17,6 +17,9 @@ export function ImportCardsDialog({ onImport }: ImportCardsDialogProps) {
       onOpenChange={dialog.close}
       actions={
         <>
+          <Button size="large" onPress={dialog.close}>
+            {t('Cancel')}
+          </Button>
           <FileButton
             accepts={['.json']}
             variant="main"
@@ -28,9 +31,6 @@ export function ImportCardsDialog({ onImport }: ImportCardsDialogProps) {
           >
             {t('Choose a file')}
           </FileButton>
-          <Button size="large" onPress={dialog.close}>
-            {t('Cancel')}
-          </Button>
         </>
       }
     >

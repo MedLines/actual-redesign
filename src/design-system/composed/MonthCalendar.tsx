@@ -11,7 +11,7 @@ import { useFormat } from '../primitives/FormatProvider';
 import { theme } from '../theme';
 
 import { addDays, daysBetween, formatDay, weekStart } from '@/lib/dates';
-import { daysInMonth, monthStart } from '@/lib/months';
+import { daysInMonth, monthsBetween, monthStart } from '@/lib/months';
 
 const { color, corner, space, text, weight } = theme;
 
@@ -48,10 +48,12 @@ const gridClass = css({
   gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
   gap: space[4],
 });
-const sharedClass = css({
-  gridTemplateRows: 'auto',
-  gridAutoRows: 'minmax(0, 1fr)',
+const weeksClass = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: space[4],
 });
+const sharedClass = css({ flex: 1, gridAutoRows: 'minmax(0, 1fr)' });
 /** Six weeks of days high enough for a number with bars under it. */
 const LEAST_HEIGHT = 240;
 
@@ -82,7 +84,9 @@ const numberClass = css({
   fontSize: text.small,
   lineHeight: space[16],
 });
-const todayNumberClass = css({ color: color.ink, fontWeight: weight.medium });
+const todayNumberClass = css({
+  '&&': { color: color.ink, fontWeight: weight.medium },
+});
 const barsClass = css({
   position: 'absolute',
   right: '4px',
@@ -148,94 +152,106 @@ export function MonthCalendar({
       style={{ minHeight: height === 'fill' ? LEAST_HEIGHT : undefined }}
     >
       <div
-        className={`${gridClass} ${height ? sharedClass : ''}`}
+        className={weeksClass}
         style={{ height: height && plotHeights[height] }}
       >
-        {Array.from({ length: 7 }, (_, index) => {
-          const weekday = addDays(start, index);
-          return (
-            <span key={weekday} className={weekdayClass} aria-hidden>
-              {formatDay(weekday, 'EEEEE')}
-            </span>
-          );
-        })}
-        {Array.from({ length: daysInMonth(month) }, (_, index) => {
-          const date = addDays(first, index);
-          const day = byDay.get(date);
-          const isToday = date === today;
-          const words = [
-            formatDay(date, 'EEEE, MMMM d'),
-            day?.income ? `+${formatAmount(day.income)}` : '',
-            day?.expenses ? formatAmount(-day.expenses) : '',
-            day?.note ?? '',
-          ]
-            .filter(Boolean)
-            .join('\n');
-          return (
-            <div
-              key={date}
-              className={`${dayClass} ${height ? '' : shapes[shape]} ${isToday ? todayClass : ''}`}
-              style={
-                index === 0
-                  ? { gridColumnStart: daysBetween(start, first) + 1 }
-                  : undefined
-              }
-              aria-current={isToday ? 'date' : undefined}
-            >
-              <ChartSlot
-                label={words}
-                tip={day ? tipFor(words) : {}}
-                onPress={onSelect && day && (() => onSelect(date))}
+        <div className={gridClass}>
+          {Array.from({ length: 7 }, (_, index) => {
+            const weekday = addDays(start, index);
+            return (
+              <span key={weekday} className={weekdayClass} aria-hidden>
+                {formatDay(weekday, 'EEEEE')}
+              </span>
+            );
+          })}
+        </div>
+        <div
+          key={month}
+          className={`${gridClass} ${height ? sharedClass : ''}`}
+          data-moves="place"
+          data-order={monthsBetween('2000-01', month)}
+        >
+          {Array.from({ length: daysInMonth(month) }, (_, index) => {
+            const date = addDays(first, index);
+            const day = byDay.get(date);
+            const isToday = date === today;
+            const words = [
+              formatDay(date, 'EEEE, MMMM d'),
+              day?.income ? `+${formatAmount(day.income)}` : '',
+              day?.expenses ? formatAmount(-day.expenses) : '',
+              day?.note ?? '',
+            ]
+              .filter(Boolean)
+              .join('\n');
+            return (
+              <div
+                key={date}
+                className={`${dayClass} ${height ? '' : shapes[shape]} ${isToday ? todayClass : ''}`}
+                style={
+                  index === 0
+                    ? { gridColumnStart: daysBetween(start, first) + 1 }
+                    : undefined
+                }
+                aria-current={isToday ? 'date' : undefined}
               >
-                <span
-                  className={`${numberClass} ${isToday ? todayNumberClass : ''}`}
+                <ChartSlot
+                  label={words}
+                  // The day says its date itself, and a low tip leaves the days beside it in sight.
+                  tip={day ? tipFor(day.note ?? words) : {}}
+                  onPress={onSelect && day && (() => onSelect(date))}
                 >
-                  {index + 1}
-                </span>
-                {day?.content ? (
-                  <span className={contentClass}>{day.content}</span>
-                ) : (
-                  day && (
-                    <>
-                      {areAmountsShown && (
-                        <span className={amountsClass}>
-                          {!!day.income && (
-                            <Amount
-                              value={day.income}
-                              fraction="hide"
-                              size="small"
-                              tone="income"
-                              sign="never"
-                            />
-                          )}
-                          {!!day.expenses && (
-                            <Amount
-                              value={day.expenses}
-                              fraction="hide"
-                              size="small"
-                            />
-                          )}
+                  <span
+                    className={`${numberClass} ${isToday ? todayNumberClass : ''}`}
+                  >
+                    {index + 1}
+                  </span>
+                  {day?.content ? (
+                    <span className={contentClass} data-tip-above>
+                      {day.content}
+                    </span>
+                  ) : (
+                    day && (
+                      <>
+                        {areAmountsShown && (
+                          <span className={amountsClass}>
+                            {!!day.income && (
+                              <Amount
+                                value={day.income}
+                                fraction="hide"
+                                size="small"
+                                tone="income"
+                                sign="never"
+                              />
+                            )}
+                            {!!day.expenses && (
+                              <Amount
+                                value={day.expenses}
+                                fraction="hide"
+                                size="small"
+                              />
+                            )}
+                          </span>
+                        )}
+                        <span className={barsClass}>
+                          <ChartMark
+                            hue="leaf"
+                            length={length(day.income)}
+                            direction="up"
+                          />
+                          <ChartMark
+                            hue="amber"
+                            length={length(day.expenses)}
+                            direction="up"
+                          />
                         </span>
-                      )}
-                      <span className={barsClass}>
-                        <ChartMark
-                          hue="leaf"
-                          length={length(day.income)}
-                          direction="up"
-                        />
-                        <ChartMark
-                          hue="amber"
-                          length={length(day.expenses)}
-                          direction="up"
-                        />
-                      </span>
-                    </>
-                  )
-                )}
-              </ChartSlot>
-            </div>
-          );
-        })}
+                      </>
+                    )
+                  )}
+                </ChartSlot>
+              </div>
+            );
+          })}
+        </div>
       </div>
       {tip}
     </figure>

@@ -36,7 +36,7 @@ const someClass = css({
   '& > :first-child': { justifyContent: 'flex-start' },
   '& > :last-child': { justifyContent: 'flex-end' },
 });
-const currentClass = css({ color: color.ink });
+const currentClass = css({ '&&': { color: color.ink } });
 
 /**
  * Which names give way in a narrow chart, by the place of their column. Now

@@ -61,14 +61,14 @@ export function FilterForm({
       size="medium"
       actions={
         <>
-          <Button variant="main" size="large" type="submit">
-            {onRemove ? t('Save') : t('Add filter')}
-          </Button>
           {onRemove && (
             <Button size="large" tone="danger" onPress={onRemove}>
               {t('Remove')}
             </Button>
           )}
+          <Button variant="main" size="large" type="submit">
+            {onRemove ? t('Save') : t('Add filter')}
+          </Button>
         </>
       }
     >

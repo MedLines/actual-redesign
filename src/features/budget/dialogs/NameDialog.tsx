@@ -70,6 +70,9 @@ export function NameDialog({
       anchorRef={opener}
       actions={
         <>
+          <Button size="large" onPress={onClose}>
+            {t('Cancel')}
+          </Button>
           <Button
             variant="main"
             size="large"
@@ -77,9 +80,6 @@ export function NameDialog({
             isDisabled={isSaving}
           >
             {isSaving ? t('Saving…') : submitLabel}
-          </Button>
-          <Button size="large" onPress={onClose}>
-            {t('Cancel')}
           </Button>
         </>
       }

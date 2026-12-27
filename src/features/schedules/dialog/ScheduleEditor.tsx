@@ -121,14 +121,6 @@ export function ScheduleEditor({
       }
       actions={
         <>
-          <Button
-            variant="main"
-            size="large"
-            type="submit"
-            isDisabled={save.isPending}
-          >
-            {scheduleId ? t('Save') : t('Add schedule')}
-          </Button>
           {scheduleId && (
             <Button
               size="large"
@@ -141,6 +133,14 @@ export function ScheduleEditor({
               {t('Delete')}
             </Button>
           )}
+          <Button
+            variant="main"
+            size="large"
+            type="submit"
+            isDisabled={save.isPending}
+          >
+            {scheduleId ? t('Save') : t('Add schedule')}
+          </Button>
         </>
       }
     >

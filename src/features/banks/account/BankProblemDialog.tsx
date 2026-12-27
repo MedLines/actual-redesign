@@ -38,6 +38,13 @@ export function BankProblemDialog({
       actions={
         <>
           <Button
+            size="large"
+            tone="danger"
+            onPress={() => unlink.open(account.id)}
+          >
+            {t('Unlink')}
+          </Button>
+          <Button
             variant="main"
             size="large"
             onPress={() => {
@@ -46,13 +53,6 @@ export function BankProblemDialog({
             }}
           >
             {problem.fixLabel}
-          </Button>
-          <Button
-            size="large"
-            tone="danger"
-            onPress={() => unlink.open(account.id)}
-          >
-            {t('Unlink')}
           </Button>
         </>
       }

@@ -16,10 +16,10 @@ export function CrashPage() {
       title={t('This page stopped working')}
       actions={
         <>
+          <Button href={paths.files()}>{t('Open another budget')}</Button>
           <Button variant="main" onPress={() => window.location.reload()}>
             {t('Load again')}
           </Button>
-          <Button href={paths.files()}>{t('Open another budget')}</Button>
         </>
       }
     >

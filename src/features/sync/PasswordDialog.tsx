@@ -55,6 +55,9 @@ export function PasswordDialog({
       }}
       actions={
         <>
+          <Button size="large" onPress={onClose}>
+            {t('Cancel')}
+          </Button>
           <Button
             variant="main"
             size="large"
@@ -62,9 +65,6 @@ export function PasswordDialog({
             isDisabled={!password || send.isPending}
           >
             {send.isPending ? pendingLabel : submitLabel}
-          </Button>
-          <Button size="large" onPress={onClose}>
-            {t('Cancel')}
           </Button>
         </>
       }

@@ -425,6 +425,7 @@ export const DialogWithForm: Story = {
           onSubmit={() => setIsOpen(false)}
           actions={
             <>
+              <Button size="large">Add another</Button>
               <Button
                 variant="main"
                 size="large"
@@ -433,7 +434,6 @@ export const DialogWithForm: Story = {
               >
                 Add
               </Button>
-              <Button size="large">Add another</Button>
             </>
           }
         >

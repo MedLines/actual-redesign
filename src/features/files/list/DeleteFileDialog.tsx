@@ -46,6 +46,18 @@ export function DeleteFileDialog({
       onOpenChange={onClose}
       actions={
         <>
+          <Button size="large" onPress={onClose}>
+            {t('Cancel')}
+          </Button>
+          {isOnBoth && (
+            <Button
+              size="large"
+              isDisabled={remove.isPending}
+              onPress={run('device')}
+            >
+              {t('Only here')}
+            </Button>
+          )}
           <Button
             variant="main"
             size="large"
@@ -57,18 +69,6 @@ export function DeleteFileDialog({
               : isOnBoth
                 ? t('Everywhere')
                 : t('Delete')}
-          </Button>
-          {isOnBoth && (
-            <Button
-              size="large"
-              isDisabled={remove.isPending}
-              onPress={run('device')}
-            >
-              {t('Only here')}
-            </Button>
-          )}
-          <Button size="large" onPress={onClose}>
-            {t('Cancel')}
           </Button>
         </>
       }

@@ -196,3 +196,222 @@ test('with less movement a pop-up only fades', async ({ page }) => {
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.locator('body')).toHaveAttribute('data-changes', 'opacity');
 });
+
+test('one, two and three months leave the rows where they are', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone shows one month');
+  await page.goto('/budget');
+  const group = page.getByRole('button', { name: 'Fold Food' });
+  const category = page
+    .getByRole('table')
+    .getByRole('button', { name: 'Groceries', exact: true });
+  const placeOf = async () => {
+    const [card, name] = [
+      await group.boundingBox(),
+      await category.boundingBox(),
+    ];
+    return { card: card?.y, x: name?.x, y: name?.y };
+  };
+  await expect(category).toBeVisible();
+  const start = await placeOf();
+  for (const count of ['2 months', '3 months', '1 month']) {
+    await page.getByRole('radio', { name: count }).click({ force: true });
+    await expect(
+      page.getByRole('columnheader', { name: 'Budgeted' }),
+    ).toHaveCount(parseInt(count, 10));
+    expect(await placeOf()).toEqual(start);
+  }
+});
+
+test('another month changes the numbers and leaves the table standing', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone has no table');
+  await page.goto('/budget');
+  const row = page.getByRole('row').filter({ hasText: 'Coffee' });
+  await expect(row).toContainText('$12');
+  const cells = await row.getByRole('cell').elementHandles();
+  await page
+    .getByRole('button', { name: /^November/ })
+    .last()
+    .click();
+  await expect(page.getByText('All of November')).toBeVisible();
+  for (const cell of cells) {
+    expect(await cell.evaluate(element => element.isConnected)).toBe(true);
+  }
+});
+
+test('another choice changes what a card says and leaves the card', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone opens a panel');
+  await page.goto('/payees');
+  const side = page.locator('aside').last();
+  await page.getByRole('button', { name: 'Canteen', exact: true }).click();
+  await expect(side.getByRole('textbox', { name: 'Name' })).toHaveValue(
+    'Canteen',
+  );
+  const chart = await side.locator('figure').first().elementHandle();
+  await page.getByRole('button', { name: 'Uniqlo', exact: true }).click();
+  await expect(side.getByRole('textbox', { name: 'Name' })).toHaveValue(
+    'Uniqlo',
+  );
+  expect(await chart?.evaluate(element => element.isConnected)).toBe(true);
+});
+
+test('another page never makes a phone show more than its width', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Only a phone has the bar at the bottom');
+  await page.goto('/budget');
+  const accounts = page
+    .getByRole('navigation', { name: 'Pages' })
+    .getByRole('link', { name: 'Accounts' });
+  await expect(accounts).toBeVisible();
+  const width = await page.evaluate(() => window.innerWidth);
+  const widest = page.evaluate(
+    () =>
+      new Promise<number>(resolve => {
+        let most = 0;
+        let frames = 0;
+        const look = () => {
+          most = Math.max(most, window.innerWidth);
+          if (++frames < 60) requestAnimationFrame(look);
+          else resolve(most);
+        };
+        look();
+      }),
+  );
+  await accounts.tap();
+  expect(await widest).toBe(width);
+});
+
+test('a pop-up from a link closes like any other', async ({ page }) => {
+  await page.goto('/budget?dialog=transaction');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  const isLeaving = dialog.evaluate(
+    element =>
+      new Promise<boolean>(resolve => {
+        const box = element.closest('[data-moves="dialog"]');
+        new MutationObserver(() => {
+          if (box?.hasAttribute('data-exiting')) resolve(true);
+          else if (!box?.isConnected) resolve(false);
+        }).observe(document.body, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+        });
+      }),
+  );
+  await dialog.getByRole('button', { name: 'Close' }).first().click();
+  expect(await isLeaving).toBe(true);
+  await expect(dialog).toBeHidden();
+});
+
+test('a filter opens with its list closed, and the list opens beside its field', async ({
+  page,
+}) => {
+  await page.goto('/reports');
+  await page.getByRole('button', { name: 'Filter', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Payee', exact: true }).click();
+  const field = page.getByRole('dialog').getByRole('combobox');
+  await expect(field).toBeFocused();
+  // The dialog has stopped moving, as a list measures where its field is.
+  await page.waitForTimeout(400);
+  const list = page.getByRole('listbox');
+  await expect(list).toBeHidden();
+
+  await field.click();
+  await expect(list).toBeVisible();
+  const [fieldBox, listBox] = await Promise.all([
+    field.boundingBox(),
+    list.locator('..').boundingBox(),
+  ]);
+  expect(listBox?.x).toBeCloseTo(fieldBox?.x ?? 0, 0);
+  // Under it, or above it where there is no room under it. Never over it.
+  const { y = 0, height = 0 } = fieldBox ?? {};
+  const { y: top = 0, height: tall = 0 } = listBox ?? {};
+  expect(top >= y + height || top + tall <= y).toBe(true);
+});
+
+test('a row opens to be changed with its list closed', async ({ page }, {
+  project,
+}) => {
+  test.skip(project.name === 'phone', 'A phone opens a sheet.');
+  await page.goto('/accounts/checking');
+  await page.getByText('Souk El Rahma', { exact: true }).first().click();
+  await expect(page.getByRole('combobox').first()).toBeFocused();
+  await expect(page.getByRole('listbox')).toBeHidden();
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Categorize' }).first().click();
+  await expect(page.getByRole('listbox')).toBeVisible();
+});
+
+test('a transfer has no category to pick, so nothing opens with its row', async ({
+  page,
+}, { project }) => {
+  test.skip(project.name === 'phone', 'A phone opens a sheet.');
+  await page.goto('/accounts/checking');
+  const row = page
+    .getByRole('row')
+    .filter({ has: page.getByRole('checkbox') })
+    .filter({ hasText: 'Transfer' });
+  await row.first().getByText('Transfer', { exact: true }).click();
+  await expect(
+    page.getByRole('form', { name: 'Change this transaction' }),
+  ).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByRole('listbox')).toBeHidden();
+});
+
+test('a folded group is only its header', async ({ page }) => {
+  await page.setViewportSize({
+    width: page.viewportSize()?.width ?? 0,
+    height: 1600,
+  });
+  await page.goto('/rules');
+  const button = page.getByRole('button', {
+    name: 'Unfold From your schedules',
+  });
+  const card = page.locator('[data-moves="block"]').filter({ has: button });
+  expect((await card.boundingBox())?.height).toBe(44);
+});
+
+test('the button that leads on is the last and the widest', async ({
+  page,
+}) => {
+  for (const [path, back, on] of [
+    ['/budget?dialog=add-account', 'Link a bank instead', 'Add account'],
+    ['/files?dialog=import-budget', 'Cancel', 'Choose JSON file'],
+  ] as const) {
+    await page.goto(path);
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await page.waitForTimeout(400);
+    const [backBox, onBox] = await Promise.all(
+      [back, on].map(name =>
+        // One of them is a link.
+        dialog
+          .locator('footer')
+          .locator('a, button')
+          .filter({ hasText: name })
+          .boundingBox(),
+      ),
+    );
+    const { x = 0, width = 0 } = backBox ?? {};
+    expect(onBox?.x).toBeGreaterThan(x + width);
+    expect(onBox?.width).toBeGreaterThan(width);
+    const room = await dialog.locator('footer').boundingBox();
+    expect((onBox?.x ?? 0) + (onBox?.width ?? 0)).toBeCloseTo(
+      (room?.x ?? 0) + (room?.width ?? 0),
+      0,
+    );
+  }
+});

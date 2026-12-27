@@ -1,70 +1,90 @@
 import {
   useEffect,
+  useRef,
   useState,
   type FocusEvent,
   type PointerEvent,
   type ReactNode,
 } from 'react';
-import { createPortal } from 'react-dom';
 
-import { css } from '@emotion/css';
+import { ChartTip } from './ChartTip';
+import { isGoingByKey } from './movement/watch';
 
-import { theme } from '../theme';
+type Tip = {
+  mark: Element;
+  text: string;
+  place: { middle: number; top: number; bottom: number };
+};
 
-const tipClass = css({
-  position: 'fixed',
-  zIndex: 150,
-  maxWidth: '280px',
-  padding: `${theme.space[8]} ${theme.space[12]}`,
-  borderRadius: theme.corner.menu,
-  background: theme.color.popover,
-  color: theme.color.onPopover,
-  fontSize: theme.text.small,
-  fontVariantNumeric: 'tabular-nums',
-  whiteSpace: 'pre-line',
-  pointerEvents: 'none',
-  transform: 'translate(-50%, calc(-100% - 8px))',
-});
-
-type Tip = { mark: Element; text: string; x: number; y: number };
-const edge = 96;
+/** A pointer that only passes by calls up nothing. */
+const FIRST_WAIT = 120;
+/** For this long after a tip the next one does not wait, so you can go along a chart. */
+const STILL_READING = 300;
 
 /** What a mark says and where it stands, as it is drawn now. */
 function readTip(mark: Element): Tip {
   const box = mark.getBoundingClientRect();
-  const middle = box.left + box.width / 2;
+  // A day has its pictures at the bottom. The tip stands just above them, and not over the pictures of the week before.
+  const above = mark.querySelector('[data-tip-above]') ?? mark;
   return {
     mark,
     text: mark.getAttribute('data-tip') ?? '',
-    x: Math.min(window.innerWidth - edge, Math.max(edge, middle)),
-    y: Math.max(48, box.top),
+    place: {
+      middle: box.left + box.width / 2,
+      top: above.getBoundingClientRect().top,
+      bottom: box.bottom,
+    },
   };
 }
 
-/** One tip for a whole chart. It stands above the mark you point at, and never past the edge of the window. */
+const isSame = (a: Tip, b: Tip) =>
+  a.text === b.text &&
+  a.place.middle === b.place.middle &&
+  a.place.top === b.place.top;
+
+/** One tip for a whole chart. It is there while you point at a mark or reach it with a key, and never past the edge of the window. */
 export function useChartTip(): {
   tipFor: (text: string) => {
     'data-tip': string;
     onPointerEnter: (event: PointerEvent) => void;
-    onPointerLeave: () => void;
+    onPointerLeave: (event: PointerEvent) => void;
+    onPointerDownCapture: () => void;
     onFocus: (event: FocusEvent) => void;
     onBlur: () => void;
   };
   tip: ReactNode;
 } {
   const [tip, setTip] = useState<Tip | null>(null);
+  const waiting = useRef<number>(undefined);
+  const lastShown = useRef(-Infinity);
   const mark = tip?.mark;
-  // The page may change under a pointer that rests on it, and no event tells.
+
+  useEffect(() => () => window.clearTimeout(waiting.current), []);
+
   useEffect(() => {
     if (!mark) return;
+    const hide = () => setTip(null);
+    // A key brings a mark into sight as well, and the tip goes with it.
+    const onScroll = () => {
+      const isReached = isGoingByKey() && mark.contains(document.activeElement);
+      setTip(isReached ? readTip(mark) : null);
+    };
+    const onPress = (event: Event) => {
+      // A finger shows the tip with the same touch.
+      const isTouch =
+        (event as globalThis.PointerEvent).pointerType !== 'mouse';
+      if (!(isTouch && mark.contains(event.target as Node))) hide();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') hide();
+    };
+    // The page may change under a pointer that rests on it, and no event tells.
     const observer = new MutationObserver(() => {
       setTip(shown => {
-        const now = mark.isConnected ? readTip(mark) : null;
-        const isSame =
-          now?.text === shown?.text &&
-          now?.x === shown?.x &&
-          now?.y === shown?.y;
-        return isSame ? shown : now;
+        // Taking the tip away changes the page as well, and must not bring it back.
+        if (!shown || !mark.isConnected) return null;
+        const now = readTip(mark);
+        return isSame(now, shown) ? shown : now;
       });
     });
     observer.observe(document.body, {
@@ -72,28 +92,56 @@ export function useChartTip(): {
       childList: true,
       attributeFilter: ['data-tip'],
     });
-    return () => observer.disconnect();
+    document.addEventListener('pointerdown', onPress, true);
+    document.addEventListener('scroll', onScroll, true);
+    document.addEventListener('keydown', onKey, true);
+    window.addEventListener('blur', hide);
+    return () => {
+      lastShown.current = performance.now();
+      observer.disconnect();
+      document.removeEventListener('pointerdown', onPress, true);
+      document.removeEventListener('scroll', onScroll, true);
+      document.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('blur', hide);
+    };
   }, [mark]);
-  const hide = () => setTip(null);
+
+  const show = (next: Element, wait = 0) => {
+    window.clearTimeout(waiting.current);
+    if (wait === 0) setTip(readTip(next));
+    else
+      waiting.current = window.setTimeout(() => {
+        if (next.isConnected) setTip(readTip(next));
+      }, wait);
+  };
+  const leave = () => {
+    window.clearTimeout(waiting.current);
+    setTip(null);
+  };
+
   return {
     tipFor: text => ({
       'data-tip': text,
-      onPointerEnter: event => setTip(readTip(event.currentTarget)),
-      onPointerLeave: hide,
-      onFocus: event => setTip(readTip(event.currentTarget)),
-      onBlur: hide,
+      onPointerEnter: event => {
+        const isReading =
+          event.pointerType === 'touch' ||
+          tip !== null ||
+          performance.now() - lastShown.current < STILL_READING;
+        show(event.currentTarget, isReading ? 0 : FIRST_WAIT);
+      },
+      onPointerLeave: ({ pointerType, currentTarget }) => {
+        // A finger has no way to rest on a mark, so the tip stays until the next touch, unless this one opens something.
+        const opensMore = currentTarget.querySelector('button') !== null;
+        if (pointerType !== 'touch' || opensMore) leave();
+      },
+      // A quick press comes before the tip, which then stays away.
+      onPointerDownCapture: () => window.clearTimeout(waiting.current),
+      // A press gives the focus too, and so does a dialog that closes.
+      onFocus: event => {
+        if (isGoingByKey()) show(event.currentTarget);
+      },
+      onBlur: leave,
     }),
-    tip:
-      tip &&
-      createPortal(
-        <div
-          className={tipClass}
-          style={{ left: tip.x, top: tip.y }}
-          aria-hidden
-        >
-          {tip.text}
-        </div>,
-        document.body,
-      ),
+    tip: tip && <ChartTip text={tip.text} place={tip.place} />,
   };
 }

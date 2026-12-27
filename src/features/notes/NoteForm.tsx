@@ -50,6 +50,9 @@ export function NoteForm({
       }}
       actions={
         <>
+          <Button size="large" onPress={onClose}>
+            {t('Cancel')}
+          </Button>
           <Button
             variant="main"
             size="large"
@@ -57,9 +60,6 @@ export function NoteForm({
             isDisabled={save.isPending}
           >
             {save.isPending ? t('Saving…') : t('Save')}
-          </Button>
-          <Button size="large" onPress={onClose}>
-            {t('Cancel')}
           </Button>
         </>
       }

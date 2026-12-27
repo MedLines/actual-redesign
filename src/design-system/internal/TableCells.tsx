@@ -42,7 +42,7 @@ export function TableCells({ cells, areFields = false }: TableCellsProps) {
     <InCellContext value>
       {columns.map(column => (
         <div
-          key={column.id}
+          key={column.slot ?? column.id}
           role={areFields ? undefined : 'cell'}
           data-moves={look === 'list' && !areFields ? 'cell' : undefined}
           data-side={column.width.startsWith('bar') ? 'bar' : column.align}

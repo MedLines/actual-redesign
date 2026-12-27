@@ -31,6 +31,10 @@ function tokenOf(name: string): string {
 
 const nameOf = (token: string) => token.slice('var('.length, -')'.length);
 
+/** A size from the theme, `4px` as 4. */
+export const readPixels = (token: string): number =>
+  parseFloat(tokenOf(nameOf(token))) || 0;
+
 /** Reads every time and curve while nothing else goes on, so the first movement does not have to. */
 export function readTokens(): void {
   for (const token of [
@@ -73,14 +77,14 @@ export function travel(
 export function enter(
   element: Element,
   from: string,
-  time: PlayOptions['time'] = 'move',
+  { time = 'move', delay = 0 }: Pick<PlayOptions, 'time' | 'delay'> = {},
 ): Animation | undefined {
-  travel(element, { opacity: 0 }, { opacity: 1 }, { time: 'fast' });
+  travel(element, { opacity: 0 }, { opacity: 1 }, { time: 'fast', delay });
   return travel(
     element,
     { transform: from },
     { transform: 'none' },
-    { time, curve: 'move' },
+    { time, delay, curve: 'move' },
   );
 }
 

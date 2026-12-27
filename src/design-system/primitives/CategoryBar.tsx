@@ -74,7 +74,7 @@ export function CategoryBar({
   today,
 }: CategoryBarProps) {
   const fillRef = useRef<HTMLSpanElement>(null);
-  useLengthMotion(fillRef, clamp(share));
+  useLengthMotion(fillRef, clamp(share), 'X', 'check');
   const isBelowZero = share < 0;
   const width = `${clamp(share) * 100}%`;
   return (

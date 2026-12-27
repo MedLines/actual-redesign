@@ -50,6 +50,8 @@ export function BudgetedCell({
       {note}
       <div className={fieldClass}>
         <AmountField
+          // What was typed belongs to this month.
+          key={month}
           label={t('Budgeted for {{name}} in {{month}}', {
             name: category.name,
             month: formatMonth(month, 'MMMM'),

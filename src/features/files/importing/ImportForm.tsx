@@ -59,6 +59,9 @@ export function ImportForm({
       onOpenChange={onClose}
       actions={
         <>
+          <Button size="large" onPress={onClose}>
+            {t('Cancel')}
+          </Button>
           {bringIn.isPending ? (
             <Button variant="main" size="large" isDisabled>
               {t('Importing…')}
@@ -76,9 +79,6 @@ export function ImportForm({
               {source.chooseLabel}
             </FileButton>
           )}
-          <Button size="large" onPress={onClose}>
-            {t('Cancel')}
-          </Button>
         </>
       }
     >

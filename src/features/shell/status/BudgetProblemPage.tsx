@@ -14,11 +14,11 @@ export function BudgetProblemPage() {
       title={t('Your budget would not open')}
       actions={
         <>
-          <Button variant="main" href={paths.files()}>
-            {t('See your budgets')}
-          </Button>
           <Button onPress={() => window.location.reload()}>
             {t('Try again')}
+          </Button>
+          <Button variant="main" href={paths.files()}>
+            {t('See your budgets')}
           </Button>
         </>
       }

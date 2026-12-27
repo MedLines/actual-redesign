@@ -39,9 +39,11 @@ export function ReportContent<Report>({
   }
   if (data === undefined) {
     return (
-      <Text as="p" size="small" tone="dim">
-        {t('Working it out…')}
-      </Text>
+      <div data-waiting>
+        <Text as="p" size="small" tone="dim">
+          {t('Working it out…')}
+        </Text>
+      </div>
     );
   }
   if (isEmpty?.(data)) {

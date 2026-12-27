@@ -88,14 +88,17 @@ export function AccountsPage() {
           accounts={accounts.filter(({ closed }) => closed)}
           balanceOf={balanceOf}
         />
-        <Button
-          icon="plus"
-          size="large"
-          isFullWidth
-          onPress={() => addAccount()}
-        >
-          {t('Add account')}
-        </Button>
+        {/* The page is as high as the window, and the button is not. */}
+        <div>
+          <Button
+            icon="plus"
+            size="large"
+            isFullWidth
+            onPress={() => addAccount()}
+          >
+            {t('Add account')}
+          </Button>
+        </div>
       </PageLayout>
     </PullToRefresh>
   );

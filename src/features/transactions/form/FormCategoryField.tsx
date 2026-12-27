@@ -8,8 +8,6 @@ import { Autocomplete } from '@/design-system';
 type FormCategoryFieldProps = PickerProps & {
   /** Offers to share the amount between categories. */
   onSplit?: () => void;
-  /** With `autoFocus`, the list waits until it is asked for. */
-  startsClosed?: boolean;
 };
 
 const splitId = 'split';

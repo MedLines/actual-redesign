@@ -92,7 +92,8 @@ const actionsClass = css({
   background: color.card,
   // As wide as the dialog, so nothing shows beside the buttons either.
   boxShadow: `-${space[28]} 0 0 ${color.card}, ${space[28]} 0 0 ${color.card}`,
-  '& > :first-child': { flex: 1 },
+  // The main one, which leads on, is the last and the widest. A `FileButton` has a hidden field after it.
+  '& > :nth-last-child(1 of :not(input))': { flex: 1 },
 });
 const insets = {
   roomy: css({ padding: space[28], [media.phone]: { padding: space[20] } }),

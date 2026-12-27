@@ -189,18 +189,32 @@ export function AccountItem({
   );
   if (hasOwnFold && !isCollapsed) {
     return (
-      <div className={className} data-mark={isCurrent || undefined}>
+      <div
+        className={className}
+        data-moves="row"
+        data-mark={isCurrent || undefined}
+      >
         {content}
       </div>
     );
   }
   const item =
     href === undefined ? (
-      <Button className={className} aria-expanded={isOpen} onPress={onToggle}>
+      <Button
+        className={className}
+        data-moves="row"
+        aria-expanded={isOpen}
+        onPress={onToggle}
+      >
         {content}
       </Button>
     ) : (
-      <Link className={className} data-mark={isCurrent || undefined} {...link}>
+      <Link
+        className={className}
+        data-moves="row"
+        data-mark={isCurrent || undefined}
+        {...link}
+      >
         {content}
       </Link>
     );

@@ -1,6 +1,7 @@
 import { css } from '@emotion/css';
 
-import { displayStyle, smallPartClass } from '../internal/displayStyle';
+import { BesideNumber } from '../internal/BesideNumber';
+import { displayStyle } from '../internal/displayStyle';
 import { RollingText } from '../internal/RollingText';
 import { media, theme } from '../theme';
 
@@ -37,7 +38,6 @@ const baseClass = {
   fontVariantNumeric: 'tabular-nums',
   whiteSpace: 'nowrap',
 } as const;
-const negativeCentsClass = css({ '&&': { color: 'inherit', opacity: 0.9 } });
 
 // Dots of one width, so they do not tell how large the number is. Pointing at them shows it, from the same edge.
 const maskedClass = css({
@@ -91,13 +91,18 @@ export function Amount({
 
   const number = (
     <>
-      <RollingText text={whole} value={value} />
+      <RollingText
+        text={whole}
+        value={value}
+        anchor={size === 'display' ? 'start' : 'end'}
+      />
       {hasCents && (
-        <span
-          className={`${smallPartClass} ${turnsRed(tone, value) ? negativeCentsClass : ''}`}
+        <BesideNumber
+          number={value}
+          look={turnsRed(tone, value) ? 'negative' : 'small'}
         >
           <RollingText text={text.slice(mark)} value={value} />
-        </span>
+        </BesideNumber>
       )}
     </>
   );

@@ -18,7 +18,6 @@ import {
   SearchField,
   SidePanel,
   SkeletonRows,
-  Switched,
   useHasSideColumn,
   useIsPhone,
 } from '@/design-system';
@@ -43,9 +42,6 @@ export function PayeesPage() {
     payees.find(payee => payee.id === id);
   const beside = payeeWithId(openedId) ?? groups?.[0]?.payees[0];
   const inPanel = payeeWithId(lastOpenedId);
-  const placeOf = (id: string) =>
-    groups?.flatMap(group => group.payees).findIndex(each => each.id === id) ??
-    0;
   /** Back closes the panel. Beside the list there is nothing to close. */
   const open = (id: string) => setOpenedId(id, { isStep: !hasSideColumn });
   const isFiltered = list.search !== '' || list.onlyUnused;
@@ -82,13 +78,11 @@ export function PayeesPage() {
         hasSideColumn &&
         beside && (
           <Card isStretched label={beside.name}>
-            <Switched id={beside.id} order={placeOf(beside.id)} axis="y">
-              <PayeeDetails
-                payee={beside}
-                changes={changes}
-                onReplaced={setOpenedId}
-              />
-            </Switched>
+            <PayeeDetails
+              payee={beside}
+              changes={changes}
+              onReplaced={setOpenedId}
+            />
           </Card>
         )
       }

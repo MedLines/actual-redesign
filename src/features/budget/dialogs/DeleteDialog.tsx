@@ -99,6 +99,9 @@ export function DeleteDialog({
       anchorRef={opener}
       actions={
         <>
+          <Button size="large" onPress={onClose}>
+            {t('Cancel')}
+          </Button>
           <Button
             variant="main"
             size="large"
@@ -106,9 +109,6 @@ export function DeleteDialog({
             isDisabled={remove.isPending || hasNoTarget}
           >
             {remove.isPending ? t('Deleting…') : t('Delete')}
-          </Button>
-          <Button size="large" onPress={onClose}>
-            {t('Cancel')}
           </Button>
         </>
       }

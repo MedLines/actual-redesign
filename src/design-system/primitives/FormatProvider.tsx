@@ -17,6 +17,8 @@ type FormatSettings = {
   datePattern: string;
   /** 0 is Sunday. */
   firstDayOfWeek: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  /** The day a calendar marks, `2026-12-26`. Without it, the day of the computer. */
+  today?: string;
 };
 
 const defaultSettings: FormatSettings = {
@@ -37,9 +39,10 @@ export function FormatProvider({ children, ...changes }: FormatProviderProps) {
   const hidesAmounts = changes.hidesAmounts ?? outer.hidesAmounts;
   const datePattern = changes.datePattern ?? outer.datePattern;
   const firstDayOfWeek = changes.firstDayOfWeek ?? outer.firstDayOfWeek;
+  const today = changes.today ?? outer.today;
   const settings = useMemo(
-    () => ({ money, hidesAmounts, datePattern, firstDayOfWeek }),
-    [money, hidesAmounts, datePattern, firstDayOfWeek],
+    () => ({ money, hidesAmounts, datePattern, firstDayOfWeek, today }),
+    [money, hidesAmounts, datePattern, firstDayOfWeek, today],
   );
   return <FormatContext value={settings}>{children}</FormatContext>;
 }

@@ -34,7 +34,7 @@ const lineClass = css({
   minWidth: 0,
   fontWeight: weight.medium,
 });
-const dangerClass = css({ color: color.negative });
+const dangerClass = css({ '&&': { color: color.negative } });
 const detailClass = css({ marginLeft: 'auto', color: color.inkDim });
 
 /** Actions under each other in a `Sheet`, where a menu would be on a wide window. */

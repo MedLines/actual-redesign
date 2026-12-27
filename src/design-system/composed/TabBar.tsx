@@ -51,7 +51,7 @@ const itemClass = css({
   fontSize: text.small,
   fontWeight: weight.medium,
 });
-const currentClass = css({ color: color.ink });
+const currentClass = css({ '&&': { color: color.ink } });
 const addClass = css({ display: 'grid', placeItems: 'center' });
 
 /** The pages at the bottom of a phone. A wide window has the `Sidebar`. */

@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 
 import { css } from '@emotion/css';
 
+import { BesideNumber } from '../internal/BesideNumber';
 import { Figure } from '../internal/Figure';
 import { Amount, type AmountTone } from '../primitives/Amount';
 import { Heading } from '../primitives/Heading';
@@ -110,7 +111,7 @@ export function AmountSummary({
               <Figure text={value} unit={unit} />
             )}
           </span>
-          {aside}
+          {aside && <BesideNumber number={value}>{aside}</BesideNumber>}
         </div>
         {detail !== undefined && (
           <Text as="p" size="small" tone="soft">

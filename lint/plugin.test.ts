@@ -22,6 +22,30 @@ const primitive = 'src/design-system/primitives/Button.tsx';
 const composed = 'src/design-system/composed/Toolbar.tsx';
 
 const examples: Record<string, Examples> = {
+  'main-action-last': {
+    good: [
+      {
+        file: screen,
+        code: 'const a = <Dialog actions={<><Button>Cancel</Button><Button variant="main">Save</Button></>} />;',
+      },
+      {
+        file: screen,
+        code: 'const a = <Dialog actions={<Button variant="main">Save</Button>} />;',
+      },
+    ],
+    bad: [
+      {
+        file: screen,
+        code: 'const a = <Dialog actions={<><Button variant="main">Next</Button>{step > 0 && <Button>Back</Button>}</>} />;',
+        says: /main button is the last/,
+      },
+      {
+        file: screen,
+        code: 'const actions = <><Button variant={isNew ? "light" : \'main\'}>Save</Button><Button>Cancel</Button></>;',
+        says: /main button is the last/,
+      },
+    ],
+  },
   'one-way-imports': {
     good: [
       { file: screen, code: "import { useBudget } from '@/data';" },

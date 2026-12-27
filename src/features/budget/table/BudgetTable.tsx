@@ -8,10 +8,10 @@ import { useFolding } from '../shared/useFolding';
 
 import { AddGroupCard } from './AddGroupCard';
 import { budgetColumns } from './budgetColumns';
+import { BudgetTableHeader } from './BudgetTableHeader';
 import { ExpenseGroup } from './ExpenseGroup';
 import { IncomeGroup } from './IncomeGroup';
-import { MonthsHeader } from './MonthsHeader';
-import { TotalsHeader } from './TotalsHeader';
+import { useMonthSlots } from './monthSlots';
 import { useEnterMoves } from './useEnterMoves';
 
 import type { BudgetMonth } from '@/data';
@@ -33,9 +33,10 @@ export function BudgetTable({ budgets, budget }: BudgetTableProps) {
   const { showsHidden } = useFolding();
   const moveOnEnter = useEnterMoves();
   const isRoomy = useIsRoomy();
+  const slots = useMonthSlots(budgets.map(each => each.month));
   const columns = useMemo(
-    () => budgetColumns(budgets, t, isRoomy),
-    [budgets, t, isRoomy],
+    () => budgetColumns(budgets, t, isRoomy, slots),
+    [budgets, t, isRoomy, slots],
   );
   const { month } = budget;
 
@@ -49,11 +50,7 @@ export function BudgetTable({ budgets, budget }: BudgetTableProps) {
         })}
         columns={columns}
       >
-        {budgets.length === 1 ? (
-          <TotalsHeader budget={budget} />
-        ) : (
-          <MonthsHeader budgets={budgets} />
-        )}
+        <BudgetTableHeader budgets={budgets} />
         {shown(expenseGroups(budget), showsHidden).map(group => (
           <ExpenseGroup
             key={group.id}

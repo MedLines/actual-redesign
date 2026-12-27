@@ -36,7 +36,6 @@ export function SplitFields({ form }: { form: TransactionForm }) {
               look="row"
               placeholder={t('Category')}
               autoFocus={isNew && part.categoryId === null}
-              startsClosed
               value={part.categoryId}
               onChange={categoryId => pickPart(part.key, { categoryId })}
             />

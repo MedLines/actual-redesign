@@ -91,14 +91,6 @@ export function RuleEditor({
       onSubmit={() => void save.run()}
       actions={
         <>
-          <Button
-            variant="main"
-            size="large"
-            type="submit"
-            isDisabled={save.isPending}
-          >
-            {t('Save')}
-          </Button>
           {ruleId && (
             <Button
               size="large"
@@ -108,6 +100,14 @@ export function RuleEditor({
               {t('Delete')}
             </Button>
           )}
+          <Button
+            variant="main"
+            size="large"
+            type="submit"
+            isDisabled={save.isPending}
+          >
+            {t('Save')}
+          </Button>
         </>
       }
     >

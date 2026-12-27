@@ -112,7 +112,9 @@ export function Facts({
             {fact.hue && <span className={dotClass} data-hue={fact.hue} />}
             {fact.label}
           </dt>
-          <dd>{showValue(fact, fraction)}</dd>
+          <dd data-side={layout === 'rows' ? 'end' : undefined}>
+            {showValue(fact, fraction)}
+          </dd>
         </div>
       ))}
     </dl>

@@ -5,7 +5,9 @@ import { PlainButton } from '../primitives/PlainButton';
 import { Text } from '../primitives/Text';
 import { theme, type Hue } from '../theme';
 
+import { BarRow } from './BarRow';
 import { ChartMark } from './ChartMark';
+import { ThinBar, thinColor } from './ThinBar';
 import { useChartTip } from './useChartTip';
 
 const { color, corner, hue, space, text } = theme;
@@ -36,7 +38,6 @@ type ComparedBarsProps = {
   onSelect?: (id: string) => void;
 };
 
-const thinColor = `color-mix(in srgb, ${color.ink} 31%, ${color.card})`;
 const chartClass = css({
   display: 'flex',
   flex: 1,
@@ -75,21 +76,8 @@ const listClass = css({
   gridAutoRows: 'minmax(28px, 1fr)',
   columnGap: space[12],
 });
-const rowClass = css({
-  display: 'grid',
-  gridTemplateColumns: 'subgrid',
-  gridColumn: '1 / -1',
-  alignItems: 'center',
-  '& > :nth-child(n + 3)': { textAlign: 'right', whiteSpace: 'nowrap' },
-});
 const barsClass = css({ display: 'grid', gap: space[2] });
 const barClass = css({ height: '10px', '& > *': { height: '100%' } });
-const thinClass = css({
-  display: 'block',
-  height: '4px',
-  borderRadius: corner.bar,
-  background: thinColor,
-});
 
 /** Two values for each name in little room: a bar, and a thin grey one under it. */
 export function ComparedBars({
@@ -110,16 +98,17 @@ export function ComparedBars({
         </div>
       )}
       <ul aria-label={label} className={listClass}>
-        {items.map(item => {
+        {items.map((item, index) => {
           const name = (
             <Text tone="mid" size="small" wrap="truncate">
               {item.label}
             </Text>
           );
           return (
-            <li
+            <BarRow
               key={item.id}
-              className={rowClass}
+              place={index}
+              look="compared"
               {...(item.tip === undefined ? {} : tipFor(item.tip))}
             >
               {onSelect ? (
@@ -138,10 +127,7 @@ export function ComparedBars({
                   />
                 </span>
                 {item.marker !== undefined && (
-                  <span
-                    className={thinClass}
-                    style={{ width: `${(item.marker / highest) * 100}%` }}
-                  />
+                  <ThinBar length={item.marker / highest} />
                 )}
               </span>
               <Amount value={item.value} size="small" fraction="hide" />
@@ -150,7 +136,7 @@ export function ComparedBars({
                   {item.end}
                 </Text>
               )}
-            </li>
+            </BarRow>
           );
         })}
       </ul>

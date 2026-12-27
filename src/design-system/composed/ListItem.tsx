@@ -156,7 +156,10 @@ export function ListItem({
         </span>
         {chart}
         {(amount !== undefined || state !== undefined) && (
-          <span className={`${amountClass} ${chart ? besideChartClass : ''}`}>
+          <span
+            className={`${amountClass} ${chart ? besideChartClass : ''}`}
+            data-side="end"
+          >
             {amount !== undefined && (
               <Amount
                 value={amount}

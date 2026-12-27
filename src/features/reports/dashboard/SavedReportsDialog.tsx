@@ -23,15 +23,15 @@ export function SavedReportsDialog({ dashboardId }: { dashboardId?: string }) {
       onOpenChange={dialog.close}
       actions={
         <>
+          <Button size="large" onPress={dialog.close}>
+            {t('Close')}
+          </Button>
           <Button
             variant="main"
             size="large"
             href={customReportPath(undefined, dashboardId)}
           >
             {t('New report')}
-          </Button>
-          <Button size="large" onPress={dialog.close}>
-            {t('Close')}
           </Button>
         </>
       }

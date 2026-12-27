@@ -30,7 +30,7 @@ Find the part in `src/design-system/INDEX.md`, look up its props in Storybook, t
 - Amounts are whole cents. `Amount` for an amount alone, `useFormat` for one inside a sentence. Never write a currency sign.
 - The fields of a form stand in a `Grid`. On a phone, in a dialog with `phoneLook="page"`, they stand in `FieldRows`.
 - `ReorderableList` is for a list whose only job is its order. `MovableRow` makes the rows of a `Table` or a `Sidebar` movable.
-- One `variant="main"` button in view at a time. In a dialog the first action is the main one, with `type="submit"`.
+- One `variant="main"` button in view at a time. In a pop-up, a bar or a row you edit it is the last button, with `type="submit"` in a form, and Back, Cancel, Stop and Delete stand before it. On a page or a card that reads from the left it is the first, as the others are other ways to do the same.
 - Every icon button has a `label`, which is also its tooltip.
 - Links take `href`, and `LinkProvider` sends them through the router. Use `onPress` for what stays on the page.
 - On a phone a `Dialog` and a `SidePanel` come up from the bottom by themselves. The actions of one row belong in a `Sheet` with an `ActionList` there, where a wide window has a `Menu`. Rows with columns do not change, so a phone shows an `ItemList` where a wide window shows a `Table`.
@@ -98,8 +98,8 @@ A dialog with a form, `DialogWithForm`. Enter in a field sends it:
   onSubmit={save}
   actions={
     <>
-      <Button variant="main" size="large" type="submit">{t('Add')}</Button>
       <Button size="large" onPress={saveAndStay}>{t('Add another')}</Button>
+      <Button variant="main" size="large" type="submit">{t('Add')}</Button>
     </>
   }
 >
@@ -137,5 +137,5 @@ Screens write none. `src/design-system/internal/movement` compares the page befo
 - One entrance at a time: a page or a pop-up comes in with its bars at full length. Bars grow only when a switch brings another chart, and move when their value changes.
 - What someone can press takes touches on 44 by 44 on a phone. `Button`, `IconButton`, `PlainButton` and `TextLink` do; a new small control uses `touchTarget` or `fingerTarget`.
 - A pop-up comes from the side of the press. Its size follows its content by itself: the title stays and the lower edge moves. Give what comes late its place from the start, or wait for it before you open the pop-up.
-- Steps go in `Switched` with `axis="z"`, and details beside a list with `axis="y"`.
+- Steps go in `Switched` with `axis="z"`. Details beside a list change in place: give a field that holds typed text the id of its thing as `key`.
 - What a page shows until its data is there carries `data-waiting` (`Skeleton` does). The old page stays until that is gone, so the middle is never empty.

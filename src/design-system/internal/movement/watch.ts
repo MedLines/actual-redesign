@@ -1,12 +1,13 @@
 import { media } from '../../theme';
 
+import { moveRows } from './moveRows';
 import {
   enterPage,
   holdPage,
+  moveBlocksAgain,
   moveCells,
   moveMarks,
   movePlaces,
-  moveRows,
   moveSide,
 } from './moves';
 import {
@@ -26,10 +27,17 @@ type Input = {
   at: number;
   x: number;
   y: number;
-  /** The page that was open. */
+  /** The page that was open, and the pop-ups over it. */
   page?: string;
+  dialogs?: Element[];
+  /** The key, when it was one. */
+  key?: string;
 };
 let last: Input | null = null;
+
+/** Whether the focus came from going through the page with keys, and not from a press or a dialog that closed. */
+export const isGoingByKey = (): boolean =>
+  /^(Tab|Arrow|Home|End|Page)/.test(last?.key ?? '');
 
 /** Whether the last thing someone did was a press. After a key everything is there at once. */
 export const wasPressed = (): boolean => last?.kind === 'pointer';
@@ -37,8 +45,13 @@ export const wasPressed = (): boolean => last?.kind === 'pointer';
 export const pressedAt = (): { x: number; y: number } | null =>
   last?.kind === 'pointer' ? last : null;
 /** Whether a part came on its own, and not with a page or a pop-up, which moves as a whole. */
-export const cameAlone = (element: Element): boolean =>
-  last?.page === readPageId() && !element.closest('[data-entering]');
+export const cameAlone = (element: Element): boolean => {
+  const dialog = element.closest('[data-moves="dialog"]');
+  return (
+    last?.page === readPageId() &&
+    (dialog === null || last?.dialogs?.includes(dialog) === true)
+  );
+};
 
 let before: Picture | null = null;
 
@@ -98,6 +111,7 @@ function compare(): void {
   if (isSamePage && (hasPageComing || old.isSpent)) {
     // What still moves on this page goes on until the next one is there.
     before = { ...old, marks };
+    if (!hasPageComing) moveBlocksAgain(old);
     return;
   }
   settle();
@@ -117,7 +131,10 @@ function compare(): void {
     return;
   }
   let hasMoved = movePlaces(old, now);
-  if (old.scrolled === now.scrolled) {
+  // A page that got shorter goes back to its new end by itself.
+  const end = document.documentElement.scrollHeight - window.innerHeight;
+  const isAtNewEnd = now.scrolled < old.scrolled && now.scrolled >= end - 1;
+  if (old.scrolled === now.scrolled || isAtNewEnd) {
     hasMoved = moveSide(old, now) || hasMoved;
     hasMoved = moveCells(old, now, direction) || moveRows(old, now) || hasMoved;
   }
@@ -136,6 +153,7 @@ if (typeof window !== 'undefined') {
         x,
         y,
         page: readPageId(),
+        dialogs: [...document.querySelectorAll('[data-moves="dialog"]')],
       };
       document.documentElement.removeAttribute('data-by-key');
       if (waiting) letIn();
@@ -155,7 +173,7 @@ if (typeof window !== 'undefined') {
     'keydown',
     ({ key }) => {
       if (/^(Shift|Control|Alt|Meta)/.test(key)) return;
-      last = { kind: 'key', at: performance.now(), x: 0, y: 0 };
+      last = { kind: 'key', key, at: performance.now(), x: 0, y: 0 };
       document.documentElement.setAttribute('data-by-key', '');
       before = null;
     },

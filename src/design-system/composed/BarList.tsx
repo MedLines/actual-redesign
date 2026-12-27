@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { css } from '@emotion/css';
 
+import { BarRow } from '../internal/BarRow';
 import { ComparedBars, type ComparedLegend } from '../internal/ComparedBars';
 import { useChartTip } from '../internal/useChartTip';
 import { Amount } from '../primitives/Amount';
@@ -59,13 +60,6 @@ const listClass = css({
   columnGap: space[12],
 });
 const wrapClass = css({ display: 'grid', containerType: 'inline-size' });
-const itemClass = css({
-  display: 'grid',
-  gridTemplateColumns: 'subgrid',
-  gridColumn: '1 / -1',
-  alignItems: 'center',
-  minHeight: `var(--row-height, ${space[32]})`,
-});
 // Fills the card it stands on, so the line for today has room.
 const progressClass = css({ marginTop: space[8] });
 const fillClass = css({ flex: 1 });
@@ -83,7 +77,7 @@ const markerLabelClass = css({
   lineHeight: space[16],
   whiteSpace: 'nowrap',
 });
-const markedClass = css({ marginTop: space[12] });
+const markedClass = css({ '&&': { marginTop: space[12] } });
 const partClass = css({ paddingLeft: space[16] });
 const nameClass = css({ display: 'flex', minWidth: 0 });
 const amountClass = css({
@@ -158,10 +152,11 @@ export function BarList({
         aria-label={label}
         className={`${listClass} ${clipClass} ${kind === 'progress' ? progressClass : ''} ${isDense ? denseClass : ''} ${markerLabel ? markedClass : ''}`}
         style={{
-          gridTemplateRows: `repeat(${items.length}, minmax(var(--row-height, 32px), 1fr)) ${today ? '20px' : ''}`,
+          // A month that is over keeps the room of the word for today, so its rows stand where they did.
+          gridTemplateRows: `repeat(${items.length}, minmax(var(--row-height, 32px), 1fr)) ${today || kind === 'progress' ? '20px' : ''}`,
         }}
       >
-        {items.map(item => {
+        {items.map((item, index) => {
           const isSmall = kind === 'progress';
           const size = isSmall ? 'small' : 'body';
           const isOver = item.of !== undefined && item.value > item.of;
@@ -171,9 +166,9 @@ export function BarList({
             </Text>
           );
           return (
-            <li
+            <BarRow
               key={item.id}
-              className={itemClass}
+              place={index}
               {...(item.tip === undefined ? {} : tipFor(item.tip))}
             >
               <span className={`${nameClass} ${item.isPart ? partClass : ''}`}>
@@ -207,7 +202,7 @@ export function BarList({
                   }
                 />
               </span>
-              <span className={amountClass}>
+              <span className={amountClass} data-side="end">
                 <Amount value={item.value} size={size} fraction="hide" />
                 {item.of !== undefined && ofLabel && (
                   <Text tone="soft" size={size}>
@@ -224,7 +219,7 @@ export function BarList({
                   </Text>
                 )}
               </span>
-            </li>
+            </BarRow>
           );
         })}
         {today && (

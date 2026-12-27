@@ -11,7 +11,7 @@ type LinkActionsProps = {
   onClose: () => void;
 };
 
-/** The buttons of a step: on, and back. */
+/** The buttons of a step: back, and on. */
 export function LinkActions({ flow, choices, onClose }: LinkActionsProps) {
   const { t } = useTranslation();
   const { step, keys, signIn } = flow;
@@ -24,6 +24,7 @@ export function LinkActions({ flow, choices, onClose }: LinkActionsProps) {
     case 'keys':
       return (
         <>
+          {back}
           <Button
             variant="main"
             size="large"
@@ -32,12 +33,12 @@ export function LinkActions({ flow, choices, onClose }: LinkActionsProps) {
           >
             {keys.isPending ? t('Saving…') : t('Save and continue')}
           </Button>
-          {back}
         </>
       );
     case 'sign-in':
       return (
         <>
+          {back}
           <Button
             variant="main"
             size="large"
@@ -51,12 +52,14 @@ export function LinkActions({ flow, choices, onClose }: LinkActionsProps) {
               ? t('Waiting for the bank…')
               : t('Continue to the bank')}
           </Button>
-          {back}
         </>
       );
     case 'accounts':
       return (
         <>
+          <Button size="large" onPress={onClose}>
+            {t('Cancel')}
+          </Button>
           <Button
             variant="main"
             size="large"
@@ -64,9 +67,6 @@ export function LinkActions({ flow, choices, onClose }: LinkActionsProps) {
             onPress={choices.save}
           >
             {choices.saveLabel}
-          </Button>
-          <Button size="large" onPress={onClose}>
-            {t('Cancel')}
           </Button>
         </>
       );

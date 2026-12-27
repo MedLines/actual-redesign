@@ -91,6 +91,17 @@ const gridRoomClass = css({
   minHeight: '240px',
   [media.phone]: { minHeight: '288px' },
 });
+const nowClass = css({
+  '&::after': {
+    content: '""',
+    position: 'absolute',
+    bottom: '4px',
+    width: '4px',
+    height: '4px',
+    borderRadius: corner.full,
+    background: 'currentColor',
+  },
+});
 const dayClass = css({
   position: 'relative',
   display: 'grid',
@@ -104,15 +115,6 @@ const dayClass = css({
   '&[data-hovered]': { background: color.popoverHover },
   '&[data-outside-month]': { opacity: 0.5 },
   '&[data-disabled]': { opacity: 0.3, cursor: 'default' },
-  '&[data-today]::after': {
-    content: '""',
-    position: 'absolute',
-    bottom: '4px',
-    width: '4px',
-    height: '4px',
-    borderRadius: corner.full,
-    background: 'currentColor',
-  },
   '&[data-selected]': {
     background: color.onPopover,
     color: color.popover,
@@ -135,8 +137,8 @@ export function Calendar({
   onChange,
 }: CalendarProps) {
   const { t } = useTranslation();
-  const { firstDayOfWeek } = useFormat();
-  const now = today(getLocalTimeZone());
+  const { firstDayOfWeek, today: day } = useFormat();
+  const now = day ? parseDate(day) : today(getLocalTimeZone());
   const [shown, setShown] = useState<CalendarDate>(
     value === null ? now : parseDate(value),
   );
@@ -212,7 +214,12 @@ export function Calendar({
               )}
             </CalendarGridHeader>
             <CalendarGridBody>
-              {date => <CalendarCell className={dayClass} date={date} />}
+              {date => (
+                <CalendarCell
+                  className={`${dayClass} ${date.compare(now) === 0 ? nowClass : ''}`}
+                  date={date}
+                />
+              )}
             </CalendarGridBody>
           </CalendarGrid>
         </div>

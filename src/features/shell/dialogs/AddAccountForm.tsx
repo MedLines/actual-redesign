@@ -70,6 +70,9 @@ export function AddAccountForm({
       }}
       actions={
         <>
+          <Button size="large" href={paths.banks()}>
+            {t('Link a bank instead')}
+          </Button>
           <Button
             variant="main"
             size="large"
@@ -77,9 +80,6 @@ export function AddAccountForm({
             isDisabled={!newName || add.isPending}
           >
             {add.isPending ? t('Adding…') : t('Add account')}
-          </Button>
-          <Button size="large" href={paths.banks()}>
-            {t('Link a bank instead')}
           </Button>
         </>
       }

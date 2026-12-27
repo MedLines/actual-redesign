@@ -4,8 +4,10 @@
  * - `place`: what a switch changes, with `data-order`
  * - `side`: the column beside the cards
  * - `block` and `row`: a card, and a line in it
+ * - `form`: a row while someone changes it, in the place of that row
  * - `dialog`: the box of a pop-up
- * - `cell`: a column of a line, with `data-side`: `end` when it ends at the same edge, `bar` when it is a bar
+ * - `line`: stays where it is, and has cells that move
+ * - `cell`: a column of a row or a line, with `data-side`: `end` when it ends at the same edge, `bar` when others cross its way, so it fades
  */
 export type Kind =
   | 'page'
@@ -14,6 +16,8 @@ export type Kind =
   | 'dialog'
   | 'block'
   | 'row'
+  | 'form'
+  | 'line'
   | 'cell';
 
 export type Seen = {
@@ -21,6 +25,10 @@ export type Seen = {
   kind: Kind;
   box: DOMRect;
   parent: Element | null;
+  /** The card it is in. */
+  card: HTMLElement | null;
+  /** Where a card stands on the page, whatever moves it now. */
+  top?: number;
 };
 
 export type Mark = {
@@ -95,7 +103,17 @@ export function takePicture(before?: Picture): Picture {
     )) {
       const kind = element.dataset.moves as Kind;
       const box = element.getBoundingClientRect();
-      seen.set(element, { element, kind, box, parent: element.parentElement });
+      const top = kind === 'block' ? element.offsetTop : undefined;
+      seen.set(element, {
+        element,
+        kind,
+        box,
+        parent: element.parentElement,
+        card:
+          element.parentElement?.closest<HTMLElement>('[data-moves="block"]') ??
+          null,
+        top,
+      });
     }
   }
   const marks = readMarks();
@@ -108,6 +126,7 @@ export function takePicture(before?: Picture): Picture {
     kind: 'page',
     box: element.getBoundingClientRect(),
     parent: element.parentElement,
+    card: null,
   }));
   const start =
     [...marks].find(([list]) => list.matches(pageLists))?.[1].box ?? null;

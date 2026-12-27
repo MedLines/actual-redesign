@@ -19,7 +19,7 @@ type DialogProps = {
   phoneLook?: PhoneLook;
   picture?: ReactNode;
   headerActions?: ReactNode;
-  /** `Button`s, the one that does it first, with `variant="main"`. */
+  /** `Button`s. The one that does it is the last, with `variant="main"`; back, cancel and delete stand before it. */
   actions?: ReactNode;
   /** Makes it a form: Enter and the `submit` button call this. */
   onSubmit?: () => void;

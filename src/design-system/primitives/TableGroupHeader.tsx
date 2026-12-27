@@ -34,10 +34,13 @@ const headerClass = css({
   boxShadow: `inset 0 -1px 0 ${color.line}`,
   [media.phone]: { columnGap: space[8], paddingInline: space[16] },
 });
+// Equal styles share one class, which stands where it was first written. `&&` lets this one win anywhere.
 const foldedClass = css({
-  marginBottom: `-${space[8]}`,
-  borderRadius: corner.card,
-  boxShadow: 'none',
+  '&&': {
+    marginBottom: `-${space[8]}`,
+    borderRadius: corner.card,
+    boxShadow: 'none',
+  },
 });
 const titleClass = css({
   display: 'flex',
@@ -68,6 +71,7 @@ export function TableGroupHeader({
   return (
     <div
       role="row"
+      data-moves="line"
       className={`${headerClass} ${isOpen ? '' : foldedClass}`}
       style={{ gridTemplateColumns: template }}
     >
@@ -100,8 +104,10 @@ export function TableGroupHeader({
       </div>
       {columns.slice(span).map(column => (
         <div
-          key={column.id}
+          key={column.slot ?? column.id}
           role="cell"
+          data-moves="cell"
+          data-side={column.align}
           className={`${cellClass} ${column.align === 'end' ? endClass : ''}`}
         >
           {cells[column.id]}

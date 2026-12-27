@@ -21,6 +21,7 @@ const groupClass = css({
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: theme.space[8],
+  height: theme.space[28],
   minWidth: 0,
   color: theme.color.ink,
 });
@@ -32,15 +33,22 @@ export function ColumnGroups({ groups }: { groups: readonly ColumnGroup[] }) {
     const start = columns.findIndex(({ id }) => id === group.columnIds[0]);
     return (
       <div
-        key={group.id}
+        key={columns[start]?.slot ?? group.id}
         role="columnheader"
+        data-moves="line"
         className={groupClass}
         style={{
           gridColumn: `${start + 1} / span ${group.columnIds.length}`,
         }}
       >
-        <div>{group.title}</div>
-        {group.end && <div>{group.end}</div>}
+        <div data-moves="cell" data-side="bar">
+          {group.title}
+        </div>
+        {group.end && (
+          <div data-moves="cell" data-side="end">
+            {group.end}
+          </div>
+        )}
       </div>
     );
   });

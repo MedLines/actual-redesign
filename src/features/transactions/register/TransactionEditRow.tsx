@@ -2,6 +2,7 @@ import {
   type ReactNode,
   type Ref,
   useEffect,
+  useEffectEvent,
   useImperativeHandle,
   useRef,
 } from 'react';
@@ -81,13 +82,17 @@ export function TransactionEditRow({
   });
   useImperativeHandle(ref, () => ({ finish: onLeave }));
   useFinishOutside(boxRef, () => void onLeave());
-  useEffect(() => {
+  const focusStart = useEffectEvent(() => {
     const start = boxRef.current?.querySelector(`[data-column="${startsIn}"]`);
     const target =
       start?.querySelector<HTMLElement>(fieldSelector) ??
       boxRef.current?.querySelector<HTMLElement>(fieldSelector);
     target?.focus();
-  }, [startsIn]);
+    // A press on “Categorize” asks for the list. A transfer has no category, so no list either.
+    if (startsIn === 'category' && draft.categoryId === null)
+      start?.querySelector<HTMLElement>('input')?.click();
+  });
+  useEffect(() => focusStart(), [startsIn]);
 
   return (
     <div ref={boxRef}>

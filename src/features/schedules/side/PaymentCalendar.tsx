@@ -13,7 +13,6 @@ import {
   ChartLegend,
   IconButton,
   MonthCalendar,
-  Switched,
   useHasSideColumn,
 } from '@/design-system';
 import { groupBy } from '@/lib/collections';
@@ -22,7 +21,6 @@ import {
   formatMonth,
   monthEnd,
   monthOf,
-  monthsBetween,
   yearOf,
 } from '@/lib/months';
 
@@ -42,14 +40,21 @@ export function PaymentCalendar({ rows }: PaymentCalendarProps) {
   });
 
   const rowById = new Map(rows.map(row => [row.id, row]));
-  const toCome = expected.flatMap(({ id, schedule, date }) => {
+  const toCome = expected.flatMap(({ id, schedule, date, status }) => {
     const row = rowById.get(schedule);
     return row && monthOf(date) === month
-      ? [{ id, row, date, isPaid: false }]
+      ? [{ id, row, date, isPaid: false, isMissed: status === 'missed' }]
       : [];
   });
   const byDay = groupBy(
-    [...paid.map(payment => ({ ...payment, isPaid: true })), ...toCome],
+    [
+      ...paid.map(payment => ({
+        ...payment,
+        isPaid: true,
+        isMissed: false,
+      })),
+      ...toCome,
+    ],
     ({ date }) => date,
   );
   const title = formatMonth(
@@ -81,25 +86,24 @@ export function PaymentCalendar({ rows }: PaymentCalendarProps) {
           </>
         }
       />
-      <Switched id={month} order={monthsBetween(monthOf(today), month)}>
-        <MonthCalendar
-          label={t('Payments in {{month}}', { month: title })}
-          month={month}
-          today={today}
-          height={hasSideColumn ? 'fill' : undefined}
-          days={[...byDay].map(([day, payments]) => ({
-            day,
-            content: <PaymentsOfDay payments={payments} />,
-            note: payments
-              .map(({ row, isPaid }) =>
-                isPaid
-                  ? t('{{name}}, paid', { name: row.name })
-                  : t('{{name}}, to come', { name: row.name }),
-              )
-              .join('\n'),
-          }))}
-        />
-      </Switched>
+      <MonthCalendar
+        label={t('Payments in {{month}}', { month: title })}
+        month={month}
+        today={today}
+        height={hasSideColumn ? 'fill' : undefined}
+        days={[...byDay].map(([day, payments]) => ({
+          day,
+          content: <PaymentsOfDay payments={payments} />,
+          note: payments
+            .map(({ row: { name }, isPaid, isMissed }) => {
+              if (isPaid) return t('{{name}}, paid', { name });
+              return isMissed
+                ? t('{{name}}, missed', { name })
+                : t('{{name}}, to come', { name });
+            })
+            .join('\n'),
+        }))}
+      />
       <ChartLegend
         items={[
           { id: 'paid', label: t('Paid'), hue: 'gray', look: 'dot' },

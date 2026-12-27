@@ -79,6 +79,8 @@ export type TableColumn<Id extends string = string> = {
   /** Amounts end at the same edge. */
   align?: 'start' | 'end';
   isSortable?: boolean;
+  /** Another column with the same slot takes its place: its parts stay, and only what they say changes. */
+  slot?: string;
 };
 
 export type TableLook = 'list' | 'register' | 'report';

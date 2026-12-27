@@ -2,15 +2,15 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
 
 import { keyframes } from '@emotion/css';
 
-import { play as move } from './internal/movement/play';
+import { play as move, readPixels } from './internal/movement/play';
 import { cameAlone, wasPressed } from './internal/movement/watch';
 import { media, theme } from './theme';
 
 export { prefersLessMotion } from './internal/movement/play';
 
 /**
- * All movement in the app. Only `transform` and `opacity` move, nothing waits
- * for a movement to end, and nothing plays on the first load or after a key.
+ * All movement in the app. Things move by `transform` and `opacity`, and only the
+ * round end of a bar by its corner. Nothing waits for a movement to end, and nothing plays on the first load or after a key.
  * People who want less movement get a short fade instead.
  */
 
@@ -156,9 +156,6 @@ export const motion = {
   digitOutDown: whenItArrives(play(digitOutDown, 'move')),
 } as const;
 
-/** The bar of a row when its column comes back for another month, so it goes on from there. */
-const lengthInRow = new WeakMap<Element, number>();
-
 /** Bars of a chart start one just after the other. All of them are there within half a second. */
 function delayOf(element: Element): number {
   const slot = element.closest('[data-slot], li, [role="row"]');
@@ -174,21 +171,39 @@ function delayOf(element: Element): number {
  * already. `length` is in any unit, as long as it stays the same one.
  */
 export function useLengthMotion(
-  ref: RefObject<Element | null>,
+  ref: RefObject<HTMLElement | null>,
   length: number,
   axis: 'X' | 'Y' = 'X',
+  corner: 'bar' | 'check' = 'bar',
 ): void {
   const previous = useRef<number | null>(null);
   useLayoutEffect(() => {
     const element = ref.current;
-    const row = element?.closest('[role="row"]');
     const isNew = previous.current === null;
-    const known = row ? lengthInRow.get(row) : undefined;
-    const grows = element && cameAlone(element);
-    const from = previous.current ?? known ?? (grows ? 0 : length);
+    // The bar of a new row or column comes in with it, as long as it is.
+    const grows =
+      element &&
+      cameAlone(element) &&
+      !element.closest('[data-moves="cell"], [data-moves="row"]');
+    const from = previous.current ?? (grows ? 0 : length);
     previous.current = length;
-    if (row) lengthInRow.set(row, length);
     if (!element || !wasPressed() || from === length || length === 0) return;
+    // Drawn longer than it is, its round ends would get longer too.
+    if (from > length && !element.style.borderRadius) {
+      const round = readPixels(theme.corner[corner]);
+      const squeezed = `${(round * length) / from}px`;
+      move(
+        element,
+        {
+          borderRadius:
+            axis === 'X'
+              ? `${squeezed} / ${round}px`
+              : `${round}px / ${squeezed}`,
+        },
+        { borderRadius: `${round}px` },
+        { curve: 'move' },
+      );
+    }
     move(
       element,
       { transform: `scale${axis}(${from / length})` },
@@ -197,7 +212,30 @@ export function useLengthMotion(
         ? { time: 'grow', delay: delayOf(element) }
         : { curve: 'move' },
     );
-  }, [ref, length, axis]);
+  }, [ref, length, axis, corner]);
+}
+
+/** Something small that gets another place goes there, such as the cents when their number gets longer. `cause` is what can move it. */
+export function useFollow(
+  ref: RefObject<HTMLElement | null>,
+  cause: number | string,
+  axis: 'X' | 'Y' = 'X',
+): void {
+  const previous = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (!ref.current) return;
+    const { offsetLeft, offsetTop } = ref.current;
+    const place = axis === 'X' ? offsetLeft : offsetTop;
+    const way = (previous.current ?? place) - place;
+    previous.current = place;
+    if (way === 0 || !wasPressed()) return;
+    move(
+      ref.current,
+      { transform: `translate${axis}(${way}px)` },
+      { transform: 'none' },
+      { curve: 'move' },
+    );
+  }, [ref, cause, axis]);
 }
 
 let popping = 0;

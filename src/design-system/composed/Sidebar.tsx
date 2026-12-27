@@ -146,12 +146,14 @@ export function Sidebar({
         <nav aria-label={t('Pages')}>{pages}</nav>
         <nav
           aria-label={t('Accounts')}
+          data-moves="block"
           className={`${accountsClass} ${isCollapsed ? collapsedAccountsClass : ''}`}
         >
           {accounts}
         </nav>
         {shownFooter && (
           <div
+            data-moves="block"
             className={`${footerClass} ${isCollapsed ? collapsedFooterClass : ''}`}
           >
             {shownFooter}

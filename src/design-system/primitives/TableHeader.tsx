@@ -86,8 +86,12 @@ const reportTitleClass = css({
 const listTitleClass = css({
   [media.phone]: { '& h2': { fontSize: text.body } },
 });
-const withTotalsClass = css({ alignItems: 'end', paddingBlock: space[12] });
-const withGroupsClass = css({ rowGap: space[4], paddingBlock: space[12] });
+// One height for both, so the rows below stay where they are when one becomes the other.
+const withTwoLinesClass = css({
+  alignItems: 'end',
+  height: '72px',
+  paddingBlock: space[12],
+});
 const stickyClass = css(stuckCard);
 const titleClass = css({
   color: color.ink,
@@ -99,21 +103,23 @@ const titleClass = css({
   // The room around the picture of a button is not room between the words.
   '& > :not(h2)': { margin: `0 -${space[4]}` },
 });
-const totalClass = css({
-  display: 'grid',
-  gap: space[4],
-  width: '100%',
-  minWidth: 0,
-  lineHeight: space[16],
-  '& > :last-child': {
-    display: 'grid',
-    alignItems: 'center',
-    minHeight: space[24],
-    color: color.ink,
-  },
-});
 const cellClass = css({ display: 'flex', alignItems: 'center', minWidth: 0 });
 const endClass = css({ justifyContent: 'flex-end', textAlign: 'right' });
+const withTotalClass = css({ flexWrap: 'wrap', rowGap: space[4] });
+const labelClass = css({
+  display: 'flex',
+  alignItems: 'center',
+  minWidth: 0,
+  lineHeight: space[20],
+});
+const totalLabelClass = css({ '&&': { lineHeight: space[16] } });
+const totalClass = css({
+  display: 'grid',
+  alignItems: 'center',
+  width: '100%',
+  height: space[24],
+  color: color.ink,
+});
 
 const ariaSort = { asc: 'ascending', desc: 'descending' } as const;
 
@@ -143,7 +149,11 @@ export function TableHeader({
     }
     if (index === 0 && title !== undefined) {
       return (
-        <div className={titleClass}>
+        <div
+          key={cells ? 'total' : 'name'}
+          data-moves="cell"
+          className={titleClass}
+        >
           <Heading level={2}>{title}</Heading>
           {actions}
         </div>
@@ -190,7 +200,7 @@ export function TableHeader({
     if (!groups) return { gridColumn: span };
     const isTitle = index === 0 && title !== undefined;
     return {
-      gridRow: isTitle ? 1 : 2,
+      gridRow: isTitle ? '1 / span 2' : 2,
       gridColumn: `${columns.indexOf(column) + 1} / ${span}`,
     };
   };
@@ -199,26 +209,42 @@ export function TableHeader({
     <div
       role="row"
       data-table-header
-      className={`${headerClass} ${looks[look]} ${look === 'report' ? '' : edgeClass} ${look === 'report' ? (title === undefined ? '' : reportTitleClass) : listTitleClass} ${cells ? withTotalsClass : ''} ${groups ? withGroupsClass : ''} ${isSticky ? stickyClass : ''}`}
+      data-moves={look === 'list' ? 'line' : undefined}
+      className={`${headerClass} ${looks[look]} ${look === 'report' ? '' : edgeClass} ${look === 'report' ? (title === undefined ? '' : reportTitleClass) : listTitleClass} ${cells || groups ? withTwoLinesClass : ''} ${isSticky ? stickyClass : ''}`}
       style={{ gridTemplateColumns: template }}
     >
       {groups && <ColumnGroups groups={groups} />}
       {shown.map((column, index) => (
         <div
-          key={column.id}
+          key={column.slot ?? column.id}
           role="columnheader"
-          className={`${cellClass} ${column.align === 'end' ? endClass : ''}`}
+          data-moves={look === 'list' ? 'line' : undefined}
+          className={`${cellClass} ${column.align === 'end' ? endClass : ''} ${cells?.[column.id] === undefined ? '' : withTotalClass}`}
           style={placeOf(column, index)}
           aria-sort={
             sort?.columnId === column.id ? ariaSort[sort.direction] : undefined
           }
         >
-          {cells?.[column.id] === undefined ? (
+          {index === 0 && title !== undefined ? (
             label(column, index)
           ) : (
-            <div className={totalClass}>
+            // Totals and names of months are two headers in one place: one fades in for the other.
+            <div
+              key={cells ? 'total' : 'name'}
+              data-moves={look === 'list' ? 'cell' : undefined}
+              data-side={column.align}
+              className={`${labelClass} ${cells?.[column.id] === undefined ? '' : totalLabelClass}`}
+            >
               {label(column, index)}
-              <div>{cells[column.id]}</div>
+            </div>
+          )}
+          {cells?.[column.id] !== undefined && (
+            <div
+              data-moves="cell"
+              data-side={column.align}
+              className={totalClass}
+            >
+              {cells[column.id]}
             </div>
           )}
         </div>

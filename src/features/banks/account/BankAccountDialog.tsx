@@ -60,6 +60,9 @@ export function BankAccountDialog({
       onSubmit={() => void submit()}
       actions={
         <>
+          <Button size="large" tone="danger" onPress={() => unlink.open(id)}>
+            {t('Unlink')}
+          </Button>
           <Button
             variant="main"
             size="large"
@@ -67,9 +70,6 @@ export function BankAccountDialog({
             isDisabled={options.isPending}
           >
             {options.isPending ? t('Saving…') : t('Save')}
-          </Button>
-          <Button size="large" tone="danger" onPress={() => unlink.open(id)}>
-            {t('Unlink')}
           </Button>
         </>
       }
