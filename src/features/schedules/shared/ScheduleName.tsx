@@ -12,6 +12,8 @@ const nameClass = css({
   alignItems: 'baseline',
   gap: theme.space[8],
   minWidth: 0,
+  // Next to it, the payee gives way first.
+  '& > :first-child': { flexShrink: 0, maxWidth: '100%' },
 });
 
 /** The name of a schedule, and who is paid when that is another name. */

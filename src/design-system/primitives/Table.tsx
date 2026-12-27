@@ -41,6 +41,13 @@ const tableClass = css({
   '&:has(> [data-stretched])': { flex: '1 1 auto' },
 });
 const spacedClass = css({ gap: theme.space[12] });
+// A list with this many columns moves them closer when it is narrow.
+const manyColumns = 8;
+const closeClass = css({
+  '@container (max-width: 640px)': {
+    '& [role="row"]': { columnGap: theme.space[8] },
+  },
+});
 const registerClass = css({
   '@container (max-width: 800px)': {
     '& :is([role="row"], [data-row-fields])': { columnGap: theme.space[8] },
@@ -127,7 +134,7 @@ export function Table<Id extends string>({
         ref={tableRef}
         role="table"
         aria-label={label}
-        className={`${tableClass} ${look === 'list' ? spacedClass : ''} ${look === 'register' ? registerClass : ''} ${look === 'report' ? reportClass : ''} ${isScrollable ? scrollClass : ''}`}
+        className={`${tableClass} ${look === 'list' ? spacedClass : ''} ${look === 'list' && columns.length >= manyColumns ? closeClass : ''} ${look === 'register' ? registerClass : ''} ${look === 'report' ? reportClass : ''} ${isScrollable ? scrollClass : ''}`}
         style={
           look === 'report'
             ? { gridTemplateColumns: templateOf(columns, look, isScrollable) }

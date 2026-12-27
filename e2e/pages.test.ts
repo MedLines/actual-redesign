@@ -61,3 +61,29 @@ for (const data of ['worst', 'empty']) {
     });
   }
 }
+
+/** What stands past the end of its own row, as when the columns need more room than the card has. */
+const findSpills = (page: Page) =>
+  page.locator('main [role="row"]').evaluateAll(rows =>
+    rows.flatMap(row => {
+      const end = row.getBoundingClientRect().right + 1;
+      return [...row.querySelectorAll('[role="cell"], [role="cell"] button')]
+        .filter(part => part.getBoundingClientRect().right > end)
+        .map(part => part.textContent || part.getAttribute('aria-label'));
+    }),
+  );
+
+for (const path of ['/budget', '/schedules', '/payees', '/rules', '/tags']) {
+  test(`${path} keeps its columns inside the card on a laptop`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'A phone has lists in place of these tables.');
+    await page.goto(path);
+    await expect(page.getByRole('row').first()).toBeVisible();
+    for (const width of [1181, 1280, 1366]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect.poll(() => findSpills(page)).toEqual([]);
+    }
+  });
+}

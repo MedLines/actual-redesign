@@ -18,11 +18,16 @@ export const columnWidths = {
   amountOf: 'minmax(132px, 0.4fr)',
   number: '60px',
   label: 'minmax(88px, 0.6fr)',
+  labelNarrow: 'minmax(72px, 0.6fr)',
   text: 'minmax(0, 1.1fr)',
   name: 'minmax(132px, 1.1fr)',
+  /** For a table with so many columns that the name can't keep 132. */
+  nameNarrow: 'minmax(80px, 1.1fr)',
   wide: 'minmax(0, 1.2fr)',
   bar: 'clamp(40px, 38.6cqi - 142px, 133px)',
   barNarrow: 'minmax(32px, 0.4fr)',
+  /** A bar in most rows and a small `Button` in some, which needs its whole width. */
+  barOrButton: 'minmax(56px, 0.4fr)',
   equal: 'minmax(0, 1fr)',
   /** Only for a `report`, where one long amount makes the column wider in every row: numbers that share the width, and numbers in many columns. */
   figure: 'minmax(max-content, 1fr)',

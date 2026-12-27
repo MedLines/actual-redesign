@@ -22,11 +22,11 @@ export function ScheduleTable({ groups, paid, completed }: ScheduleTableProps) {
   const { today, format } = useDates();
   const columns: TableColumn[] = [
     { id: 'picture', label: '', width: 'picture' },
-    { id: 'name', label: '', width: 'name' },
+    { id: 'name', label: '', width: 'nameNarrow' },
     { id: 'date', label: t('Date'), width: 'date' },
-    { id: 'repeats', label: t('Repeats'), width: 'label' },
+    { id: 'repeats', label: t('Repeats'), width: 'labelNarrow' },
     { id: 'amount', label: t('Amount'), width: 'amountNarrow', align: 'end' },
-    { id: 'bar', label: t('Left after'), width: 'barNarrow' },
+    { id: 'bar', label: t('Left after'), width: 'barOrButton' },
     { id: 'left', label: '', width: 'amountNarrow', align: 'end' },
     { id: 'menu', label: '', width: 'menu' },
   ];
