@@ -1,7 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "yarn build",
+  "installCommand": "COREPACK_HOME=/tmp/corepack corepack yarn install --immutable",
+  "buildCommand": "COREPACK_HOME=/tmp/corepack corepack yarn build",
   "outputDirectory": "dist",
   "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/index.html" }],
   "headers": [

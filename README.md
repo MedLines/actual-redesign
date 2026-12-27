@@ -15,7 +15,7 @@ It is not made by or connected to the Actual team, and it is not a replacement f
 
 ## Run it
 
-You need Node 22 or newer.
+You need Node 22 or 24.
 
 ```bash
 corepack enable
