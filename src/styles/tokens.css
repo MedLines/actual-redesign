@@ -146,7 +146,8 @@
   --shadow-dialog: none;
   --shadow-near: 0 0 0 1px var(--color-line), 0 18px 50px -12px #2a1c1040;
   --shadow-dragged: 0 1px 2px #0000001a, 0 14px 34px -8px #00000038;
-  --veil: #1b150f2e;
+  --veil: #1b150f66;
+  --veil-blur: blur(4px);
   --veil-sheet: #0007;
 
   /* Motion */
@@ -195,6 +196,7 @@
 
 [data-theme='dark'],
 [data-theme='midnight'] {
+  --veil: #0009;
   color-scheme: dark;
 
   --color-page: #161514;

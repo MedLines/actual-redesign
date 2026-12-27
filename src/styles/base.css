@@ -20,9 +20,17 @@ html {
     scrollbar-gutter: stable;
   }
 
+  html:not([data-by-key]) {
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
   /* The page as it looks under --veil. A browser paints the scrollbar's room in one colour only. */
   html[data-veiled] {
-    background: color-mix(in srgb, #1b150f 18%, var(--color-page));
+    background: color-mix(in srgb, #1b150f 40%, var(--color-page));
+  }
+
+  html[data-veiled]:is([data-theme='dark'], [data-theme='midnight']) {
+    background: color-mix(in srgb, #000 60%, var(--color-page));
   }
 }
 

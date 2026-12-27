@@ -90,12 +90,15 @@ export function ModalFrame({
     display: 'grid',
     ...positions[position],
     background: isSheet ? theme.veil.sheet : theme.veil.regular,
+    // Beside a row, that row has to stay readable.
+    backdropFilter: isCentred ? theme.veil.blur : 'none',
     '&[data-entering]': motion.fadeIn,
     '&[data-exiting]': motion.fadeOut,
     [media.phone]: {
       placeItems: 'end stretch',
       padding: 0,
       background: theme.veil.sheet,
+      backdropFilter: 'none',
     },
     ...(isInstant && still),
   });
