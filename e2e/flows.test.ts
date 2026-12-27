@@ -157,14 +157,14 @@ test('two quick presses in the sidebar end at the second page', async ({
   await page.waitForTimeout(120);
   await page.getByRole('link', { name: 'Reports' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Reports');
-  await page.waitForTimeout(700);
-  const highlight = await page
-    .locator('[data-marks="pages"] [data-mark]')
-    .evaluate(mark => ({
-      name: mark.textContent,
-      way: getComputedStyle(mark, '::before').transform,
-    }));
-  expect(highlight).toEqual({ name: 'Reports', way: 'none' });
+  const highlight = page.locator('[data-marks="pages"] [data-mark]');
+  await expect(highlight).toHaveText('Reports');
+  // A slow computer draws the way there late, so this waits for its end.
+  await expect
+    .poll(() =>
+      highlight.evaluate(mark => getComputedStyle(mark, '::before').transform),
+    )
+    .toBe('none');
 });
 
 test('nothing moves after a key', async ({ page, isMobile }) => {
