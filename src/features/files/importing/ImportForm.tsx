@@ -1,0 +1,112 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { useImportSources } from './useImportSources';
+
+import {
+  BudgetSourceError,
+  type ImportedBudget,
+  useFileActions,
+  usePending,
+} from '@/data';
+import {
+  Button,
+  Dialog,
+  FileButton,
+  Notice,
+  Segmented,
+  StepList,
+  TextLink,
+} from '@/design-system';
+
+type ImportFormProps = {
+  /** The app that is chosen at first. */
+  firstSource: string | null;
+  isOpen: boolean;
+  onImported: (budget: ImportedBudget) => void;
+  onClose: () => void;
+};
+
+export function ImportForm({
+  firstSource,
+  isOpen,
+  onImported,
+  onClose,
+}: ImportFormProps) {
+  const { t } = useTranslation();
+  const { importBudget } = useFileActions();
+  const sources = useImportSources();
+  const [first] = sources;
+  const [chosen, setChosen] = useState(firstSource);
+  const source = sources.find(({ id }) => id === chosen) ?? first;
+  const bringIn = usePending(async (file: File) => {
+    if (!source) return;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    onImported(
+      await importBudget(bytes, { type: source.id, filename: file.name }),
+    );
+  });
+  if (!source) return null;
+
+  const isInvalid =
+    bringIn.error instanceof BudgetSourceError &&
+    bringIn.error.code === 'invalid-file';
+  return (
+    <Dialog
+      title={t('Import a budget')}
+      size="medium"
+      isOpen={isOpen}
+      onOpenChange={onClose}
+      actions={
+        <>
+          {bringIn.isPending ? (
+            <Button variant="main" size="large" isDisabled>
+              {t('Importing…')}
+            </Button>
+          ) : (
+            <FileButton
+              variant="main"
+              size="large"
+              accepts={source.accepts}
+              onChoose={file => {
+                // What went wrong stands in the dialog.
+                bringIn.run(file).catch(() => undefined);
+              }}
+            >
+              {source.chooseLabel}
+            </FileButton>
+          )}
+          <Button size="large" onPress={onClose}>
+            {t('Cancel')}
+          </Button>
+        </>
+      }
+    >
+      <Segmented
+        isFullWidth
+        label={t('From')}
+        value={source.id}
+        choices={sources.map(({ id, name }) => ({ id, label: name }))}
+        onChange={id => {
+          bringIn.reset();
+          setChosen(id);
+        }}
+      />
+      <StepList
+        steps={source.steps.map(step => ({ id: step, content: step }))}
+      />
+      {source.guide && (
+        <TextLink href={source.guide} isExternal>
+          {t('Read the guide')}
+        </TextLink>
+      )}
+      {bringIn.error && (
+        <Notice hue="red">
+          {isInvalid
+            ? source.invalidText
+            : t('The import did not work. Nothing has changed.')}
+        </Notice>
+      )}
+    </Dialog>
+  );
+}

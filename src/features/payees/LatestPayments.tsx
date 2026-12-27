@@ -1,0 +1,49 @@
+import { useTranslation } from 'react-i18next';
+
+import { type Transaction, useAccounts } from '@/data';
+import { Heading, Stack, Table, TableRow, Text } from '@/design-system';
+import { PaidAmount, useDayText } from '@/features/shared';
+
+const MOST_SHOWN = 10;
+
+type LatestPaymentsProps = {
+  transactions: readonly Transaction[];
+};
+
+export function LatestPayments({ transactions }: LatestPaymentsProps) {
+  const { t } = useTranslation();
+  const dayText = useDayText();
+  const { data: accounts = [] } = useAccounts();
+  const nameOfAccount = new Map(accounts.map(({ id, name }) => [id, name]));
+  const latest = [...transactions]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, MOST_SHOWN);
+  return (
+    <Stack gap={4}>
+      <Heading level={3} look="label">
+        {t('Latest')}
+      </Heading>
+      <Table
+        label={t('Latest')}
+        look="report"
+        rows="large"
+        columns={[
+          { id: 'date', label: t('Date'), width: 'date' },
+          { id: 'account', label: t('Account'), width: 'text' },
+          { id: 'amount', label: t('Amount'), width: 'amount', align: 'end' },
+        ]}
+      >
+        {latest.map(({ id, date, account, amount }) => (
+          <TableRow
+            key={id}
+            cells={{
+              date: <Text tone="mid">{dayText(date)}</Text>,
+              account: <Text tone="mid">{nameOfAccount.get(account)}</Text>,
+              amount: <PaidAmount value={amount} fraction="auto" />,
+            }}
+          />
+        ))}
+      </Table>
+    </Stack>
+  );
+}

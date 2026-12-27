@@ -1,0 +1,26 @@
+import { Outlet } from 'react-router';
+
+import { AppBanner } from './AppBanner';
+import { ShellDialogs } from './dialogs/ShellDialogs';
+import { PhoneTabs } from './phone/PhoneTabs';
+import { useShellShortcuts } from './shortcuts/useShellShortcuts';
+import { AppSidebar } from './sidebar/AppSidebar';
+
+import { AppFrame } from '@/design-system';
+import { useSyncOnOpen } from '@/features/sync';
+
+/** What stays on screen while the pages of an open budget change. */
+export function OpenBudget() {
+  useSyncOnOpen();
+  useShellShortcuts();
+  return (
+    <AppFrame
+      sidebar={<AppSidebar />}
+      tabBar={<PhoneTabs />}
+      banner={<AppBanner />}
+    >
+      <Outlet />
+      <ShellDialogs />
+    </AppFrame>
+  );
+}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="" />
+    <title>Budget</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // The preferences arrive after the first paint, so the last theme is also
+      // kept here. The app calls showTheme when it knows the chosen one.
+      (() => {
+        const KEPT_AS = 'shown-theme';
+        const device = matchMedia('(prefers-color-scheme: dark)');
+        const metaOf = name => document.querySelector(`meta[name=${name}]`);
+        const page = document.documentElement;
+        let chosen = 'auto';
+        try {
+          chosen = localStorage.getItem(KEPT_AS) ?? chosen;
+        } catch {
+          // Without storage the page starts like the device.
+        }
+
+        const show = () => {
+          const deviceTheme = device.matches ? 'dark' : 'light';
+          page.dataset.theme = chosen === 'auto' ? deviceTheme : chosen;
+          metaOf('color-scheme').content =
+            page.dataset.theme === 'light' ? 'light' : 'dark';
+          metaOf('theme-color').content =
+            getComputedStyle(page).getPropertyValue('--color-page');
+        };
+        window.showTheme = (theme = chosen) => {
+          chosen = theme;
+          show();
+          try {
+            localStorage.setItem(KEPT_AS, theme);
+          } catch {
+            // The theme still shows until the page is closed.
+          }
+        };
+        device.addEventListener('change', show);
+        show();
+      })();
+    </script>
+    <link rel="stylesheet" href="/src/styles/index.css" />
+  </head>
+  <body>
+    <script>
+      // The colour of the browser's own bar comes from the stylesheet,
+      // which has loaded when the body starts.
+      showTheme();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

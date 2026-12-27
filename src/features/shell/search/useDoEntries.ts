@@ -1,0 +1,122 @@
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+
+import { useHistorySteps } from '../shortcuts/useHistorySteps';
+import { useHiddenAmounts } from '../sidebar/useHiddenAmounts';
+
+import type { SearchEntry } from './searchTypes';
+
+import { useSyncBanks } from '@/features/sync';
+import { useAddTransaction } from '@/features/transactions';
+import { paths, useDialog } from '@/navigation';
+
+type DoEntry = SearchEntry & {
+  /** Offered before anything is typed. */
+  isCommon?: boolean;
+};
+
+/** What you can do from anywhere. */
+export function useDoEntries(): DoEntry[] {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const addTransaction = useAddTransaction();
+  const { syncBanks } = useSyncBanks();
+  const hiddenAmounts = useHiddenAmounts();
+  const { undo, redo } = useHistorySteps();
+  const addAccount = useDialog('add-account');
+  const shortcuts = useDialog('shortcuts');
+  const tour = useDialog('tour');
+  const goTo = (path: string) => () => void navigate(path);
+
+  return [
+    {
+      id: 'do-add-transaction',
+      label: t('Add transaction'),
+      icon: 'plus',
+      keys: 'N',
+      isCommon: true,
+      open: () => addTransaction(),
+    },
+    {
+      id: 'do-import',
+      label: t('Import a file'),
+      icon: 'file-up',
+      isCommon: true,
+      open: goTo(paths.importTransactions()),
+    },
+    {
+      id: 'do-hide-amounts',
+      label: hiddenAmounts.areHidden ? t('Show amounts') : t('Hide amounts'),
+      icon: 'eye',
+      keys: 'H',
+      isCommon: true,
+      open: () => void hiddenAmounts.toggle(),
+    },
+    {
+      id: 'do-undo',
+      label: t('Undo'),
+      icon: 'undo',
+      keys: 'Ctrl Z',
+      isCommon: true,
+      open: () => void undo(),
+    },
+    {
+      id: 'do-redo',
+      label: t('Redo'),
+      icon: 'undo',
+      keys: 'Ctrl Shift Z',
+      open: () => void redo(),
+    },
+    {
+      id: 'do-shortcuts',
+      label: t('Keyboard shortcuts'),
+      icon: 'keyboard',
+      keys: '?',
+      isCommon: true,
+      open: () => shortcuts.open(),
+    },
+    {
+      id: 'do-sync-banks',
+      label: t('Sync the banks'),
+      icon: 'sync',
+      open: () => void syncBanks(),
+    },
+    {
+      id: 'do-build-report',
+      label: t('Build a report'),
+      icon: 'chart-columns',
+      open: goTo(paths.customReport()),
+    },
+    {
+      id: 'do-add-account',
+      label: t('Add account'),
+      icon: 'bank-columns',
+      open: () => addAccount.open(),
+    },
+    {
+      id: 'do-add-schedule',
+      label: t('Add schedule'),
+      icon: 'calendar-clock',
+      open: goTo(`${paths.schedules()}?dialog=schedule`),
+    },
+    {
+      id: 'do-new-budget',
+      label: t('New budget'),
+      icon: 'plus',
+      open: goTo(paths.newBudget()),
+    },
+    {
+      id: 'do-switch-budget',
+      label: t('Switch budget'),
+      icon: 'folder',
+      keys: 'Ctrl O',
+      open: goTo(paths.files()),
+    },
+    {
+      id: 'do-tour',
+      label: t('Take a tour'),
+      icon: 'help',
+      open: () => tour.open(),
+    },
+  ];
+}

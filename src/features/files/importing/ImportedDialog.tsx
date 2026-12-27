@@ -1,0 +1,46 @@
+import { useTranslation } from 'react-i18next';
+
+import { useImportFacts } from './useImportFacts';
+
+import type { ImportedBudget } from '@/data';
+import { Button, Dialog, Facts, Heading, Stack } from '@/design-system';
+import { paths } from '@/navigation';
+
+type ImportedDialogProps = {
+  budget: ImportedBudget;
+  isOpen: boolean;
+  onClose: () => void;
+};
+
+export function ImportedDialog({
+  budget,
+  isOpen,
+  onClose,
+}: ImportedDialogProps) {
+  const { t } = useTranslation();
+  const { cameIn, stayedBehind } = useImportFacts(budget);
+  return (
+    <Dialog
+      title={t('{{name}} is imported', { name: budget.name })}
+      size="medium"
+      isOpen={isOpen}
+      onOpenChange={onClose}
+      actions={
+        <Button variant="main" size="large" href={paths.budget()}>
+          {t('Open budget')}
+        </Button>
+      }
+    >
+      <Stack gap={8}>
+        <Heading level={3}>{t('Came in')}</Heading>
+        <Facts facts={cameIn} />
+      </Stack>
+      {stayedBehind.length > 0 && (
+        <Stack gap={8}>
+          <Heading level={3}>{t('Did not come in')}</Heading>
+          <Facts facts={stayedBehind} />
+        </Stack>
+      )}
+    </Dialog>
+  );
+}

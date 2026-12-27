@@ -1,0 +1,19 @@
+import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { useUndo } from '@/data';
+import { toast } from '@/design-system';
+
+/** Says what was just done, with a button that takes it back. */
+export function useUndoToast(): (text: string) => void {
+  const { t } = useTranslation();
+  const { undo } = useUndo();
+  return useCallback(
+    text =>
+      void toast({
+        text,
+        action: { label: t('Undo'), onPress: () => void undo() },
+      }),
+    [t, undo],
+  );
+}

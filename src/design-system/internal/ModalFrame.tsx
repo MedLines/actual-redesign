@@ -1,0 +1,115 @@
+import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { Modal, ModalOverlay } from 'react-aria-components';
+
+import { css } from '@emotion/css';
+
+import { motion } from '../motion';
+import { media, theme } from '../theme';
+
+import { useBesideAnchor } from './useBesideAnchor';
+
+type ModalFrameProps = {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  /** Where it stands on a wide window. On a phone it always rises from the bottom. */
+  position: 'center' | 'side' | 'bottom';
+  width: 440 | 480 | 500 | 540 | 600 | 980;
+  /** What it opens beside on a wide window. */
+  anchorRef?: RefObject<Element | null>;
+  /** Appears without movement, for something opened with the keyboard. */
+  isInstant?: boolean;
+  /** Off when leaving would lose something, so only its own buttons close it. */
+  isDismissable?: boolean;
+  /** On a phone it fills the screen, in the colour of a page. */
+  isPageOnPhone?: boolean;
+  children: ReactNode;
+};
+
+const positions = {
+  center: { placeItems: 'center' },
+  side: { placeItems: 'stretch end', padding: theme.space[12] },
+  bottom: { placeItems: 'end center' },
+} as const;
+
+const pageShape = {
+  height: '100%',
+  maxHeight: 'none',
+  borderRadius: 0,
+  background: theme.color.page,
+};
+const still = { '&[data-entering], &[data-exiting]': { animation: 'none' } };
+
+/** The veil and the box of everything that opens over the page. */
+export function ModalFrame({
+  isOpen,
+  onOpenChange,
+  position,
+  width,
+  anchorRef,
+  isInstant = false,
+  isDismissable = true,
+  isPageOnPhone = false,
+  children,
+}: ModalFrameProps) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  useBesideAnchor(boxRef, anchorRef, isOpen);
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    // The veil ends at the room kept for the scrollbar, so the page behind darkens that.
+    const page = document.documentElement;
+    page.toggleAttribute('data-veiled', true);
+    return () => void page.toggleAttribute('data-veiled', false);
+  }, [isOpen]);
+  const isSheet = position === 'bottom';
+  const veilClass = css({
+    position: 'fixed',
+    zIndex: 100,
+    inset: 0,
+    height: 'var(--visual-viewport-height)',
+    display: 'grid',
+    ...positions[position],
+    background: isSheet ? theme.veil.sheet : theme.veil.regular,
+    '&[data-entering]': motion.fadeIn,
+    '&[data-exiting]': motion.fadeOut,
+    [media.phone]: {
+      placeItems: 'end stretch',
+      padding: 0,
+      background: theme.veil.sheet,
+    },
+    ...(isInstant && still),
+  });
+  const sheetShape = {
+    width: '100%',
+    maxHeight: 'calc(100% - 64px)',
+    borderRadius: `${theme.corner.dialog} ${theme.corner.dialog} 0 0`,
+    '&[data-entering]': motion.sheetIn,
+    '&[data-exiting]': motion.sheetOut,
+  };
+  const boxClass = css({
+    display: 'flex',
+    width: `min(${width}px, calc(100vw - 32px))`,
+    maxHeight: position === 'side' ? 'none' : 'calc(100% - 48px)',
+    overflow: 'hidden',
+    borderRadius: theme.corner.dialog,
+    background: theme.color.card,
+    boxShadow: theme.shadow.dialog,
+    '&[data-beside]': { position: 'absolute', margin: 0 },
+    '&[data-entering]': motion.dialogIn,
+    '&[data-exiting]': motion.dialogOut,
+    ...(isSheet && { ...sheetShape, maxWidth: `${width}px` }),
+    [media.phone]: { ...sheetShape, ...(isPageOnPhone && pageShape) },
+    ...(isInstant && still),
+  });
+  return (
+    <ModalOverlay
+      className={veilClass}
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      isDismissable={isDismissable}
+    >
+      <Modal ref={boxRef} className={boxClass} data-surface="raised">
+        {children}
+      </Modal>
+    </ModalOverlay>
+  );
+}

@@ -1,0 +1,11 @@
+@import '@fontsource-variable/geist';
+
+/* Until Geist has loaded, Arial stands in at the width and height of Geist, so nothing moves when it arrives. */
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local(Arial), local('Liberation Sans'), local(Arimo);
+  size-adjust: 101.05%;
+  ascent-override: 99.45%;
+  descent-override: 29.19%;
+  line-gap-override: 0%;
+}

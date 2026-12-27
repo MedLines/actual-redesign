@@ -1,0 +1,331 @@
+/* Every value the design uses, once. theme.ts gives each one a typed name; nothing else reads this file. */
+
+:root {
+  color-scheme: light;
+
+  /* Type: four sizes, two weights */
+  --font: 'Geist Variable', 'Geist Fallback', system-ui, sans-serif;
+  --text-display: 32px;
+  --text-title: 18px;
+  --text-body: 15px;
+  --text-small: 13px;
+  --text-field: 15px;
+
+  /* Surfaces */
+  --color-page: #f7f5f2;
+  --color-sidebar: color-mix(in srgb, var(--color-card) 45%, var(--color-page));
+  --color-card: #fff;
+  --color-band: #faf8f6;
+  --color-fill: #f5f2ee;
+  --color-fill-hover: color-mix(
+    in srgb,
+    var(--color-ink) 5%,
+    var(--color-fill)
+  );
+  --color-field: #fff;
+  --color-picked: #fff;
+  --color-tab-bar: #fff;
+  --color-track: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  --color-hover: color-mix(in srgb, var(--color-ink) 4%, transparent);
+  --color-row-hover: color-mix(in srgb, var(--color-ink) 2.5%, transparent);
+  --color-day: color-mix(in srgb, var(--color-fill) 75%, var(--color-card));
+
+  /* Text, strongest first */
+  --color-ink: #1b1a1c;
+  --color-ink-mid: #5f5b57;
+  --color-ink-soft: #6f6a65;
+  --color-ink-dim: #716c68;
+  --color-ink-faint: #746f69;
+  --color-on-fill: #fff;
+
+  /* Lines */
+  --color-line: #eae5de;
+  --color-line-dashed: color-mix(
+    in srgb,
+    var(--color-ink) 16%,
+    var(--color-card)
+  );
+  --color-focus: #1b1a1c;
+
+  /* Menus, tooltips and toasts */
+  --color-popover: #1a1916;
+  --color-on-popover: #fff;
+  --color-popover-line: #ffffff1f;
+  --color-popover-hover: #ffffff1f;
+  --color-popover-divider: color-mix(
+    in srgb,
+    var(--color-on-popover) 18%,
+    transparent
+  );
+  --color-popover-quiet: color-mix(
+    in srgb,
+    var(--color-on-popover) 68%,
+    transparent
+  );
+
+  /* Actions */
+  --color-action: #1b1a1c;
+  --color-action-fill: linear-gradient(#36343a, #151417);
+  --color-on-action: #fff;
+  --color-accent-fill: linear-gradient(
+    160deg,
+    oklch(0.79 0.13 45),
+    oklch(0.67 0.175 28)
+  );
+  --color-on-accent: #fff;
+
+  /* States. Always shown with a word, an icon or a sign as well */
+  --color-negative: #b83822;
+  --color-positive: color-mix(
+    in srgb,
+    var(--color-ink) 38%,
+    oklch(0.58 0.14 162)
+  );
+  --color-cleared: oklch(0.72 0.13 162);
+  --color-done: oklch(0.62 0.13 162);
+  --color-due: oklch(0.55 0.13 60);
+  --color-due-strong: oklch(0.5 0.11 60);
+  --color-favourite: oklch(0.76 0.15 75);
+  --color-attention: oklch(0.68 0.19 32);
+  --color-switch-off: color-mix(
+    in srgb,
+    var(--color-ink-faint) 55%,
+    var(--color-card)
+  );
+  --color-knob: #fff;
+  --color-text-mix: #000;
+
+  /* Pictures of the themes, the same in every theme */
+  --color-picture-light: #fff;
+  --color-picture-dark: #211f1e;
+  --color-picture-midnight: #000;
+
+  /* Space that depends on the window */
+  --space-gutter: 24px;
+  --size-side-column: 392px;
+
+  /* Controls: a round button alone, beside a field and in a row */
+  --size-control: 40px;
+  --size-control-small: 32px;
+  --size-control-large: 44px;
+  --size-field: 40px;
+  --size-round-field: 48px;
+  --size-round-row: 32px;
+  --size-row: 36px;
+  --size-tab-bar: 88px;
+
+  /* Corners */
+  --corner-tick: 2px;
+  --corner-bar: 3px;
+  --corner-check: 4px;
+  --corner-slice: 5px;
+  --corner-small: 8px;
+  --corner-day: 9px;
+  --corner-block: 10px;
+  --corner-nav: 11px;
+  --corner-row: 12px;
+  --corner-field: 13px;
+  --corner-notice: 14px;
+  --corner-list: 16px;
+  --corner-menu: 18px;
+  --corner-card: 20px;
+  --corner-tab-bar: 26px;
+  --corner-dialog: 30px;
+  --corner-full: 99px;
+
+  /* Depth */
+  --shadow-card:
+    0 0 0 1px var(--color-line), 0 1px 2px #4a322008, 0 6px 20px -10px #4a322012;
+  --shadow-button: inset 0 0 0 1px var(--color-line), 0 1px 2px #0000000a;
+  --shadow-action: inset 0 1px 0 #ffffff30, 0 2px 6px #0000002b;
+  --shadow-picked: 0 1px 3px #0000001c;
+  --shadow-knob: 0 1px 3px #0003;
+  --shadow-popover: 0 0 0 1px var(--color-popover-line), 0 12px 32px #0004;
+  --shadow-tab-bar: 0 -8px 26px #4a322012;
+  --shadow-editing: 0 0 0 1.5px var(--color-line), 0 14px 34px -8px #4a322033;
+  --shadow-dialog: none;
+  --shadow-near: 0 0 0 1px var(--color-line), 0 18px 50px -12px #2a1c1040;
+  --shadow-dragged: 0 1px 2px #0000001a, 0 14px 34px -8px #00000038;
+  --veil: #1b150f2e;
+  --veil-sheet: #0007;
+
+  /* Motion */
+  --duration-fast: 140ms;
+  --duration-move: 240ms;
+  --duration-sheet: 360ms;
+  --duration-turn: 900ms;
+  --duration-breath: 1600ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-move: cubic-bezier(0.24, 0.16, 0.2, 0.97);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (min-width: 760px) and (max-width: 1240px) {
+  :root {
+    --space-gutter: 20px;
+  }
+}
+
+@media (max-width: 1330px) {
+  :root {
+    --size-side-column: 330px;
+  }
+}
+
+@media (min-width: 1561px) {
+  :root {
+    --size-side-column: clamp(392px, 24vw, 456px);
+  }
+}
+
+/* On a phone, controls are 44 or more. Fields are 16px, or an iPhone zooms the page in. */
+@media (max-width: 759px) {
+  :root {
+    --text-field: 16px;
+    --space-gutter: 16px;
+    --size-control: 44px;
+    --size-control-small: 36px;
+    --size-control-large: 48px;
+    --size-field: 48px;
+    --size-row: 44px;
+  }
+}
+
+[data-theme='dark'],
+[data-theme='midnight'] {
+  color-scheme: dark;
+
+  --color-page: #161514;
+  --color-card: #211f1e;
+  --color-band: #262422;
+  --color-fill: #2e2b29;
+  --color-field: #191917;
+  --color-picked: color-mix(in srgb, var(--color-ink) 18%, var(--color-card));
+  --color-tab-bar: #20201d;
+
+  --color-ink: #f6f2ed;
+  --color-ink-mid: #bdb6af;
+  --color-ink-soft: #a19a93;
+  --color-ink-dim: #aca59e;
+  --color-ink-faint: #9c958e;
+
+  --color-line: #33302d;
+  --color-focus: #f6f2ed;
+
+  --color-popover: #f4f1ea;
+  --color-on-popover: #1a1916;
+  --color-popover-line: transparent;
+  --color-popover-hover: #00000014;
+
+  --color-action: #f6f2ed;
+  --color-action-fill: #f6f2ed;
+  --color-on-action: #1a1916;
+
+  --color-negative: #ff9a83;
+  --color-positive: oklch(0.8 0.12 162);
+  --color-due: oklch(0.8 0.12 75);
+  --color-due-strong: oklch(0.8 0.12 75);
+  --color-text-mix: #fff;
+
+  --shadow-card: 0 0 0 1px var(--color-line);
+  --shadow-picked: 0 0 0 1px
+    color-mix(in srgb, var(--color-ink) 10%, transparent);
+  --shadow-dialog: inset 0 0 0 1px var(--color-line);
+}
+
+[data-theme='midnight'] {
+  --color-page: #000;
+  --color-card: #121211;
+  --color-band: #191817;
+  --color-line: #2a2826;
+  --color-fill: #22201f;
+}
+
+/* In the dark, a dialog sits one step higher than a card. The values that are mixed from these are mixed again here. */
+:is([data-theme='dark'], [data-theme='midnight']) [data-surface='raised'] {
+  --color-card: #2b2826;
+  --color-line: #47423e;
+  --color-fill: #3b3734;
+  --color-field: #242120;
+  --color-picked: color-mix(in srgb, var(--color-ink) 18%, var(--color-card));
+  --color-fill-hover: color-mix(
+    in srgb,
+    var(--color-ink) 5%,
+    var(--color-fill)
+  );
+  --color-switch-off: color-mix(
+    in srgb,
+    var(--color-ink-faint) 55%,
+    var(--color-card)
+  );
+  --shadow-button: inset 0 0 0 1px var(--color-line), 0 1px 2px #0000000a;
+  --shadow-dialog: inset 0 0 0 1px var(--color-line);
+}
+
+/* The data colours. Each sets: the colour, its light end, a wash behind an icon, a stronger wash, and the colour as text. */
+[data-hue='leaf'] {
+  --hue: oklch(0.72 0.13 162);
+  --hue-light: oklch(0.86 0.09 165);
+}
+[data-hue='sky'] {
+  --hue: oklch(0.69 0.135 262);
+  --hue-light: oklch(0.84 0.08 245);
+}
+[data-hue='amber'] {
+  --hue: oklch(0.79 0.14 72);
+  --hue-light: oklch(0.89 0.1 88);
+}
+[data-hue='plum'] {
+  --hue: oklch(0.65 0.16 294);
+  --hue-light: oklch(0.83 0.09 298);
+}
+[data-hue='sea'] {
+  --hue: oklch(0.73 0.115 212);
+  --hue-light: oklch(0.87 0.065 205);
+}
+[data-hue='pink'] {
+  --hue: oklch(0.74 0.15 0);
+  --hue-light: oklch(0.87 0.08 8);
+}
+[data-hue='red'] {
+  --hue: oklch(0.7 0.17 32);
+  --hue-light: oklch(0.83 0.1 42);
+}
+[data-hue='gray'] {
+  --hue: color-mix(in srgb, var(--color-ink) 50%, var(--color-card));
+  --hue-light: color-mix(in srgb, var(--color-ink) 22%, var(--color-card));
+}
+
+[data-hue] {
+  --hue-wash: color-mix(in srgb, var(--hue) 15%, var(--color-card));
+  --hue-wash-strong: color-mix(in srgb, var(--hue) 26%, var(--color-card));
+  --hue-text: color-mix(in srgb, var(--hue) 72%, var(--color-text-mix));
+  --hue-text-strong: color-mix(in srgb, var(--hue) 52%, #1b1a1c);
+  --hue-tick: color-mix(in srgb, var(--hue) 42%, var(--color-card));
+  --hue-bar-start: color-mix(in srgb, var(--hue-light) 55%, var(--color-card));
+  --hue-column-start: color-mix(
+    in srgb,
+    var(--hue-light) 70%,
+    var(--color-card)
+  );
+  --hue-pale: color-mix(in srgb, var(--hue) 34%, var(--color-card));
+  --hue-pale-start: color-mix(in srgb, var(--hue-light) 26%, var(--color-card));
+}
+
+[data-hue='gray'] {
+  --hue-wash: color-mix(in srgb, var(--color-ink) 7%, var(--color-card));
+  --hue-wash-strong: color-mix(
+    in srgb,
+    var(--color-ink) 14%,
+    var(--color-card)
+  );
+  --hue-text: color-mix(in srgb, var(--color-ink) 66%, var(--color-card));
+  --hue-text-strong: var(--hue-text);
+}
+
+:is([data-theme='dark'], [data-theme='midnight'])
+  [data-hue]:not([data-hue='gray']) {
+  --hue-wash: color-mix(in srgb, var(--hue) 24%, var(--color-card));
+  --hue-wash-strong: color-mix(in srgb, var(--hue) 44%, var(--color-card));
+  --hue-text-strong: var(--hue-light);
+}

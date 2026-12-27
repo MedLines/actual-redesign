@@ -1,0 +1,60 @@
+import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router';
+
+import { communityLink, documentationLink } from '../help/helpLinks';
+
+import { useDevicePreferences, usePreferenceActions } from '@/data';
+import { MenuDivider, MenuItem, MenuSection } from '@/design-system';
+import { paths, useDialog } from '@/navigation';
+
+/** What the name of the budget offers. */
+export function BudgetMenuItems() {
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const rename = useDialog('rename-budget');
+  const shortcuts = useDialog('shortcuts');
+  const tour = useDialog('tour');
+  const { data: preferences } = useDevicePreferences();
+  const { setDevicePreferences } = usePreferenceActions();
+  const isNarrow = preferences?.sidebarCollapsed ?? false;
+  return (
+    <>
+      <MenuItem icon="pencil" onPress={() => rename.open()}>
+        {t('Rename budget')}
+      </MenuItem>
+      <MenuItem icon="folder" keys={t('Ctrl O')} href={paths.files()}>
+        {t('Switch budget')}
+      </MenuItem>
+      <MenuDivider />
+      <MenuItem icon="plus" href={paths.newBudget()}>
+        {t('New budget')}
+      </MenuItem>
+      <MenuItem icon="file-up" href={`${paths.files()}?dialog=import-budget`}>
+        {t('Move here from another app')}
+      </MenuItem>
+      <MenuDivider />
+      <MenuItem
+        icon="sidebar"
+        onPress={() =>
+          void setDevicePreferences({ sidebarCollapsed: !isNarrow })
+        }
+      >
+        {isNarrow ? t('Wide sidebar') : t('Narrow sidebar')}
+      </MenuItem>
+      <MenuSection label={t('Help')}>
+        <MenuItem icon="keyboard" keys="?" onPress={() => shortcuts.open()}>
+          {t('Keyboard shortcuts')}
+        </MenuItem>
+        <MenuItem icon="help" onPress={() => tour.open()}>
+          {t('Take a tour')}
+        </MenuItem>
+        <MenuItem icon="note" href={documentationLink(pathname)}>
+          {t('Documentation')}
+        </MenuItem>
+        <MenuItem icon="external-link" href={communityLink}>
+          {t('Ask the community')}
+        </MenuItem>
+      </MenuSection>
+    </>
+  );
+}

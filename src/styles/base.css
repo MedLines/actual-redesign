@@ -1,0 +1,77 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Quiet scrollbars. The page keeps the room for its own, so nothing moves when it comes or goes. */
+* {
+  scrollbar-color: color-mix(in srgb, var(--color-ink) 22%, transparent)
+    transparent;
+  scrollbar-width: thin;
+}
+
+@media (width >= 760px) {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  /* The page as it looks under --veil. A browser paints the scrollbar's room in one colour only. */
+  html[data-veiled] {
+    background: color-mix(in srgb, #1b150f 18%, var(--color-page));
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font: 400 var(--text-body) / 1.4 var(--font);
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(button, input, textarea) {
+  font: inherit;
+  color: inherit;
+}
+
+:where(button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(h1, h2, h3, p, dl, dd, ul, ol, figure) {
+  margin: 0;
+  padding: 0;
+}
+
+:where(ul, ol) {
+  list-style: none;
+}
+
+:where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Without weight of its own, so a part can move the ring to the box around it. */
+:where(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+::placeholder {
+  color: var(--color-ink-dim);
+  opacity: 1;
+}

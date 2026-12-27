@@ -1,0 +1,9 @@
+node_modules
+dist
+.yarn
+storybook-static
+test-results
+playwright-report
+*.tsbuildinfo
+.qa
+.DS_Store

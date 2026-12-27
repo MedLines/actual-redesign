@@ -1,0 +1,86 @@
+import { useTranslation } from 'react-i18next';
+
+import { type BudgetFile, useFileActions, usePending } from '@/data';
+import { Button, Dialog, Text, toast } from '@/design-system';
+
+type DeleteFileDialogProps = {
+  file: BudgetFile;
+  isOpen: boolean;
+  onClose: () => void;
+};
+
+export function DeleteFileDialog({
+  file,
+  isOpen,
+  onClose,
+}: DeleteFileDialogProps) {
+  const { t } = useTranslation();
+  const { deleteBudget } = useFileActions();
+  const remove = usePending(async (from: 'device' | 'server' | 'both') => {
+    await deleteBudget(file, from);
+    toast({ text: t('{{name}} is deleted', { name: file.name }) });
+    onClose();
+  });
+  const isOnBoth = file.id !== null && file.cloudFileId !== null;
+  const run = (from: 'device' | 'server' | 'both') => () => {
+    // What went wrong stands in the dialog.
+    remove.run(from).catch(() => undefined);
+  };
+  const explanation = () => {
+    if (file.cloudFileId === null) {
+      return t('It is only on this device. Deleting it cannot be undone.');
+    }
+    return isOnBoth
+      ? t(
+          'Deleting it from all devices cannot be undone. If only the copy on this device goes, you can download it again.',
+        )
+      : t('It is only on the server. Deleting it cannot be undone.');
+  };
+
+  return (
+    <Dialog
+      title={t('Delete {{name}}?', { name: file.name })}
+      kind="alert"
+      size="medium"
+      isOpen={isOpen}
+      onOpenChange={onClose}
+      actions={
+        <>
+          <Button
+            variant="main"
+            size="large"
+            isDisabled={remove.isPending}
+            onPress={run(file.cloudFileId === null ? 'device' : 'both')}
+          >
+            {remove.isPending
+              ? t('Deleting…')
+              : isOnBoth
+                ? t('Everywhere')
+                : t('Delete')}
+          </Button>
+          {isOnBoth && (
+            <Button
+              size="large"
+              isDisabled={remove.isPending}
+              onPress={run('device')}
+            >
+              {t('Only here')}
+            </Button>
+          )}
+          <Button size="large" onPress={onClose}>
+            {t('Cancel')}
+          </Button>
+        </>
+      }
+    >
+      <Text as="p" tone="mid">
+        {explanation()}
+      </Text>
+      {remove.error && (
+        <Text as="p" tone="negative">
+          {t('It was not deleted. Try again.')}
+        </Text>
+      )}
+    </Dialog>
+  );
+}
