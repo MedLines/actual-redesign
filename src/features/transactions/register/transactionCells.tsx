@@ -19,13 +19,16 @@ export type RowNames = TransactionNames & {
   /** Fits the column of dates. */
   dayCellText: (day: string) => string;
   groupName: (categoryId: string | null) => string;
+  /** Stands where a transaction has no category. */
+  missingCategory: string;
 };
 
 type CellOptions = {
   names: RowNames;
   /** The names of the empty columns, for screen readers. */
   labelOf: (columnId: RegisterColumnId) => string;
-  onEdit: (columnId: RegisterColumnId) => void;
+  /** Without it the cells are only there to read. */
+  onEdit?: (columnId: RegisterColumnId) => void;
   onPickTag?: (tag: string) => void;
   /** A part of a split says only what the whole does not. */
   whole?: Transaction;
@@ -42,7 +45,7 @@ export function transactionCells(
     <EditableCell
       align="end"
       label={labelOf(columnId)}
-      onPress={() => onEdit(columnId)}
+      onPress={onEdit && (() => onEdit(columnId))}
     >
       {isShown && (
         <Amount
@@ -70,7 +73,7 @@ export function transactionCells(
               isSmall
               notes={notes}
               hueOfTag={names.hueOfTag}
-              onEdit={() => onEdit('notes')}
+              onEdit={onEdit && (() => onEdit('notes'))}
               onPickTag={onPickTag}
             />
           )
@@ -79,7 +82,7 @@ export function transactionCells(
         {payee !== whole?.payee && (
           <EditableCell
             label={labelOf('payee')}
-            onPress={() => onEdit('payee')}
+            onPress={onEdit && (() => onEdit('payee'))}
           >
             {isTransfer && <Icon name="swap" size={16} />}
             <Text>{names.payeeName(transaction)}</Text>
@@ -91,17 +94,18 @@ export function transactionCells(
       <NotesCell
         notes={notes}
         hueOfTag={names.hueOfTag}
-        onEdit={() => onEdit('notes')}
+        onEdit={onEdit && (() => onEdit('notes'))}
         onPickTag={onPickTag}
       />
     ),
     group: <Text tone="soft">{names.groupName(category)}</Text>,
     category: (
-      <EditableCell onPress={() => onEdit('category')}>
+      <EditableCell onPress={onEdit && (() => onEdit('category'))}>
         <CategoryCell
           kind={names.categoryKind(transaction)}
           category={names.categoryOf(category)}
           picture={names.pictureOf(category)}
+          missingText={names.missingCategory}
         />
       </EditableCell>
     ),

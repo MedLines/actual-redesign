@@ -8,7 +8,7 @@ import { NoServerCard } from './page/NoServerCard';
 import { ProvidersCard } from './page/ProvidersCard';
 import { useBankGroups } from './page/useBankGroups';
 
-import { useServerStatus } from '@/data';
+import { useIsReadOnly, useServerStatus } from '@/data';
 import {
   Button,
   Card,
@@ -26,6 +26,7 @@ import { paths, useDialog } from '@/navigation';
 /** Which accounts get their transactions from a bank, and through whom. */
 export function BanksPage() {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const isPhone = useIsPhone();
   const groups = useBankGroups();
   const { data: server } = useServerStatus();
@@ -34,6 +35,25 @@ export function BanksPage() {
   const addAccount = useDialog('add-account');
   const isOnline = server?.state === 'online';
   const hasLinked = groups?.some(({ id }) => id === 'linked') ?? false;
+
+  if (isReadOnly) {
+    return (
+      <PageLayout
+        header={
+          <PageHeader
+            title={t('Bank sync')}
+            backHref={isPhone ? paths.more() : undefined}
+          />
+        }
+      >
+        <Card isStretched>
+          <EmptyState icon="bank">
+            {t('Banks need a server, so their links do not show here.')}
+          </EmptyState>
+        </Card>
+      </PageLayout>
+    );
+  }
 
   const syncAll = isOnline && hasLinked && (
     <Button icon="sync" isDisabled={isSyncing} onPress={() => void syncBanks()}>

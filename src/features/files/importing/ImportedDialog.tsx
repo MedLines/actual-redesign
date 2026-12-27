@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useImportFacts } from './useImportFacts';
 
-import type { ImportedBudget } from '@/data';
+import { type ImportedBudget, useIsReadOnly } from '@/data';
 import { Button, Dialog, Facts, Heading, Stack } from '@/design-system';
 import { paths } from '@/navigation';
 
@@ -18,10 +18,15 @@ export function ImportedDialog({
   onClose,
 }: ImportedDialogProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const { cameIn, stayedBehind } = useImportFacts(budget);
   return (
     <Dialog
-      title={t('{{name}} is imported', { name: budget.name })}
+      title={
+        isReadOnly
+          ? t('{{name}} is ready to look at', { name: budget.name })
+          : t('{{name}} is imported', { name: budget.name })
+      }
       size="medium"
       isOpen={isOpen}
       onOpenChange={onClose}
@@ -32,12 +37,16 @@ export function ImportedDialog({
       }
     >
       <Stack gap={8}>
-        <Heading level={3}>{t('Came in')}</Heading>
+        <Heading level={3}>
+          {isReadOnly ? t('In this file') : t('Came in')}
+        </Heading>
         <Facts facts={cameIn} />
       </Stack>
       {stayedBehind.length > 0 && (
         <Stack gap={8}>
-          <Heading level={3}>{t('Did not come in')}</Heading>
+          <Heading level={3}>
+            {isReadOnly ? t('Does not show here') : t('Did not come in')}
+          </Heading>
           <Facts facts={stayedBehind} />
         </Stack>
       )}

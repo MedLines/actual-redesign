@@ -7,7 +7,12 @@ import {
   type SavedColumn,
 } from './registerColumns';
 
-import { useBatch, usePreferenceActions, usePreferences } from '@/data';
+import {
+  useBatch,
+  useIsReadOnly,
+  usePreferenceActions,
+  usePreferences,
+} from '@/data';
 import type { TableColumn } from '@/design-system';
 
 type RegisterColumnsOptions = {
@@ -48,6 +53,7 @@ export function useRegisterColumns({
   hasSelection = false,
 }: RegisterColumnsOptions) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const { data: preferences } = usePreferences();
   const { setPreference } = usePreferenceActions();
   const { batchBudgetUpdates } = useBatch();
@@ -122,12 +128,15 @@ export function useRegisterColumns({
         ),
       ),
     /** Every list then shows these, also the ones that had columns of their own. */
-    useInEveryList: () =>
-      batchBudgetUpdates(async () => {
+    useInEveryList: () => {
+      const setAll = async () => {
         await setPreference('transaction-table-columns', JSON.stringify(saved));
         const own = Object.keys(preferences ?? {}).filter(isColumnsPreference);
         for (const id of own) await setPreference(id, '');
-      }),
+      };
+      // One step for Undo, which a budget to look at does not have.
+      return isReadOnly ? setAll() : batchBudgetUpdates(setAll);
+    },
     reset: () => setPreference(`transaction-table-columns-${viewId}`, ''),
   };
 }

@@ -33,4 +33,10 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
 The typeface is [Geist](https://github.com/vercel/geist-font), under the SIL Open Font License 1.1. It is installed as `@fontsource-variable/geist`, which includes the licence.
 
+## Actual's own code, and HyperFormula
+
+[`@actual-app/api`](https://github.com/actualbudget/actual/tree/master/packages/api) opens budgets that come from Actual. It is installed as a package under the MIT licence and is loaded only when someone opens such a budget.
+
+Its browser build includes [HyperFormula](https://github.com/handsontable/hyperformula), under the GNU General Public License version 3. The code in this repository is MIT, which can be combined with it. A finished build that includes both has to follow the GPL, so keep its source available when you publish one.
+
 Other packages are listed in `package.json` and keep their own licences.

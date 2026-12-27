@@ -74,8 +74,10 @@ export function FileChoice({ accountId, error, onChoose }: FileChoiceProps) {
             <TextLink href={paths.banks()}>
               {t('Link your bank instead')}
             </TextLink>
-            <TextLink href={`${paths.files()}?dialog=import-budget`}>
-              {t('Restore a whole budget')}
+            <TextLink
+              href={`${paths.files()}?dialog=import-budget&item=actual`}
+            >
+              {t('Open a whole budget from Actual')}
             </TextLink>
           </Inline>
         </Stack>

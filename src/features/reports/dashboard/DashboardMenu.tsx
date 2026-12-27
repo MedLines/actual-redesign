@@ -5,6 +5,7 @@ import {
   type DashboardPage,
   useDashboardActions,
   useDashboardPages,
+  useIsReadOnly,
 } from '@/data';
 import { IconButton, Menu, MenuDivider, MenuItem } from '@/design-system';
 import { useUndoToast } from '@/features/shared';
@@ -15,6 +16,7 @@ type DashboardMenuProps = { page: DashboardPage; onExport: () => void };
 /** What can be done with a whole dashboard. */
 export function DashboardMenu({ page, onExport }: DashboardMenuProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const navigate = useNavigate();
   const tell = useUndoToast();
   const { data: pages = [] } = useDashboardPages();
@@ -48,25 +50,31 @@ export function DashboardMenu({ page, onExport }: DashboardMenuProps) {
         <IconButton icon="more" look="quiet" label={t('Dashboard options')} />
       }
     >
-      <MenuItem onPress={() => newDashboard.open()}>
-        {t('New dashboard')}
-      </MenuItem>
-      <MenuItem onPress={() => rename.open()}>{t('Rename')}</MenuItem>
-      {index > 0 && (
-        <MenuItem onPress={() => void move(pages[index - 1]?.id ?? null)}>
-          {t('Move left')}
-        </MenuItem>
+      {!isReadOnly && (
+        <>
+          <MenuItem onPress={() => newDashboard.open()}>
+            {t('New dashboard')}
+          </MenuItem>
+          <MenuItem onPress={() => rename.open()}>{t('Rename')}</MenuItem>
+          {index > 0 && (
+            <MenuItem onPress={() => void move(pages[index - 1]?.id ?? null)}>
+              {t('Move left')}
+            </MenuItem>
+          )}
+          {index < pages.length - 1 && (
+            <MenuItem onPress={() => void move(pages[index + 2]?.id ?? null)}>
+              {t('Move right')}
+            </MenuItem>
+          )}
+          <MenuItem onPress={() => void reset()}>
+            {t('Reset the cards')}
+          </MenuItem>
+          <MenuDivider />
+          <MenuItem onPress={() => importCards.open()}>{t('Import')}</MenuItem>
+        </>
       )}
-      {index < pages.length - 1 && (
-        <MenuItem onPress={() => void move(pages[index + 2]?.id ?? null)}>
-          {t('Move right')}
-        </MenuItem>
-      )}
-      <MenuItem onPress={() => void reset()}>{t('Reset the cards')}</MenuItem>
-      <MenuDivider />
-      <MenuItem onPress={() => importCards.open()}>{t('Import')}</MenuItem>
       <MenuItem onPress={onExport}>{t('Export')}</MenuItem>
-      {pages.length > 1 && (
+      {pages.length > 1 && !isReadOnly && (
         <>
           <MenuDivider />
           <MenuItem onPress={() => void remove()}>

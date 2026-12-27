@@ -6,6 +6,7 @@ import {
   useAppVersion,
   useCurrentBudget,
   useDevicePreferences,
+  useIsReadOnly,
   usePreferenceActions,
 } from '@/data';
 import { SettingRow, Switch, Text, TextLink } from '@/design-system';
@@ -14,6 +15,7 @@ import { actualLink, releasesLink } from '@/features/shell';
 /** The version, and the names under which support finds this budget. */
 export function AboutSection() {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const { data: version } = useAppVersion();
   const { data: budget } = useCurrentBudget();
   const { data: preferences } = useDevicePreferences();
@@ -31,31 +33,37 @@ export function AboutSection() {
     <SettingsSection id="about" title={t('About')}>
       <SettingRow
         label={t('An unofficial redesign of Actual')}
-        description={t(
-          'It runs on sample data. Don’t keep your real money in it.',
-        )}
+        description={
+          isReadOnly
+            ? t('It shows your budget from Actual, and never changes it.')
+            : t('It runs on sample data. Don’t keep your real money in it.')
+        }
       >
         <TextLink href={actualLink} isExternal size="small">
           {t('The real Actual')}
         </TextLink>
       </SettingRow>
-      <SettingRow
-        label={t('Version {{version}}', { version: current })}
-        description={newest()}
-      >
-        <TextLink href={releasesLink} isExternal size="small">
-          {t('What is new')}
-        </TextLink>
-      </SettingRow>
-      <SettingRow label={t('Tell me about new versions')}>
-        <Switch
-          label={t('Tell me about new versions')}
-          isSelected={preferences?.notifyWhenUpdateIsAvailable ?? true}
-          onChange={isOn =>
-            void setDevicePreferences({ notifyWhenUpdateIsAvailable: isOn })
-          }
-        />
-      </SettingRow>
+      {!isReadOnly && (
+        <>
+          <SettingRow
+            label={t('Version {{version}}', { version: current })}
+            description={newest()}
+          >
+            <TextLink href={releasesLink} isExternal size="small">
+              {t('What is new')}
+            </TextLink>
+          </SettingRow>
+          <SettingRow label={t('Tell me about new versions')}>
+            <Switch
+              label={t('Tell me about new versions')}
+              isSelected={preferences?.notifyWhenUpdateIsAvailable ?? true}
+              onChange={isOn =>
+                void setDevicePreferences({ notifyWhenUpdateIsAvailable: isOn })
+              }
+            />
+          </SettingRow>
+        </>
+      )}
       <SettingRow label={t('Budget ID')}>
         <Text size="small" tone="soft" wrap="truncate">
           {budget.id}

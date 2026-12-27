@@ -1,0 +1,107 @@
+import { fileURLToPath } from 'node:url';
+
+import { expect, type Page, test } from '@playwright/test';
+
+/** Made with Actual's own code. The people and amounts in them are invented. */
+const budgetFile = (name: 'envelope' | 'tracking') =>
+  fileURLToPath(new URL(`./budgets/${name}.zip`, import.meta.url));
+
+async function openBudget(page: Page, name: 'envelope' | 'tracking') {
+  await page.goto('/files?dialog=import-budget&item=actual');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('never uploaded');
+  await dialog.locator('input[type=file]').setInputFiles(budgetFile(name));
+  await dialog.getByText('Open budget').click({ timeout: 30_000 });
+  await expect(page.getByText('is read only here')).toBeVisible();
+}
+
+test('a budget from Actual opens with its own numbers and formats', async ({
+  page,
+}) => {
+  await openBudget(page, 'envelope');
+  await page.goto('/budget?month=2026-10');
+  const groceries = page
+    .getByRole('row')
+    .or(page.getByRole('listitem'))
+    .filter({ hasText: 'Groceries' })
+    .first();
+  // 320 given, 348.96 spent and 8.02 left from September.
+  await expect(groceries).toContainText(/320.*349/s);
+  await expect(groceries).toContainText('−€21');
+  await page.goto('/accounts');
+  await expect(
+    page
+      .getByText(/4\.919/)
+      .filter({ visible: true })
+      .first(),
+  ).toBeVisible();
+});
+
+test('a tracking budget opens with what it plans to save', async ({ page }) => {
+  await openBudget(page, 'tracking');
+  await page.goto('/budget?month=2026-10');
+  await expect(page.getByText('Groceries').first()).toBeVisible();
+  await expect(page.getByText(/2\.765/).first()).toBeVisible();
+  // A hidden category counts in neither total of the page.
+  await expect(page.getByText(/1\.765/).first()).toBeVisible();
+  await expect(page.getByText(/1\.785/)).toHaveCount(0);
+});
+
+test('nothing of a budget from Actual leaves the browser', async ({ page }) => {
+  const sent: string[] = [];
+  const home = new URL(test.info().project.use.baseURL ?? '').origin;
+  page.on('request', request => {
+    const url = new URL(request.url());
+    const isHere = url.origin === home || url.protocol === 'blob:';
+    if (!isHere || request.method() !== 'GET') sent.push(request.url());
+  });
+  await openBudget(page, 'envelope');
+  for (const path of ['/accounts', '/reports', '/payees', '/schedules']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  }
+  expect(sent).toEqual([]);
+});
+
+test('one press goes back to the sample, and one takes the budget away', async ({
+  page,
+}) => {
+  await openBudget(page, 'envelope');
+  await page.getByRole('button', { name: 'Back to the sample' }).click();
+  await expect(page.getByText('$148.00').first()).toBeVisible();
+
+  await page.goto('/files');
+  await page.getByText('Olive Street').first().click();
+  await page.getByRole('button', { name: 'Remove it' }).click();
+  await expect(page.getByText('$148.00').first()).toBeVisible();
+  await page.goto('/files');
+  await expect(page.getByText('Home').first()).toBeVisible();
+  await expect(page.getByText('Olive Street')).toHaveCount(0);
+});
+
+test('someone who looks at the sample does not get the code of Actual', async ({
+  page,
+}) => {
+  let size = 0;
+  page.on('response', async response => {
+    if (response.url().endsWith('.js')) {
+      size = Math.max(size, (await response.body()).length);
+    }
+  });
+  await page.goto('/budget');
+  await expect(page.getByText('$148.00').first()).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(size).toBeLessThan(3_000_000);
+});
+
+test('another file than a budget changes nothing', async ({ page }) => {
+  await page.goto('/files?dialog=import-budget&item=actual');
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'holiday.zip',
+    mimeType: 'application/zip',
+    buffer: Buffer.from('This is not a zip'),
+  });
+  await expect(page.getByText('This file is not valid')).toBeVisible();
+  await page.goto('/budget');
+  await expect(page.getByText('$148.00').first()).toBeVisible();
+});

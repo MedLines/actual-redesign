@@ -20,7 +20,7 @@ const linesClass = css({
   minWidth: 0,
   paddingBlock: theme.space[4],
   // The cells in it are as high as a row when they stand alone.
-  '& button > span': { height: 'auto' },
+  '& button > span, & [data-cell-box]': { height: 'auto' },
 });
 const underClass = css({
   display: 'flex',

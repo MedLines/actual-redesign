@@ -6,7 +6,11 @@ import { findSimilarPayees } from './similarPayees';
 import { useMergePayees } from './useMergePayees';
 import type { PayeeWithTotals } from './usePayeeTotals';
 
-import { useDevicePreferences, usePreferenceActions } from '@/data';
+import {
+  useDevicePreferences,
+  useIsReadOnly,
+  usePreferenceActions,
+} from '@/data';
 import {
   Button,
   Card,
@@ -44,11 +48,12 @@ export function SimilarPayeeNotice({
   onMerged,
 }: SimilarPayeeNoticeProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const { data: preferences } = useDevicePreferences();
   const { setDevicePreferences } = usePreferenceActions();
   const mergePayees = useMergePayees();
   const showUndoToast = useUndoToast();
-  if (!preferences) return null;
+  if (!preferences || isReadOnly) return null;
   const keptApart = preferences['payees.keptApart'];
   const similar = findSimilarPayees(payees, keptApart);
   if (!similar) return null;

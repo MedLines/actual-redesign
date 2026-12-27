@@ -2,6 +2,7 @@
  * `local`: only on this device. `remote`: on the server, not downloaded.
  * `synced`: both. `detached`: synced once, but the server no longer has it.
  * `broken`: its sync data is damaged. `unknown`: the server cannot be reached.
+ * `read-only`: a copy from Actual on this device, to look at.
  */
 export type BudgetFileState =
   | 'local'
@@ -9,7 +10,8 @@ export type BudgetFileState =
   | 'synced'
   | 'detached'
   | 'broken'
-  | 'unknown';
+  | 'unknown'
+  | 'read-only';
 
 export type BudgetFileUser = {
   userId: string;
@@ -75,7 +77,12 @@ export type LeftOutReason =
   | 'not-supported';
 
 export type LeftOut = {
-  what: keyof ImportedCounts | 'goals' | 'payeeLocations';
+  what:
+    | keyof ImportedCounts
+    | 'bankLinks'
+    | 'goals'
+    | 'payeeLocations'
+    | 'reportCards';
   reason: LeftOutReason;
   count: number;
 };

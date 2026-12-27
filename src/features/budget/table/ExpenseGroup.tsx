@@ -5,6 +5,7 @@ import { monthCells } from './budgetColumns';
 import { ExpenseRow } from './ExpenseRow';
 import { GroupMenu } from './GroupMenu';
 import { GroupSum } from './GroupSum';
+import { OrderedRow } from './OrderedRow';
 import { useReorder } from './useReorder';
 
 import type {
@@ -12,7 +13,7 @@ import type {
   ExpenseCategoryMonth,
   ExpenseGroupMonth,
 } from '@/data';
-import { Amount, Card, MovableRow, TableGroupHeader } from '@/design-system';
+import { Amount, Card, TableGroupHeader } from '@/design-system';
 
 type ExpenseGroupProps = {
   group: ExpenseGroupMonth;
@@ -42,7 +43,7 @@ export function ExpenseGroup({ group, budgets, month }: ExpenseGroupProps) {
     });
 
   return (
-    <MovableRow
+    <OrderedRow
       group="category-group"
       accepts={['category']}
       id={group.id}
@@ -73,7 +74,7 @@ export function ExpenseGroup({ group, budgets, month }: ExpenseGroupProps) {
         />
         {isUnfolded &&
           shown(group.categories, showsHidden).map(category => (
-            <MovableRow
+            <OrderedRow
               key={category.id}
               group="category"
               id={category.id}
@@ -87,9 +88,9 @@ export function ExpenseGroup({ group, budgets, month }: ExpenseGroupProps) {
                 noteMonth={month}
                 months={monthsOf(category)}
               />
-            </MovableRow>
+            </OrderedRow>
           ))}
       </Card>
-    </MovableRow>
+    </OrderedRow>
   );
 }

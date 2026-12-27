@@ -9,6 +9,7 @@ import {
   useDates,
   useEncryptionStatus,
   useFileActions,
+  useIsReadOnly,
   usePending,
   useTransactions,
 } from '@/data';
@@ -17,6 +18,7 @@ import { paths } from '@/navigation';
 
 export function DataSection() {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const { today } = useDates();
   const { data: budget } = useCurrentBudget();
   const { data: list } = useTransactions();
@@ -64,8 +66,8 @@ export function DataSection() {
         </Button>
       </SettingRow>
       <SettingRow
-        label={t('Import a budget')}
-        description={t('From Actual or YNAB. It opens as a new budget.')}
+        label={t('Open a budget from Actual')}
+        description={t('A copy to look at, in this browser only')}
       >
         <Button
           size="small"
@@ -74,21 +76,23 @@ export function DataSection() {
           {t('Choose file')}
         </Button>
       </SettingRow>
-      <SettingRow
-        label={t('Backups')}
-        description={
-          backups.length > 0
-            ? t('{{count}} on this device', { count: backups.length })
-            : t('None yet')
-        }
-      >
-        <Button
-          size="small"
-          href={`${paths.files()}?dialog=backups&item=${budget?.id}`}
+      {!isReadOnly && (
+        <SettingRow
+          label={t('Backups')}
+          description={
+            backups.length > 0
+              ? t('{{count}} on this device', { count: backups.length })
+              : t('None yet')
+          }
         >
-          {t('See backups')}
-        </Button>
-      </SettingRow>
+          <Button
+            size="small"
+            href={`${paths.files()}?dialog=backups&item=${budget?.id}`}
+          >
+            {t('See backups')}
+          </Button>
+        </SettingRow>
+      )}
     </SettingsSection>
   );
 }

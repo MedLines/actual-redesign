@@ -4,4 +4,5 @@ export { useAddressState } from './useAddressState';
 export { useAddressValues } from './useAddressValues';
 export { useAfterClose } from './useAfterClose';
 export { type DialogState, useDialog } from './useDialog';
+export { useOpenDialog } from './useOpenDialog';
 export { type FormDialogState, useFormDialog } from './useFormDialog';

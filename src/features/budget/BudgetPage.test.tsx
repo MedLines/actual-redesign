@@ -17,6 +17,7 @@ import { BudgetPage } from './BudgetPage';
 import { BudgetSourceProvider } from '@/data';
 import { createMemoryStorage, createSampleBudgetSource } from '@/data/sample';
 import { Toaster } from '@/design-system';
+import { asReadOnly } from '@/testing/renderFeature';
 
 const translations = createInstance();
 void translations.use(initReactI18next).init({
@@ -29,11 +30,12 @@ void translations.use(initReactI18next).init({
 });
 
 /** The budget page on sample data of its own, with what the app puts around it. */
-function renderBudget(address = '/budget') {
-  const source = createSampleBudgetSource({
+function renderBudget(address = '/budget', isReadOnly = false) {
+  const sample = createSampleBudgetSource({
     budget: 'home',
     storage: createMemoryStorage(),
   });
+  const source = isReadOnly ? asReadOnly(sample) : sample;
   render(
     <I18nextProvider i18n={translations}>
       <BudgetSourceProvider source={source}>
@@ -51,6 +53,18 @@ const budgetedFor = (name: string) =>
 
 describe('BudgetPage', () => {
   afterEach(cleanup);
+
+  it('only shows a budget that cannot be changed', async () => {
+    renderBudget('/budget', true);
+    const table = await screen.findByRole('table');
+    const name = await within(table).findByText('Groceries');
+    const row = name.closest<HTMLElement>('[role="row"]') ?? document.body;
+    expect(within(row).getByText('520')).toBeDefined();
+    expect(within(table).queryAllByRole('textbox')).toEqual([]);
+    for (const action of [/^Add/, /^Cover/, /^Assign/, /^Take back/]) {
+      expect(screen.queryByRole('button', { name: action })).toBeNull();
+    }
+  });
 
   it('changes a budget in place, works out sums, and takes it back', async () => {
     const user = userEvent.setup();

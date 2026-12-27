@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next';
 
 import { releasesLink } from './help/helpLinks';
+import { ReadOnlyBanner } from './readOnly/ReadOnlyBanner';
 
 import {
   useAccounts,
   useAppVersion,
   useDevicePreferences,
+  useIsReadOnly,
   useIsSaved,
   usePreferenceActions,
   useSyncStatus,
@@ -24,6 +26,7 @@ export function AppBanner() {
   const { data: preferences } = useDevicePreferences();
   const { setDevicePreferences } = usePreferenceActions();
   const tour = useDialog('tour');
+  const isReadOnly = useIsReadOnly();
   if (!isSaved) {
     return (
       <Banner
@@ -45,6 +48,17 @@ export function AppBanner() {
     return <SyncBanner />;
   }
   if (!preferences || !version) return null;
+
+  if (isReadOnly) {
+    if (preferences['ui.readOnlyBannerClosed']) return null;
+    return (
+      <ReadOnlyBanner
+        onClose={() =>
+          void setDevicePreferences({ 'ui.readOnlyBannerClosed': true })
+        }
+      />
+    );
+  }
 
   const { current, latest } = version;
   const isNew =

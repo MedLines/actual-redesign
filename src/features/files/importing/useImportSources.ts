@@ -52,7 +52,8 @@ export function useImportSources(): ImportSourceGuide[] {
       id: 'actual',
       name: t('Actual'),
       steps: [
-        t('Open the other budget, then choose Export data in its settings'),
+        t('Open your budget in Actual and go to Settings'),
+        t('Under Export, press Export data'),
         t('Choose the zip that it saved'),
       ],
       guide: null,

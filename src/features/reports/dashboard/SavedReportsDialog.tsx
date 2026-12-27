@@ -5,13 +5,14 @@ import { useReportWords } from '../custom/useReportWords';
 import { customReportPath } from './customReportPath';
 import { useTargetDashboard } from './useTargetDashboard';
 
-import { useCustomReports } from '@/data';
+import { useCustomReports, useIsReadOnly } from '@/data';
 import { Button, Dialog, ItemList, ListItem, Text } from '@/design-system';
 import { useDialog } from '@/navigation';
 
 /** The reports someone saved, to open or to put on a dashboard. */
 export function SavedReportsDialog({ dashboardId }: { dashboardId?: string }) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const dialog = useDialog('saved-reports');
   const { summaryOf } = useReportWords();
   const { data: reports = [] } = useCustomReports();
@@ -26,19 +27,23 @@ export function SavedReportsDialog({ dashboardId }: { dashboardId?: string }) {
           <Button size="large" onPress={dialog.close}>
             {t('Close')}
           </Button>
-          <Button
-            variant="main"
-            size="large"
-            href={customReportPath(undefined, dashboardId)}
-          >
-            {t('New report')}
-          </Button>
+          {!isReadOnly && (
+            <Button
+              variant="main"
+              size="large"
+              href={customReportPath(undefined, dashboardId)}
+            >
+              {t('New report')}
+            </Button>
+          )}
         </>
       }
     >
       {reports.length === 0 ? (
         <Text as="p" tone="mid">
-          {t('Reports you save show up here.')}
+          {isReadOnly
+            ? t('No saved reports in this budget')
+            : t('Reports you save show up here.')}
         </Text>
       ) : (
         <ItemList label={t('Saved reports')}>
@@ -54,12 +59,14 @@ export function SavedReportsDialog({ dashboardId }: { dashboardId?: string }) {
                     {t('On a card')}
                   </Text>
                 ) : (
-                  <Button
-                    size="small"
-                    onPress={() => void cards.addCustomReport(report)}
-                  >
-                    {t('Add card')}
-                  </Button>
+                  !isReadOnly && (
+                    <Button
+                      size="small"
+                      onPress={() => void cards.addCustomReport(report)}
+                    >
+                      {t('Add card')}
+                    </Button>
+                  )
                 )
               }
             />

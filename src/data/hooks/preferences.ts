@@ -6,7 +6,7 @@ import type {
   SyncedPreferences,
 } from '../types';
 
-import { useBudgetSource, useSourceQuery } from './BudgetSourceContext';
+import { useSourceQuery, useToday } from './BudgetSourceContext';
 import type { SourceQuery } from './ReadCache';
 import { preferencesRead } from './reads';
 
@@ -88,9 +88,8 @@ export function firstDayOfWeekOf({
 
 /** Writes dates the way this budget does, and knows what day it is. */
 export function useDates(): Dates {
-  const { source } = useBudgetSource();
   const { data: preferences } = usePreferences();
-  const today = source.today();
+  const today = useToday();
   return useMemo(() => {
     const { dateFormat = DEFAULT_DATE_FORMAT } = preferences ?? {};
     return {

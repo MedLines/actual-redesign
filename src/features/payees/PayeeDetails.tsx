@@ -5,7 +5,8 @@ import { PayeeFacts } from './PayeeFacts';
 import type { PayeeChanges } from './usePayeeChanges';
 import type { PayeeWithTotals } from './usePayeeTotals';
 
-import { AmountSummary, Button, Stack } from '@/design-system';
+import { useIsReadOnly } from '@/data';
+import { AmountSummary, Button, Heading, Stack } from '@/design-system';
 import {
   DetailColumn,
   LastTwelveMonths,
@@ -33,6 +34,7 @@ export function PayeeDetails({
   onReplaced,
 }: PayeeDetailsProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const dayText = useDayText();
   const pictureOf = useCategoryPicture();
   const ruleDialog = useDialog('rule');
@@ -70,19 +72,20 @@ export function PayeeDetails({
               })}
             </Button>
           )}
-          {ruleCount > 0 ? (
+          {ruleCount > 0 && (
             <Button href={paths.rules(id)}>
               {t('{{count}} rules', {
                 count: ruleCount,
                 defaultValue_one: '{{count}} rule',
               })}
             </Button>
-          ) : (
+          )}
+          {ruleCount === 0 && !isReadOnly && (
             <Button onPress={() => ruleDialog.open(`payee:${id}`)}>
               {t('Add a rule')}
             </Button>
           )}
-          {(count === 0 || isInPanel) && (
+          {(count === 0 || isInPanel) && !isReadOnly && (
             <Button tone="danger" onPress={remove}>
               {t('Delete')}
             </Button>
@@ -92,12 +95,16 @@ export function PayeeDetails({
     >
       <Stack gap={12}>
         <Stack gap={4}>
-          <NameField
-            key={name}
-            label={t('Name')}
-            value={name}
-            onRename={newName => void rename(newName)}
-          />
+          {isReadOnly ? (
+            <Heading level={2}>{name}</Heading>
+          ) : (
+            <NameField
+              key={name}
+              label={t('Name')}
+              value={name}
+              onRename={newName => void rename(newName)}
+            />
+          )}
           <AmountSummary
             title={t('Total')}
             isTitleShown={false}

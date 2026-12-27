@@ -6,7 +6,7 @@ import type { ScheduleRowData } from './scheduleRows';
 import { useScheduleActionGroups } from './useScheduleActionGroups';
 import { useScheduleFacts } from './useScheduleFacts';
 
-import { useTransactions } from '@/data';
+import { useIsReadOnly, useTransactions } from '@/data';
 import {
   ActionList,
   AmountSummary,
@@ -25,6 +25,7 @@ type ScheduleSheetProps = {
 /** Everything about a schedule on a phone, with what you can do. */
 export function ScheduleSheet({ row, isOpen, onClose }: ScheduleSheetProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const factsOf = useScheduleFacts();
   const actionGroupsOf = useScheduleActionGroups();
   const { open: edit } = useDialog('schedule');
@@ -48,27 +49,29 @@ export function ScheduleSheet({ row, isOpen, onClose }: ScheduleSheetProps) {
           value={Math.abs(row.amount)}
         />
         <Facts facts={factsOf(row)} />
-        <ActionList
-          label={t('Actions for {{name}}', { name: row.name })}
-          actions={[
-            ...first,
-            {
-              id: 'transactions',
-              label:
-                linkedCount > 0
-                  ? t('Transactions ({{count}})', { count: linkedCount })
-                  : t('Transactions'),
-              onPress: () => edit(`transactions:${row.id}`),
-            },
-            ...second,
-          ].map(({ onPress, ...action }) => ({
-            ...action,
-            onPress: () => {
-              onPress();
-              if (action.id === 'delete') onClose();
-            },
-          }))}
-        />
+        {!isReadOnly && (
+          <ActionList
+            label={t('Actions for {{name}}', { name: row.name })}
+            actions={[
+              ...first,
+              {
+                id: 'transactions',
+                label:
+                  linkedCount > 0
+                    ? t('Transactions ({{count}})', { count: linkedCount })
+                    : t('Transactions'),
+                onPress: () => edit(`transactions:${row.id}`),
+              },
+              ...second,
+            ].map(({ onPress, ...action }) => ({
+              ...action,
+              onPress: () => {
+                onPress();
+                if (action.id === 'delete') onClose();
+              },
+            }))}
+          />
+        )}
       </Stack>
     </Sheet>
   );

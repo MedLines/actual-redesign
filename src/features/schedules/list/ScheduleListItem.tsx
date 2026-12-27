@@ -7,7 +7,7 @@ import { useNearDayText } from '../shared/useNearDayText';
 import type { ScheduleRowData } from './scheduleRows';
 import { useScheduleChanges } from './useScheduleChanges';
 
-import { useMoney } from '@/data';
+import { useIsReadOnly, useMoney } from '@/data';
 import { Button, CategoryBar, ListItem, Stack, Text } from '@/design-system';
 import { PaidAmount, useCategoryPicture } from '@/features/shared';
 
@@ -29,12 +29,14 @@ export function ScheduleListItem({
   onOpen,
 }: ScheduleListItemProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const dayText = useNearDayText();
   const money = useMoney();
   const pictureOf = useCategoryPicture();
   const { post } = useScheduleChanges();
   const { status, balanceAfter, schedule } = row;
   const isDue = status === 'missed' || status === 'due';
+  const canPost = isDue && !isReadOnly;
   const date = dayText(row.date);
 
   const detail = () => {
@@ -82,14 +84,14 @@ export function ScheduleListItem({
         </Stack>
       }
       end={
-        isDue && (
+        canPost && (
           <Button size="small" onPress={() => void post(row)}>
             {t('Post')}
           </Button>
         )
       }
       bar={
-        !isDue &&
+        !canPost &&
         balanceAfter !== null && (
           <CategoryBar
             hue={pictureOf(row.category).hue}

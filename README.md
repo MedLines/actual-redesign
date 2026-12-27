@@ -2,7 +2,7 @@
 
 An unofficial redesign concept of [Actual Budget](https://actualbudget.org), the open source budgeting app. It covers the whole app: budget, accounts and transactions, reports, schedules, payees, rules, tags, bank sync and settings, on wide screens and on phones, in light and dark.
 
-It is not made by or connected to the Actual team, and it is not a replacement for Actual. It runs on a sample budget, so **don't use it for your real money**.
+It is not made by or connected to the Actual team, and it is not a replacement for Actual. It runs on a sample budget. You can also open a copy of your own budget from Actual and look around in it, but not change it yet. **Keep using Actual for your real money.**
 
 [Open the demo](https://actual-redesign.vercel.app)
 
@@ -34,14 +34,22 @@ Everything you do works on the sample budget and is kept in your browser: budget
 These parts only act as if:
 
 - **Banks, the server, sync, encryption and sign-in.** The screens and their steps are there, with nothing behind them.
-- **Opening an Actual file.** Import has a tab for Actual, but it only reads files that this app exported. A real Actual budget needs the real data source described below.
 - **Import from YNAB** was only tested on made-up files. Files from a bank (CSV, QIF, OFX, CAMT and Excel) are read for real.
+
+## Open your own budget from Actual
+
+1. In Actual, open Settings and press Export data. That saves a zip.
+2. Here, choose Open your Actual budget from the menu under the name of the budget, and choose the zip.
+
+Actual's own code, [`@actual-app/api`](https://www.npmjs.com/package/@actual-app/api), reads the file in your browser and works out every number. The file is never uploaded: the app has no server, and a browser test checks that no request leaves the page. You look at a copy, so your budget in Actual stays as it is. Back to the sample and Remove it are one press each.
+
+It is read only for now. Links to banks, goal templates other than an amount to save up to, and report cards that this app has no page for do not come along. The dialog says what was left out.
 
 ## How it is built
 
 The stack is the one Actual uses: React, TypeScript, Vite, Emotion, React Aria Components, TanStack Query and React Router.
 
-- `src/data` is the only door to budget data. Screens use its hooks and know nothing about where the data comes from. To connect real budgets, write one more `BudgetSource`, for example on `@actual-app/api`, and return it from `src/app/openBudgetSource.ts`. `src/data/testing` holds the tests it has to pass.
+- `src/data` is the only door to budget data. Screens use its hooks and know nothing about where the data comes from. `src/data/sample` is the sample budget and `src/data/actual` a budget that came from Actual. `src/app/openBudgetSource.ts` puts them together.
 - `src/design-system` holds every part and every colour, size and space. `INDEX.md` there lists the parts in one line each.
 - `src/features` holds the pages, one folder for each area.
 

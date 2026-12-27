@@ -61,7 +61,7 @@ export function WelcomePage() {
               {t('Actual, redesigned')}
             </Heading>
             <Text tone="mid" weight="medium">
-              {t('An unofficial redesign, on sample data.')}
+              {t('An unofficial redesign with sample data.')}
             </Text>
             <Text size="small" tone="soft">
               {t('Not made by the Actual team.')}
@@ -81,17 +81,22 @@ export function WelcomePage() {
                 {t('Try the demo')}
               </Button>
             )}
-            <Button href={paths.server()}>{t('Connect to a server')}</Button>
+            <Button onPress={() => importBudget.open('actual')}>
+              {t('Open your Actual budget')}
+            </Button>
           </ActionRow>
         </div>
-        <Inline gap={16} justify="center">
-          <Text tone="dim" weight="medium">
-            {t('Coming from another app?')}
-          </Text>
-          <TextLink onPress={() => importBudget.open()}>
-            {t('Import my budget')}
-          </TextLink>
-        </Inline>
+        <div className={wordsClass}>
+          <Inline gap={12} justify="center">
+            <Text tone="dim" weight="medium">
+              {t('Coming from YNAB?')}
+            </Text>
+            <TextLink onPress={() => importBudget.open()}>
+              {t('Import my budget')}
+            </TextLink>
+          </Inline>
+          <TextLink href={paths.server()}>{t('Connect to a server')}</TextLink>
+        </div>
       </Arrival>
       <ImportDialog />
     </main>

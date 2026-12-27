@@ -8,13 +8,14 @@ import { UncategorizedNotice } from './UncategorizedNotice';
 import { useOverspent } from './useOverspent';
 import { useUncategorized } from './useUncategorized';
 
-import { type BudgetMonth, useBudgetMonth } from '@/data';
+import { type BudgetMonth, useBudgetMonth, useIsReadOnly } from '@/data';
 import { Button, Notice } from '@/design-system';
 import { formatMonth, previousMonth } from '@/lib/months';
 
 /** The one thing in this month that asks for attention most, on one line. */
 export function BudgetPrompt({ budget }: { budget: BudgetMonth }) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const { month } = budget;
   const overspent = useOverspent(budget);
   const { data: lastMonth } = useBudgetMonth(previousMonth(month));
@@ -30,7 +31,7 @@ export function BudgetPrompt({ budget }: { budget: BudgetMonth }) {
   }
 
   const earlier = lastMonth ? plannedExpenses(lastMonth) : 0;
-  if (plannedExpenses(budget) === 0 && earlier !== 0) {
+  if (!isReadOnly && plannedExpenses(budget) === 0 && earlier !== 0) {
     return (
       <Notice
         look="calm"

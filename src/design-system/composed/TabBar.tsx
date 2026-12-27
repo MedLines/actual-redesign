@@ -20,7 +20,8 @@ type TabBarProps = {
   /** Four pages. The button to add a transaction stands in the middle. */
   items: readonly TabBarItem[];
   currentId: string | null;
-  onAdd: () => void;
+  /** Without it there is no button in the middle. */
+  onAdd?: () => void;
 };
 
 const barClass = css({
@@ -31,7 +32,8 @@ const barClass = css({
     insetInline: 0,
     bottom: 0,
     display: 'grid',
-    gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+    gridAutoFlow: 'column',
+    gridAutoColumns: 'minmax(0, 1fr)',
     alignItems: 'center',
     height: size.tabBar,
     padding: `0 ${space[8]} ${space[24]}`,
@@ -76,16 +78,18 @@ export function TabBar({ items, currentId, onAdd }: TabBarProps) {
   return (
     <nav className={barClass} aria-label={t('Pages')}>
       {items.slice(0, middle).map(link)}
-      <span className={addClass}>
-        <IconButton
-          icon="plus"
-          label={t('Add transaction')}
-          size="field"
-          look="accent"
-          hasTooltip={false}
-          onPress={onAdd}
-        />
-      </span>
+      {onAdd && (
+        <span className={addClass}>
+          <IconButton
+            icon="plus"
+            label={t('Add transaction')}
+            size="field"
+            look="accent"
+            hasTooltip={false}
+            onPress={onAdd}
+          />
+        </span>
+      )}
       {items.slice(middle).map(link)}
     </nav>
   );

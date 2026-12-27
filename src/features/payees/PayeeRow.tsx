@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { PayeeInGroup } from './payeeGroups';
 import { PayeePicture } from './PayeePicture';
 
+import { useIsReadOnly } from '@/data';
 import {
   CategoryBar,
   FavouriteButton,
@@ -30,17 +31,22 @@ export function PayeeRow({
   onFavoriteChange,
 }: PayeeRowProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const pictureOf = useCategoryPicture();
   const { name, count, total, share } = payee;
   const isUsed = count > 0;
   return (
     <TableRow
       isCurrent={isCurrent}
-      selection={{
-        isSelected,
-        label: t('Select {{name}}', { name }),
-        onChange: onSelect,
-      }}
+      selection={
+        isReadOnly
+          ? undefined
+          : {
+              isSelected,
+              label: t('Select {{name}}', { name }),
+              onChange: onSelect,
+            }
+      }
       cells={{
         picture: <PayeePicture payee={payee} />,
         name: (
@@ -48,7 +54,7 @@ export function PayeeRow({
             <Text>{name}</Text>
           </PlainButton>
         ),
-        favorite: (
+        favorite: !isReadOnly && (
           <FavouriteButton
             name={name}
             isSelected={payee.favorite}

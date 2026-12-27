@@ -4,7 +4,7 @@ import { closingAfter } from '../menus/actionTypes';
 import { useGroupActions } from '../menus/useGroupActions';
 import { budgetDialogs } from '../shared/budgetDialogs';
 
-import type { CategoryGroupMonth } from '@/data';
+import { type CategoryGroupMonth, useIsReadOnly } from '@/data';
 import { ActionList, Facts, Sheet } from '@/design-system';
 import { useDialog } from '@/navigation';
 
@@ -18,6 +18,7 @@ type GroupSheetProps = {
 /** The totals of a group and everything that can be done with it. */
 export function GroupSheet({ group, month, isOpen, onClose }: GroupSheetProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const reorder = useDialog(budgetDialogs.reorder);
   const actions = useGroupActions(group, month).flat();
   const reorderCategories = {
@@ -29,7 +30,7 @@ export function GroupSheet({ group, month, isOpen, onClose }: GroupSheetProps) {
   // Deleting stays last. Income has no such action.
   const position = group.is_income ? actions.length : -1;
   const allActions =
-    group.categories.length > 1
+    group.categories.length > 1 && !isReadOnly
       ? actions.toSpliced(position, 0, reorderCategories)
       : actions;
   const facts = group.is_income
@@ -42,10 +43,12 @@ export function GroupSheet({ group, month, isOpen, onClose }: GroupSheetProps) {
   return (
     <Sheet title={group.name} isOpen={isOpen} onOpenChange={onClose}>
       <Facts layout="columns" facts={facts} />
-      <ActionList
-        label={t('{{name}} group', { name: group.name })}
-        actions={closingAfter(allActions, onClose)}
-      />
+      {allActions.length > 0 && (
+        <ActionList
+          label={t('{{name}} group', { name: group.name })}
+          actions={closingAfter(allActions, onClose)}
+        />
+      )}
     </Sheet>
   );
 }

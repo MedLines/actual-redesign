@@ -1,4 +1,5 @@
 import type { BankSyncStatus, BudgetSource, SyncProblemType } from '@/data';
+import { withActualBudgets } from '@/data/actual';
 import { createSampleBudgetSource, sampleBudgets } from '@/data/sample';
 
 const servers = ['online', 'offline', 'none'] as const;
@@ -30,7 +31,8 @@ const bankProblems: readonly BankSyncStatus[] = [
 ];
 
 /**
- * The one place that decides where budgets come from. In the address,
+ * The one place that decides where budgets come from: the sample, and the
+ * budgets that someone exported from Actual and opened here. In the address,
  * `?data=worst` opens another sample budget, `?server=offline` or `none`
  * changes its server, and `?sync=out-of-sync` gives it a sync
  * problem. `?bank=timed-out` does that to the bank of the credit card.
@@ -39,10 +41,11 @@ export function openBudgetSource(search: string): BudgetSource {
   const params = new URLSearchParams(search);
   const pick = <Value extends string>(name: string, values: readonly Value[]) =>
     values.find(value => value === params.get(name));
-  return createSampleBudgetSource({
+  const sample = createSampleBudgetSource({
     budget: pick('data', sampleBudgets) ?? 'home',
     server: pick('server', servers),
     syncProblem: pick('sync', syncProblems),
     bankProblem: pick('bank', bankProblems),
   });
+  return withActualBudgets(sample);
 }

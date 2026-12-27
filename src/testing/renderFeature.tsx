@@ -18,6 +18,11 @@ void translations.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
+/** The same data in a budget that cannot be changed. */
+export function asReadOnly(source: BudgetSource): BudgetSource {
+  return { ...source, isReadOnly: () => true };
+}
+
 /** Shows a page on this data, with what the app puts around it. */
 export function renderFeature(
   page: ReactNode,

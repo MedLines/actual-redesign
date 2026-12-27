@@ -17,8 +17,10 @@ export function useImportFacts({ counts, leftOut }: ImportedBudget) {
     rules: t('Rules'),
     schedules: t('Schedules'),
     tags: t('Tags'),
+    bankLinks: t('Bank links'),
     goals: t('Goals'),
     payeeLocations: t('Places of payees'),
+    reportCards: t('Report cards'),
   };
   const reasons: Record<LeftOutReason, (count: string) => string> = {
     deleted: count => t('{{count}} deleted before', { count }),

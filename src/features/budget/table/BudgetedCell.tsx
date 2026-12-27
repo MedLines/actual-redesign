@@ -9,7 +9,8 @@ import { useBudgetAmounts } from '../shared/useBudgetAmounts';
 import { FillMenu } from './FillMenu';
 import { budgetedIn } from './useEnterMoves';
 
-import { AmountField } from '@/design-system';
+import { useIsReadOnly } from '@/data';
+import { Amount, AmountField } from '@/design-system';
 import { formatMonth } from '@/lib/months';
 
 type BudgetedCellProps = {
@@ -28,6 +29,7 @@ const cellClass = css({
   width: '100%',
 });
 const fieldClass = css({ flex: 1, minWidth: 0 });
+const amountClass = css({ marginInlineStart: 'auto' });
 const menuClass = css({
   position: 'absolute',
   insetInlineStart: '100%',
@@ -36,7 +38,7 @@ const menuClass = css({
   placeItems: 'center',
 });
 
-/** What a category gets in a month, changed in place. */
+/** What a category gets in a month, changed in place where the budget can change. */
 export function BudgetedCell({
   category,
   month,
@@ -44,7 +46,22 @@ export function BudgetedCell({
   note,
 }: BudgetedCellProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const { setAmount } = useBudgetAmounts(month);
+  if (isReadOnly) {
+    return (
+      <div className={cellClass}>
+        {note}
+        <span className={amountClass}>
+          <Amount
+            value={category.budgeted}
+            fraction="hide"
+            tone={hasFill && category.budgeted === 0 ? 'dim' : 'plain'}
+          />
+        </span>
+      </div>
+    );
+  }
   return (
     <div className={cellClass} {...budgetedIn(month)}>
       {note}

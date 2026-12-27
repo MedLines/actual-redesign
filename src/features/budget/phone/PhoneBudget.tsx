@@ -16,39 +16,45 @@ import { PhoneSheets } from './PhoneSheets';
 import { PhoneSummary } from './PhoneSummary';
 import { SpendingPreview } from './SpendingPreview';
 
-import type { BudgetMonth } from '@/data';
+import { type BudgetMonth, useIsReadOnly } from '@/data';
 import { PageLayout, PullToRefresh } from '@/design-system';
 import { useSyncNow } from '@/features/sync';
 
 /** The budget of one month on a phone: cards, and sheets for everything else. */
 export function PhoneBudget({ budget }: { budget: BudgetMonth }) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const { syncNow } = useSyncNow();
   const { showsHidden } = useFolding();
+  const page = (
+    <PageLayout header={<PhoneHeader />}>
+      <PhoneSummary budget={budget} />
+      <SpendingPreview budget={budget} />
+      {shown(expenseGroups(budget), showsHidden).map(group => (
+        <PhoneExpenseGroup
+          key={group.id}
+          group={group}
+          month={budget.month}
+          isPlanned={hasPlan(budget)}
+        />
+      ))}
+      {!isReadOnly && <AddGroupCard />}
+      {incomeGroups(budget).map(group => (
+        <PhoneIncomeGroup
+          key={group.id}
+          group={group}
+          month={budget.month}
+          type={budget.type}
+        />
+      ))}
+      <PhoneSheets budget={budget} />
+    </PageLayout>
+  );
+  // A budget to look at has nothing to sync.
+  if (isReadOnly) return page;
   return (
     <PullToRefresh label={t('Syncing')} onRefresh={syncNow}>
-      <PageLayout header={<PhoneHeader />}>
-        <PhoneSummary budget={budget} />
-        <SpendingPreview budget={budget} />
-        {shown(expenseGroups(budget), showsHidden).map(group => (
-          <PhoneExpenseGroup
-            key={group.id}
-            group={group}
-            month={budget.month}
-            isPlanned={hasPlan(budget)}
-          />
-        ))}
-        <AddGroupCard />
-        {incomeGroups(budget).map(group => (
-          <PhoneIncomeGroup
-            key={group.id}
-            group={group}
-            month={budget.month}
-            type={budget.type}
-          />
-        ))}
-        <PhoneSheets budget={budget} />
-      </PageLayout>
+      {page}
     </PullToRefresh>
   );
 }

@@ -14,7 +14,6 @@ import { importTransactions } from './importTransactions';
 import { linkAsTransfer } from './linkAsTransfer';
 import { mergeTransactions } from './mergeTransactions';
 import { repairTransactions } from './repairTransactions';
-import { sampleImportFile } from './sampleImportFile';
 import { makeSplitTransaction, unsplitTransactions } from './splitTransactions';
 import { testRules } from './testRules';
 
@@ -145,10 +144,6 @@ export function createTransactionSource(
         return applied.document;
       });
       return changed;
-    },
-
-    async getSampleImportFile(accountId) {
-      return sampleImportFile(store.document, accountId, store.today);
     },
 
     async repairTransactions() {

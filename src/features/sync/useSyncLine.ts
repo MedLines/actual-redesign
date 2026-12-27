@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSyncNow } from './useSyncNow';
 import { useTimeAgo } from './useTimeAgo';
 
-import { type SyncStatus, useSyncStatus } from '@/data';
+import { type SyncStatus, useIsReadOnly, useSyncStatus } from '@/data';
 import type { IconName } from '@/design-system';
 
 export type SyncLine = {
@@ -36,6 +36,7 @@ export function useSyncLine(): SyncLine | null {
   const { data: status } = useSyncStatus();
   const { syncNow, isPending } = useSyncNow();
   const timeAgo = useTimeAgo();
+  const isReadOnly = useIsReadOnly();
   if (!status) return null;
 
   const state = isPending ? 'syncing' : status.state;
@@ -44,7 +45,9 @@ export function useSyncLine(): SyncLine | null {
       case 'syncing':
         return t('Syncing…');
       case 'local':
-        return t('Saved on this device only');
+        return isReadOnly
+          ? t('Read only, in this browser')
+          : t('Saved on this device only');
       case 'offline':
         return t('Offline, saved here');
       case 'error':

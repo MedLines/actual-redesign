@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { css } from '@emotion/css';
+
 import { useImportSources } from './useImportSources';
 
 import {
@@ -13,10 +15,13 @@ import {
   Button,
   Dialog,
   FileButton,
+  Icon,
   Notice,
   Segmented,
   StepList,
+  Text,
   TextLink,
+  theme,
 } from '@/design-system';
 
 type ImportFormProps = {
@@ -27,6 +32,14 @@ type ImportFormProps = {
   onClose: () => void;
 };
 
+/** The icon stands at the first line. */
+const privacyClass = css({
+  display: 'grid',
+  gridTemplateColumns: 'auto 1fr',
+  gap: theme.space[8],
+  '& > svg': { marginBlockStart: theme.space[2] },
+});
+
 export function ImportForm({
   firstSource,
   isOpen,
@@ -35,7 +48,11 @@ export function ImportForm({
 }: ImportFormProps) {
   const { t } = useTranslation();
   const { importBudget } = useFileActions();
-  const sources = useImportSources();
+  // A budget of Actual has its own button, so it does not stand between the others.
+  const isFromActual = firstSource === 'actual';
+  const sources = useImportSources().filter(
+    ({ id }) => (id === 'actual') === isFromActual,
+  );
   const [first] = sources;
   const [chosen, setChosen] = useState(firstSource);
   const source = sources.find(({ id }) => id === chosen) ?? first;
@@ -53,7 +70,7 @@ export function ImportForm({
     bringIn.error.code === 'invalid-file';
   return (
     <Dialog
-      title={t('Import a budget')}
+      title={isFromActual ? t('Open your Actual budget') : t('Import a budget')}
       size="medium"
       isOpen={isOpen}
       onOpenChange={onClose}
@@ -64,7 +81,7 @@ export function ImportForm({
           </Button>
           {bringIn.isPending ? (
             <Button variant="main" size="large" isDisabled>
-              {t('Importing…')}
+              {isFromActual ? t('Opening…') : t('Importing…')}
             </Button>
           ) : (
             <FileButton
@@ -82,19 +99,31 @@ export function ImportForm({
         </>
       }
     >
-      <Segmented
-        isFullWidth
-        label={t('From')}
-        value={source.id}
-        choices={sources.map(({ id, name }) => ({ id, label: name }))}
-        onChange={id => {
-          bringIn.reset();
-          setChosen(id);
-        }}
-      />
+      {sources.length > 1 && (
+        <Segmented
+          isFullWidth
+          label={t('From')}
+          value={source.id}
+          choices={sources.map(({ id, name }) => ({ id, label: name }))}
+          onChange={id => {
+            bringIn.reset();
+            setChosen(id);
+          }}
+        />
+      )}
       <StepList
         steps={source.steps.map(step => ({ id: step, content: step }))}
       />
+      {isFromActual && (
+        <div className={privacyClass}>
+          <Icon name="lock" size={16} />
+          <Text tone="mid">
+            {t(
+              'It opens in this browser only and is never uploaded. You look at a copy, so your budget in Actual stays as it is.',
+            )}
+          </Text>
+        </div>
+      )}
       {source.guide && (
         <TextLink href={source.guide} isExternal>
           {t('Read the guide')}

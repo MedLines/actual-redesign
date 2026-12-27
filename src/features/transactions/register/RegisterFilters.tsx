@@ -8,6 +8,7 @@ import type { ListState } from '../page/useListState';
 
 import { usePeriodText } from './usePeriodText';
 
+import { useIsReadOnly } from '@/data';
 import { Amount, FilterChip, Inline, Text, theme } from '@/design-system';
 
 type RegisterFiltersProps = {
@@ -35,6 +36,7 @@ export function RegisterFilters({
   surface = 'card',
 }: RegisterFiltersProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const periodText = usePeriodText();
   const { period, onlyIds } = list;
   if (!list.isNarrowed) return null;
@@ -64,12 +66,14 @@ export function RegisterFilters({
           value={list.filters}
           onChange={list.setFilters}
           actions={
-            <SavedFilterActions
-              value={list.filters}
-              onChange={list.setFilters}
-              savedId={list.savedId}
-              onSavedIdChange={list.setSavedId}
-            />
+            !isReadOnly && (
+              <SavedFilterActions
+                value={list.filters}
+                onChange={list.setFilters}
+                savedId={list.savedId}
+                onSavedIdChange={list.setSavedId}
+              />
+            )
           }
         />
       </Inline>

@@ -6,7 +6,11 @@ import {
   scheduleSortColumns,
 } from './scheduleRows';
 
-import { useDevicePreferences, usePreferenceActions } from '@/data';
+import {
+  useDevicePreferences,
+  useIsReadOnly,
+  usePreferenceActions,
+} from '@/data';
 import {
   IconButton,
   Menu,
@@ -18,6 +22,7 @@ import { useDialog } from '@/navigation';
 
 export function SchedulesMenu() {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const { data: preferences } = useDevicePreferences();
   const { setDevicePreferences } = usePreferenceActions();
   const findDialog = useDialog('find-schedules');
@@ -53,12 +58,16 @@ export function SchedulesMenu() {
         <IconButton icon="more" label={t('Schedule options')} look="quiet" />
       }
     >
-      <MenuItem onPress={() => findDialog.open()}>
-        {t('Find schedules')}
-      </MenuItem>
-      <MenuItem onPress={() => lengthDialog.open()}>
-        {t('Change upcoming length')}
-      </MenuItem>
+      {!isReadOnly && (
+        <>
+          <MenuItem onPress={() => findDialog.open()}>
+            {t('Find schedules')}
+          </MenuItem>
+          <MenuItem onPress={() => lengthDialog.open()}>
+            {t('Change upcoming length')}
+          </MenuItem>
+        </>
+      )}
       <MenuItem
         isSelected={showsCompleted}
         onPress={() =>

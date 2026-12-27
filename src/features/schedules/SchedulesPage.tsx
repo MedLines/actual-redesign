@@ -11,7 +11,7 @@ import { GoingOutCard } from './side/GoingOutCard';
 import { PaymentCalendar } from './side/PaymentCalendar';
 import { UpcomingLengthDialog } from './upcoming/UpcomingLengthDialog';
 
-import { useDates } from '@/data';
+import { useDates, useIsReadOnly } from '@/data';
 import {
   Button,
   Card,
@@ -29,6 +29,7 @@ import { paths, useAddressState, useDialog } from '@/navigation';
 
 export function SchedulesPage() {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const { today } = useDates();
   const isPhone = useIsPhone();
   const list = useScheduleList();
@@ -72,20 +73,19 @@ export function SchedulesPage() {
           backHref={isPhone ? paths.more() : undefined}
           actions={
             <>
-              {isPhone ? (
-                <IconButton
-                  icon="plus"
-                  label={t('Add schedule')}
-                  onPress={add}
-                />
-              ) : (
-                <>
-                  {searchField}
+              {!isPhone && searchField}
+              {!isReadOnly &&
+                (isPhone ? (
+                  <IconButton
+                    icon="plus"
+                    label={t('Add schedule')}
+                    onPress={add}
+                  />
+                ) : (
                   <Button icon="plus" onPress={add}>
                     {t('Add schedule')}
                   </Button>
-                </>
-              )}
+                ))}
               <SchedulesMenu />
             </>
           }
@@ -117,9 +117,11 @@ export function SchedulesPage() {
           {search === '' ? (
             <EmptyState
               action={
-                <Button icon="search" onPress={() => findDialog.open()}>
-                  {t('Find schedules')}
-                </Button>
+                !isReadOnly && (
+                  <Button icon="search" onPress={() => findDialog.open()}>
+                    {t('Find schedules')}
+                  </Button>
+                )
               }
             >
               {t('Bills, pay and savings that repeat show up here.')}

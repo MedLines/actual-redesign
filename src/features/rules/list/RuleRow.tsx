@@ -5,6 +5,7 @@ import { RuleMenu } from './RuleMenu';
 import { useRuleRowActions } from './useRuleRowActions';
 import type { RuleRowData } from './useRuleRows';
 
+import { useIsReadOnly } from '@/data';
 import {
   CategoryBar,
   CategoryIcon,
@@ -21,18 +22,22 @@ type RuleRowProps = {
 };
 
 export function RuleRow({ row, highestCount }: RuleRowProps) {
+  const isReadOnly = useIsReadOnly();
   const { edit } = useRuleRowActions(row);
   const { result } = useRuleSummary()(row.rule);
   const { hue, icon, text } = result;
+  const sentence = (
+    <Text tone="mid" wrap={isReadOnly ? 'normal' : undefined}>
+      <RuleSentence rule={row.rule} />
+    </Text>
+  );
   return (
     <TableRow
       cells={{
-        when: (
-          <PlainButton onPress={edit}>
-            <Text tone="mid">
-              <RuleSentence rule={row.rule} />
-            </Text>
-          </PlainButton>
+        when: isReadOnly ? (
+          sentence
+        ) : (
+          <PlainButton onPress={edit}>{sentence}</PlainButton>
         ),
         arrow: <Icon name="arrow-right" size={14} />,
         result: (

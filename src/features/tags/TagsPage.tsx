@@ -8,6 +8,7 @@ import { TagsMenu } from './TagsMenu';
 import { TagTable } from './TagTable';
 import { useVisibleTags } from './useVisibleTags';
 
+import { useIsReadOnly } from '@/data';
 import {
   Button,
   Card,
@@ -26,6 +27,7 @@ import { paths, useAddressState, useFormDialog } from '@/navigation';
 
 export function TagsPage() {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const isPhone = useIsPhone();
   const hasSideColumn = useHasSideColumn();
   const { tags, hiddenCount, search, setSearch, isError, retry } =
@@ -42,7 +44,7 @@ export function TagsPage() {
   const open = (id: string) => setOpenedId(id, { isStep: !hasSideColumn });
   const hasTags = tags !== undefined && tags.length > 0;
 
-  const addButton = (
+  const addButton = !isReadOnly && (
     <Button icon="plus" onPress={() => addDialog.open()}>
       {t('Add tag')}
     </Button>
@@ -100,14 +102,16 @@ export function TagsPage() {
       {hasTags && isPhone && (
         <>
           <TagList tags={tags} onOpen={open} />
-          <Inline justify="center">{addButton}</Inline>
+          {addButton && <Inline justify="center">{addButton}</Inline>}
         </>
       )}
       {tags?.length === 0 && (
         <Card>
           {search === '' ? (
             <EmptyState action={addButton}>
-              {t('Write #holiday in a note and it shows up here.')}
+              {isReadOnly
+                ? t('No tags in this budget')
+                : t('Write #holiday in a note and it shows up here.')}
             </EmptyState>
           ) : (
             <EmptyState>{t('No tags match.')}</EmptyState>

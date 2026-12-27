@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { ArrangeStep } from './layout';
 import type { DashboardCards } from './useDashboardCards';
 
-import { type DashboardWidget, useDashboardPages } from '@/data';
+import { type DashboardWidget, useDashboardPages, useIsReadOnly } from '@/data';
 import {
   IconButton,
   Menu,
@@ -30,8 +30,11 @@ export function WidgetMenu({
   onRename,
 }: WidgetMenuProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const isPhone = useIsPhone();
   const { data: pages = [] } = useDashboardPages();
+  // The title of the card opens it too, so nothing is lost without the menu.
+  if (isReadOnly) return null;
   const others = pages.filter(({ id }) => id !== widget.dashboard_page_id);
   const steps: { id: ArrangeStep; label: string; isWideOnly?: boolean }[] = [
     { id: 'back', label: t('Move back') },

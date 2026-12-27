@@ -1,6 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
-import { usePreferenceActions, usePreferences, useTagActions } from '@/data';
+import {
+  useIsReadOnly,
+  usePreferenceActions,
+  usePreferences,
+  useTagActions,
+} from '@/data';
 import { IconButton, Menu, MenuItem, toast } from '@/design-system';
 import { useUndoToast } from '@/features/shared';
 
@@ -10,6 +15,7 @@ type TagsMenuProps = {
 
 export function TagsMenu({ hiddenCount }: TagsMenuProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const { data: preferences } = usePreferences();
   const { setPreference } = usePreferenceActions();
   const { discoverTags } = useTagActions();
@@ -30,14 +36,17 @@ export function TagsMenu({ hiddenCount }: TagsMenuProps) {
     );
   };
 
+  if (isReadOnly && hiddenCount === 0) return null;
   return (
     <Menu
       label={t('Tag options')}
       trigger={<IconButton icon="more" label={t('Tag options')} look="quiet" />}
     >
-      <MenuItem onPress={() => void findTags()}>
-        {t('Find tags in notes')}
-      </MenuItem>
+      {!isReadOnly && (
+        <MenuItem onPress={() => void findTags()}>
+          {t('Find tags in notes')}
+        </MenuItem>
+      )}
       <MenuItem
         isSelected={showsHidden}
         isDisabled={hiddenCount === 0}
