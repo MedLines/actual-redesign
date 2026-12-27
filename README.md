@@ -4,7 +4,7 @@ An unofficial redesign concept of [Actual Budget](https://actualbudget.org), the
 
 It is not made by or connected to the Actual team, and it is not a replacement for Actual. It runs on a sample budget, so **don't use it for your real money**.
 
-<!-- The link to the demo goes here. -->
+[Open the demo](https://actual-redesign.vercel.app)
 
 ![The budget page](docs/images/budget.webp)
 
