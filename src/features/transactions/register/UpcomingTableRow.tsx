@@ -59,7 +59,7 @@ export function UpcomingTableRow({ row, names }: UpcomingTableRowProps) {
             <Icon name="repeat" size={16} />
           </Text>
         ),
-        date: <Text tone="soft">{names.dayText(date)}</Text>,
+        date: <Text tone="soft">{names.dayCellText(date)}</Text>,
         account: <Text tone="soft">{names.accountOf(account)?.name}</Text>,
         payee: (
           <PayeeCell

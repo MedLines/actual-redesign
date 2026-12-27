@@ -58,13 +58,13 @@ export function WelcomePage() {
         <div className={startClass}>
           <div className={wordsClass}>
             <Heading level={1} isLight>
-              {t('Welcome to Actual')}
+              {t('Actual, redesigned')}
             </Heading>
             <Text tone="mid" weight="medium">
-              {t('Your finances, made simple.')}
+              {t('An unofficial redesign, on sample data.')}
             </Text>
             <Text size="small" tone="soft">
-              {t('An unofficial redesign, on sample data.')}
+              {t('Not made by the Actual team.')}
             </Text>
           </div>
           <ActionRow>

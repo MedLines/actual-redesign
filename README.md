@@ -4,6 +4,8 @@ An unofficial redesign concept of [Actual Budget](https://actualbudget.org), the
 
 It is not made by or connected to the Actual team, and it is not a replacement for Actual. It runs on a sample budget, so **don't use it for your real money**.
 
+<!-- The link to the demo goes here. -->
+
 ![The budget page](docs/images/budget.webp)
 
 |                                                               |                                                                              |
@@ -54,7 +56,7 @@ yarn test
 yarn e2e
 ```
 
-`yarn e2e` opens every page and every story in a browser, looks for accessibility problems and tries the main flows. Run `yarn playwright install chromium` once before it.
+`yarn e2e` opens every page and every story in a browser, looks for accessibility problems and tries the main flows. Run `yarn playwright install chromium webkit` once before it: the pages are also checked in WebKit, the engine of Safari.
 
 ## Licence
 

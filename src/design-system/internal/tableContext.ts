@@ -8,7 +8,7 @@ export const columnWidths = {
   pictureWide: '32px',
   mark: '24px',
   menu: '24px',
-  date: '62px',
+  date: '72px',
   /** `Jul` */
   tiny: '36px',
   short: '74px',

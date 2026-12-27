@@ -44,6 +44,20 @@ test('a new transaction is still there after a reload', async ({ page }) => {
   await expect(page.getByText('8,712.34').first()).toBeVisible();
 });
 
+test('Back and a reload keep the page someone was on', async ({ page }) => {
+  await page.goto('/reports/view/net-worth');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toHaveText('Net worth');
+  await page.getByRole('link', { name: 'Budget', exact: true }).click();
+  await expect(title).toHaveText(/Budget|December/);
+  await page.reload();
+  await expect(title).toHaveText(/Budget|December/);
+  await page.goBack();
+  await expect(title).toHaveText('Net worth');
+  await page.goForward();
+  await expect(title).toHaveText(/Budget|December/);
+});
+
 test('hiding amounts moves nothing', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The button is in the sidebar.');
   await page.goto('/budget');
@@ -340,10 +354,11 @@ test('a filter opens with its list closed, and the list opens beside its field',
   expect(top >= y + height || top + tall <= y).toBe(true);
 });
 
-test('a row opens to be changed with its list closed', async ({ page }, {
-  project,
+test('a row opens to be changed with its list closed', async ({
+  page,
+  isMobile,
 }) => {
-  test.skip(project.name === 'phone', 'A phone opens a sheet.');
+  test.skip(isMobile, 'A phone opens a sheet.');
   await page.goto('/accounts/checking');
   await page.getByText('Souk El Rahma', { exact: true }).first().click();
   await expect(page.getByRole('combobox').first()).toBeFocused();
@@ -356,8 +371,9 @@ test('a row opens to be changed with its list closed', async ({ page }, {
 
 test('a transfer has no category to pick, so nothing opens with its row', async ({
   page,
-}, { project }) => {
-  test.skip(project.name === 'phone', 'A phone opens a sheet.');
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone opens a sheet.');
   await page.goto('/accounts/checking');
   const row = page
     .getByRole('row')

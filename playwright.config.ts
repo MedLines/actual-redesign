@@ -3,8 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 const APP = 'http://localhost:4221';
 const STORYBOOK = 'http://localhost:4222';
 
-// A browser that is already on this computer, instead of the one Playwright downloads.
-const executablePath = process.env.BROWSER_PATH;
+// A Chromium that is already on this computer, instead of the one Playwright downloads.
+const launchOptions = { executablePath: process.env.BROWSER_PATH };
 
 /** Runs against real builds, never the development server. */
 export default defineConfig({
@@ -17,7 +17,6 @@ export default defineConfig({
   use: {
     baseURL: APP,
     trace: 'retain-on-failure',
-    launchOptions: { executablePath },
   },
   projects: [
     {
@@ -25,18 +24,36 @@ export default defineConfig({
       testIgnore: 'stories.test.ts',
       use: {
         ...devices['Desktop Chrome'],
+        launchOptions,
         viewport: { width: 1440, height: 900 },
       },
     },
     {
       name: 'phone',
       testIgnore: 'stories.test.ts',
-      use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } },
+      use: {
+        ...devices['Pixel 7'],
+        launchOptions,
+        viewport: { width: 390, height: 844 },
+      },
+    },
+    {
+      name: 'safari',
+      testIgnore: 'stories.test.ts',
+      use: {
+        ...devices['Desktop Safari'],
+        viewport: { width: 1440, height: 900 },
+      },
+    },
+    {
+      name: 'iphone',
+      testIgnore: 'stories.test.ts',
+      use: devices['iPhone 15'],
     },
     {
       name: 'stories',
       testMatch: 'stories.test.ts',
-      use: { ...devices['Desktop Chrome'], baseURL: STORYBOOK },
+      use: { ...devices['Desktop Chrome'], launchOptions, baseURL: STORYBOOK },
     },
   ],
   webServer: [

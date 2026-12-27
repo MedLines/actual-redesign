@@ -19,6 +19,6 @@ export {
   writeFilters,
 } from './transactionsPath';
 export { type CategoryPicture, useCategoryPicture } from './useCategoryPicture';
-export { useDayText } from './useDayText';
+export { useDayCellText, useDayText } from './useDayText';
 export { useLastItem } from './useLastItem';
 export { useUndoToast } from './useUndoToast';

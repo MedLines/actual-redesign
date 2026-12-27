@@ -82,7 +82,7 @@ export const TransactionRow = memo(function TransactionRow({
         ...cells,
         date: (
           <EditableCell label={dayText} onPress={() => edit('date')}>
-            {isDateShown && <Text tone="soft">{dayText}</Text>}
+            {isDateShown && <Text tone="soft">{names.dayCellText(date)}</Text>}
           </EditableCell>
         ),
         account: (

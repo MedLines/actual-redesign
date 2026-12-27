@@ -16,6 +16,8 @@ import { type CategoryPicture } from '@/features/shared';
 export type RowNames = TransactionNames & {
   pictureOf: (categoryId: string | null) => CategoryPicture;
   dayText: (day: string) => string;
+  /** Fits the column of dates. */
+  dayCellText: (day: string) => string;
   groupName: (categoryId: string | null) => string;
 };
 

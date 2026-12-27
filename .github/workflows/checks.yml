@@ -29,8 +29,25 @@ jobs:
       - run: yarn build
 
   browser:
+    name: browser (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: pages in Chromium
+            browser: chromium
+            tests: --project=desktop --project=phone
+          - name: pages in WebKit
+            browser: webkit
+            tests: --project=safari --project=iphone
+          - name: parts, 1 of 2
+            browser: chromium
+            tests: --project=stories --shard=1/2
+          - name: parts, 2 of 2
+            browser: chromium
+            tests: --project=stories --shard=2/2
     steps:
       - uses: actions/checkout@v4
       - run: corepack enable
@@ -39,10 +56,10 @@ jobs:
           node-version-file: .nvmrc
           cache: yarn
       - run: yarn install --immutable
-      - run: yarn playwright install --with-deps chromium
-      - run: yarn e2e
+      - run: yarn playwright install --with-deps ${{ matrix.browser }}
+      - run: yarn e2e ${{ matrix.tests }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: test-results
+          name: test-results ${{ strategy.job-index }}
           path: test-results

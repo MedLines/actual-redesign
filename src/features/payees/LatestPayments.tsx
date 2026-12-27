@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { type Transaction, useAccounts } from '@/data';
 import { Heading, Stack, Table, TableRow, Text } from '@/design-system';
-import { PaidAmount, useDayText } from '@/features/shared';
+import { PaidAmount, useDayCellText } from '@/features/shared';
 
 const MOST_SHOWN = 10;
 
@@ -12,7 +12,7 @@ type LatestPaymentsProps = {
 
 export function LatestPayments({ transactions }: LatestPaymentsProps) {
   const { t } = useTranslation();
-  const dayText = useDayText();
+  const dayText = useDayCellText();
   const { data: accounts = [] } = useAccounts();
   const nameOfAccount = new Map(accounts.map(({ id, name }) => [id, name]));
   const latest = [...transactions]
