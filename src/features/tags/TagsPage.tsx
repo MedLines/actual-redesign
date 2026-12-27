@@ -18,6 +18,7 @@ import {
   SearchField,
   SidePanel,
   SkeletonRows,
+  Switched,
   useHasSideColumn,
   useIsPhone,
 } from '@/design-system';
@@ -74,12 +75,17 @@ export function TagsPage() {
         hasSideColumn &&
         beside && (
           <Card isStretched label={`#${beside.tag}`}>
-            <TagDetails
-              key={beside.id}
-              tag={beside}
-              onDelete={deleteDialog.open}
-              onMerged={setOpenedId}
-            />
+            <Switched
+              id={beside.id}
+              order={tags?.indexOf(beside) ?? 0}
+              axis="y"
+            >
+              <TagDetails
+                tag={beside}
+                onDelete={deleteDialog.open}
+                onMerged={setOpenedId}
+              />
+            </Switched>
           </Card>
         )
       }

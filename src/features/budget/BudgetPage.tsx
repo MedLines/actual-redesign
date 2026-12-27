@@ -11,7 +11,13 @@ import { SpendingCard } from './spending/SpendingCard';
 import { BudgetSummary } from './summary/BudgetSummary';
 import { BudgetTable } from './table/BudgetTable';
 
-import { Card, EmptyState, PageLayout, useIsPhone } from '@/design-system';
+import {
+  Card,
+  EmptyState,
+  PageLayout,
+  SkeletonRows,
+  useIsPhone,
+} from '@/design-system';
 
 /** What every category gets, what was spent and what is left, month by month. */
 export function BudgetPage() {
@@ -64,6 +70,11 @@ export function BudgetPage() {
         )
       }
     >
+      {!budget && (
+        <Card inset="list">
+          <SkeletonRows label={t('Loading the budget')} hasHeader count={8} />
+        </Card>
+      )}
       {budget && (
         <>
           <BudgetTable budgets={budgets} budget={budget} />

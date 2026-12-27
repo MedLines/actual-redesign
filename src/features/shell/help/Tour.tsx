@@ -48,7 +48,7 @@ export function Tour({
         </>
       }
     >
-      <Switched id={step.title} order={index}>
+      <Switched id={step.title} order={index} axis="z">
         <Text as="p" tone="mid">
           {step.text}
         </Text>

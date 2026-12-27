@@ -23,12 +23,33 @@ export const putAside = {
   '& [data-hue]': { opacity: 0.5 },
 } as const;
 
-/** Takes touches 44px high around a control that is drawn smaller. */
+/** On a phone a control takes touches on 44 by 44, however small it is drawn. */
+const fingerSize = {
+  inset: 'auto',
+  top: '50%',
+  left: '50%',
+  width: 'max(100%, 44px)',
+  height: 'max(100%, 44px)',
+  translate: '-50% -50%',
+} as const;
+
+/** Takes presses around a small control: `extra` with a pointer, and enough for a finger on a phone. */
 export const touchTarget = (extra: string) =>
   ({
     position: 'relative',
-    '&::after': { content: '""', position: 'absolute', inset: extra },
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      inset: extra,
+      [media.phone]: fingerSize,
+    },
   }) as const;
+
+/** The same for a control that is large enough for a pointer. Goes in `media.phone`. */
+export const fingerTarget = {
+  position: 'relative',
+  '&::after': { content: '""', position: 'absolute', ...fingerSize },
+} as const;
 
 /** On a phone the round buttons of a page float on it, whatever look they have elsewhere. */
 export const raisedRoundButtons = {
@@ -161,3 +182,34 @@ export const optionGroupLabelClass = css({
   color: color.popoverQuiet,
   fontSize: text.small,
 });
+
+/**
+ * A card that stays under the page header while rows scroll past. The strip
+ * behind it hides them at its round corners and in the gap above. It lies over
+ * the card's own outline, so the card on top of it draws that again.
+ */
+export const stuckCard = {
+  position: 'sticky',
+  zIndex: 3,
+  top: '76px',
+  '&::before': {
+    content: '""',
+    position: 'absolute',
+    zIndex: -1,
+    // As wide as the outline of the cards that scroll past.
+    insetInline: '-1px',
+    top: `-${theme.space[12]}`,
+    height: theme.space[32],
+    background: theme.color.page,
+  },
+  '&::after': {
+    content: '""',
+    position: 'absolute',
+    zIndex: -1,
+    inset: 0,
+    borderRadius: theme.corner.card,
+    background: theme.color.card,
+    boxShadow: theme.shadow.card,
+  },
+  [media.phone]: { position: 'static' },
+} as const;

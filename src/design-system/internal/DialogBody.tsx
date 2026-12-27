@@ -90,6 +90,8 @@ const actionsClass = css({
   marginTop: 'auto',
   paddingTop: space[20],
   background: color.card,
+  // As wide as the dialog, so nothing shows beside the buttons either.
+  boxShadow: `-${space[28]} 0 0 ${color.card}, ${space[28]} 0 0 ${color.card}`,
   '& > :first-child': { flex: 1 },
 });
 const insets = {
@@ -124,6 +126,7 @@ const pageClass = css({
     '& > footer': {
       paddingBottom: `max(${space[32]}, env(safe-area-inset-bottom))`,
       background: `linear-gradient(transparent, ${color.page} ${space[24]})`,
+      boxShadow: 'none',
     },
     '& > footer > button': { height: '56px' },
     ...raisedRoundButtons,

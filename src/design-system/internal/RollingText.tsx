@@ -5,6 +5,8 @@ import { css } from '@emotion/css';
 import { motion, prefersLessMotion } from '../motion';
 import { VisuallyHidden } from '../primitives/VisuallyHidden';
 
+import { wasPressed } from './movement/watch';
+
 type RollingTextProps = {
   text: string;
   /** Decides whether the digits roll up or down. */
@@ -30,7 +32,7 @@ export function RollingText({ text, value }: RollingTextProps) {
   const [goesUp, setGoesUp] = useState(true);
 
   if (shown.text !== text) {
-    setPrevious(prefersLessMotion() ? null : shown.text);
+    setPrevious(prefersLessMotion() || !wasPressed() ? null : shown.text);
     setGoesUp(value >= shown.value);
     setShown({ text, value });
   }

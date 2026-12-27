@@ -28,3 +28,14 @@ export const Default: Story = {
 export const TwoMonths: Story = {
   args: { ...Default.args, selected: ['2026-11', '2026-12'] },
 };
+/** More than fit: the arrows go on, and this month is a press away when it is out of sight. */
+export const ManyMonths: Story = {
+  args: {
+    ...Default.args,
+    current: '2026-12',
+    selected: ['2026-02'],
+    months: Array.from({ length: 24 }, (_, index) => ({
+      month: `${2026 + Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`,
+    })),
+  },
+};

@@ -110,7 +110,7 @@ export function CategorizeSteps({
         }
       >
         {current ? (
-          <Switched id={current.id} order={position}>
+          <Switched id={current.id} order={position} axis="z">
             <Stack gap={16}>
               <Inline gap={12} layout="wrap">
                 <Amount value={current.amount} sign="auto" />

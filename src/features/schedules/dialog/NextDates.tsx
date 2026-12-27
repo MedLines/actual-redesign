@@ -21,18 +21,18 @@ export function NextDates({ recurrence, from }: NextDatesProps) {
     4,
     from !== null && from > today ? from : today,
   );
-  if (!dates) return null;
   return (
     <Field label={t('Next dates')}>
-      {dates.length === 0 ? (
+      {dates?.length === 0 ? (
         <Text tone="mid">{t('None are left.')}</Text>
       ) : (
         <Grid columns={4} phoneColumns={4}>
-          {dates.map(date => (
+          {(dates ?? [null]).map(date => (
+            // Their place is there from the start, so the dialog keeps its size.
             <Stack key={date} gap={0}>
-              <Text weight="medium">{dayText(date)}</Text>
+              <Text weight="medium">{date ? dayText(date) : '\u00a0'}</Text>
               <Text size="small" tone="soft">
-                {format(date, 'EEEE')}
+                {date ? format(date, 'EEEE') : '\u00a0'}
               </Text>
             </Stack>
           ))}

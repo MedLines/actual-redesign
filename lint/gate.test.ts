@@ -33,7 +33,7 @@ function lint(file: string, code: string) {
   writeFileSync(path, code);
   const { status, stdout, stderr } = spawnSync(
     join(root, 'node_modules/.bin/oxlint'),
-    ['--quiet', file],
+    ['--quiet', '--format=default', file],
     { cwd: project, encoding: 'utf8' },
   );
   return { passes: status === 0, output: stdout + stderr };

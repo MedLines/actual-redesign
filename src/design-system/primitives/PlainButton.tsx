@@ -3,6 +3,7 @@ import { Button as AriaButton, Link as AriaLink } from 'react-aria-components';
 
 import { css } from '@emotion/css';
 
+import { fingerTarget } from '../internal/styles';
 import { media, theme } from '../theme';
 
 type PlainButtonProps = {
@@ -41,10 +42,14 @@ export function PlainButton({
     borderRadius: theme.corner.small,
     letterSpacing: 'normal',
     cursor: 'pointer',
-    // A short word is still something to hit. A whole line gets its height from the list.
-    ...(!isFullWidth && {
-      [media.phone]: { minWidth: theme.space[24], minHeight: theme.space[24] },
-    }),
+    [media.phone]: {
+      ...fingerTarget,
+      // A short word is still something to hit. A whole line gets its height from the list.
+      ...(!isFullWidth && {
+        minWidth: theme.space[24],
+        minHeight: theme.space[24],
+      }),
+    },
   });
   const shared = { className, 'aria-label': label, isDisabled, onPress };
   return href === undefined ? (

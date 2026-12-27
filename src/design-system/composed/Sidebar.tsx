@@ -116,7 +116,10 @@ export function Sidebar({
   const shownFooter = isCollapsed ? collapsedFooter : footer;
   return (
     <IsCollapsedContext value={isCollapsed}>
-      <div className={`${sidebarClass} ${isCollapsed ? collapsedClass : ''}`}>
+      <div
+        className={`${sidebarClass} ${isCollapsed ? collapsedClass : ''}`}
+        data-marks="pages"
+      >
         <div className={isCollapsed ? collapsedTopClass : topClass}>
           <div className={isCollapsed ? undefined : nameClass}>
             <Menu
@@ -140,12 +143,9 @@ export function Sidebar({
           </div>
           {tools}
         </div>
-        <nav aria-label={t('Pages')} data-marks>
-          {pages}
-        </nav>
+        <nav aria-label={t('Pages')}>{pages}</nav>
         <nav
           aria-label={t('Accounts')}
-          data-marks
           className={`${accountsClass} ${isCollapsed ? collapsedAccountsClass : ''}`}
         >
           {accounts}

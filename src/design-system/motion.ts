@@ -3,28 +3,32 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { keyframes } from '@emotion/css';
 
 import { play as move } from './internal/movement/play';
-import { hasInteracted, wasPressed } from './internal/movement/watch';
+import { cameAlone, wasPressed } from './internal/movement/watch';
 import { media, theme } from './theme';
 
 export { prefersLessMotion } from './internal/movement/play';
 
 /**
  * All movement in the app. Only `transform` and `opacity` move, nothing waits
- * for a movement to end, and nothing plays on the first load.
+ * for a movement to end, and nothing plays on the first load or after a key.
+ * People who want less movement get a short fade instead.
  */
 
 const fadeIn = keyframes({ from: { opacity: 0 } });
 const fadeOut = keyframes({ to: { opacity: 0 } });
-const scaleIn = keyframes({ from: { opacity: 0, transform: 'scale(0.97)' } });
+// From where the press was, when `useFromPress` says so.
+const way = 'translate(var(--from-x, 0px), var(--from-y, 0px))';
+const comeCloser = keyframes({ from: { transform: `${way} scale(0.97)` } });
 const listIn = keyframes({ from: { opacity: 0, transform: 'scale(0.98)' } });
-const scaleOut = keyframes({ to: { opacity: 0, transform: 'scale(0.99)' } });
+const scaleOut = keyframes({
+  to: { opacity: 0, transform: `${way} scale(0.97)` },
+});
 const riseIn = keyframes({ from: { transform: 'translateY(100%)' } });
 const sinkOut = keyframes({ to: { transform: 'translateY(100%)' } });
 const lift = keyframes({ from: { opacity: 0, transform: 'translateY(16px)' } });
 const arrive = keyframes({
   from: { opacity: 0, transform: 'translateY(12px)' },
 });
-const drop = keyframes({ to: { opacity: 0, transform: 'translateY(8px)' } });
 const digitInUp = keyframes({
   from: { opacity: 0, transform: 'translateY(70%)' },
 });
@@ -56,10 +60,23 @@ const play = (
   name: string,
   time: keyof typeof duration,
   curve: keyof typeof ease = 'out',
+  calm = fadeIn,
 ) => ({
   animation: `${name} ${duration[time]} ${ease[curve]} both`,
-  [media.lessMotion]: { animation: 'none' },
+  [media.lessMotion]: {
+    animation: `${calm} ${duration.fast} ${ease.out} both`,
+  },
 });
+
+/** What someone opened or closed with a key is there or gone at once. */
+const notByKey = <Movement extends object>(movement: Movement) => ({
+  ...movement,
+  'html[data-by-key] &': { animation: 'none' },
+});
+const still = {
+  [media.lessMotion]: { transition: 'none' },
+  'html[data-by-key] &': { transition: 'none' },
+};
 
 const after = (time: number) => ({ animationDelay: `${time}ms` });
 
@@ -93,12 +110,12 @@ export const motion = {
   /** Something that goes from one place or length to another. */
   move: {
     transition: `transform ${duration.move} ${ease.move}`,
-    [media.lessMotion]: { transition: 'none' },
+    ...still,
   },
   /** The pill of a switch, which React Aria moves by position and size. */
   slide: {
     transition: `translate ${duration.move} ${ease.move}, width ${duration.move} ${ease.move}`,
-    [media.lessMotion]: { transition: 'none' },
+    ...still,
   },
   /** A change of colour, for hover and choice. */
   tint: {
@@ -119,15 +136,20 @@ export const motion = {
     '& > :nth-child(2)': after(60),
     '& > :nth-child(n + 3)': after(120),
   },
-  fadeIn: play(fadeIn, 'fast'),
-  fadeOut: play(fadeOut, 'fast'),
-  dialogIn: play(scaleIn, 'move'),
-  dialogOut: play(scaleOut, 'fast'),
-  listIn: play(listIn, 'fast'),
-  sheetIn: play(riseIn, 'sheet', 'sheet'),
-  sheetOut: play(sinkOut, 'move', 'sheet'),
+  /** Something small that is there for a while. */
+  appear: play(fadeIn, 'fast'),
+  fadeIn: notByKey(play(fadeIn, 'fast')),
+  fadeOut: notByKey(play(fadeOut, 'fast', 'out', fadeOut)),
+  /** There at once, and it lands within a quarter of a second. */
+  dialogIn: notByKey({
+    ...play(fadeIn, 'fast'),
+    animation: `${fadeIn} ${duration.fast} ${ease.out} both, ${comeCloser} ${duration.move} ${ease.out} both`,
+  }),
+  dialogOut: notByKey(play(scaleOut, 'fast', 'out', fadeOut)),
+  listIn: notByKey(play(listIn, 'fast')),
+  sheetIn: notByKey(play(riseIn, 'sheet', 'sheet')),
+  sheetOut: notByKey(play(sinkOut, 'move', 'sheet', fadeOut)),
   toastIn: play(lift, 'move'),
-  toastOut: play(drop, 'fast'),
   digitInUp: whenItArrives(play(digitInUp, 'move')),
   digitOutUp: whenItArrives(play(digitOutUp, 'move')),
   digitInDown: whenItArrives(play(digitInDown, 'move')),
@@ -147,8 +169,9 @@ function delayOf(element: Element): number {
 }
 
 /**
- * Moves a bar from its old length to its new one, and from nothing when it
- * comes in. `length` is in any unit, as long as it stays the same one.
+ * Moves a bar from its old length to its new one, and from nothing when a
+ * switch brings another chart. What comes with a page or a pop-up is there
+ * already. `length` is in any unit, as long as it stays the same one.
  */
 export function useLengthMotion(
   ref: RefObject<Element | null>,
@@ -161,10 +184,11 @@ export function useLengthMotion(
     const row = element?.closest('[role="row"]');
     const isNew = previous.current === null;
     const known = row ? lengthInRow.get(row) : undefined;
-    const from = previous.current ?? known ?? (hasInteracted() ? 0 : length);
+    const grows = element && cameAlone(element);
+    const from = previous.current ?? known ?? (grows ? 0 : length);
     previous.current = length;
     if (row) lengthInRow.set(row, length);
-    if (!element || from === length || length === 0) return;
+    if (!element || !wasPressed() || from === length || length === 0) return;
     move(
       element,
       { transform: `scale${axis}(${from / length})` },

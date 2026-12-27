@@ -28,9 +28,12 @@ export function CloseAccountDialog(props: AccountDialogProps) {
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [showsErrors, setShowsErrors] = useState(false);
 
+  // It opens with everything it has to say, so it does not grow while it comes in.
+  if (!found || !balances) return null;
+
   const { id, name } = account;
-  const balance = balances?.get(id)?.balance ?? 0;
-  const count = found?.transactions.length ?? 0;
+  const balance = balances.get(id)?.balance ?? 0;
+  const count = found.transactions.length;
   const others = accounts?.filter(each => each.id !== id && !each.closed) ?? [];
   const target = others.find(each => each.id === targetId);
   const isCrossing =
@@ -62,7 +65,7 @@ export function CloseAccountDialog(props: AccountDialogProps) {
           size="large"
           type="submit"
           isFullWidth
-          isDisabled={isPending || !found || !balances}
+          isDisabled={isPending}
         >
           {isPending ? t('Closing…') : t('Close account')}
         </Button>

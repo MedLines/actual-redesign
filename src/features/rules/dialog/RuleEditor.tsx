@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { css } from '@emotion/css';
+
 import { ActionsSection } from './ActionsSection';
 import { ConditionsSection } from './ConditionsSection';
 import { type RuleDraft, ruleFromDraft, unfinishedIn } from './ruleDraft';
@@ -14,8 +16,16 @@ import {
   Segmented,
   Stack,
   Text,
+  theme,
 } from '@/design-system';
 import { keepFocus, useUndoToast } from '@/features/shared';
+
+// One line has its place while it is counted, with or without a button in it.
+const matchesClass = css({
+  display: 'grid',
+  alignItems: 'center',
+  minHeight: theme.space[32],
+});
 
 type RuleEditorProps = {
   /** Without it the rule is new. */
@@ -124,11 +134,13 @@ export function RuleEditor({
             {t('First tidies the names, Then sorts, Last finishes off.')}
           </Text>
         </Stack>
-        {rule ? (
-          <RuleMatches rule={rule} />
-        ) : (
-          <Text tone="mid">{t('Matches nothing yet')}</Text>
-        )}
+        <div className={matchesClass}>
+          {rule ? (
+            <RuleMatches rule={rule} />
+          ) : (
+            <Text tone="mid">{t('Matches nothing yet')}</Text>
+          )}
+        </div>
       </Stack>
     </Dialog>
   );

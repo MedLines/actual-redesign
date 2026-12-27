@@ -1,12 +1,21 @@
-import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { Modal, ModalOverlay } from 'react-aria-components';
 
 import { css } from '@emotion/css';
 
 import { motion } from '../motion';
 import { media, theme } from '../theme';
+import { useIsPhone } from '../useMedia';
 
+import { keepSteady } from './movement/steadyBox';
 import { useBesideAnchor } from './useBesideAnchor';
+import { useFromPress } from './useFromPress';
 
 type ModalFrameProps = {
   isOpen: boolean;
@@ -51,6 +60,7 @@ export function ModalFrame({
   isPageOnPhone = false,
   children,
 }: ModalFrameProps) {
+  const isPhone = useIsPhone();
   const boxRef = useRef<HTMLDivElement>(null);
   useBesideAnchor(boxRef, anchorRef, isOpen);
   useLayoutEffect(() => {
@@ -60,6 +70,17 @@ export function ModalFrame({
     page.toggleAttribute('data-veiled', true);
     return () => void page.toggleAttribute('data-veiled', false);
   }, [isOpen]);
+  const isCentred = position === 'center' && anchorRef === undefined;
+  const holdSteady = useCallback(
+    (box: HTMLDivElement | null) => {
+      boxRef.current = box;
+      if (!box) return;
+      return keepSteady(box, { isCentred: isCentred && !isPhone });
+    },
+    [isCentred, isPhone],
+  );
+  const way = useFromPress(isOpen);
+  const fromPress = position === 'center' ? way : undefined;
   const isSheet = position === 'bottom';
   const veilClass = css({
     position: 'fixed',
@@ -107,7 +128,13 @@ export function ModalFrame({
       onOpenChange={onOpenChange}
       isDismissable={isDismissable}
     >
-      <Modal ref={boxRef} className={boxClass} data-surface="raised">
+      <Modal
+        ref={holdSteady}
+        className={boxClass}
+        style={fromPress}
+        data-surface="raised"
+        data-moves="dialog"
+      >
         {children}
       </Modal>
     </ModalOverlay>

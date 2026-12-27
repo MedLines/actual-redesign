@@ -46,14 +46,60 @@ export function toMilliseconds(time: string): number {
   return /[\d.]s$/.test(time) ? number * 1000 : number;
 }
 
-/** Moves something from how it was to how it is. Nothing waits for it, and it never plays for people who want less movement. */
+const underWay = new Set<Animation>();
+
+/** Ends what still moves on the page, so that everything can be measured where it belongs. */
+export function settle(): void {
+  for (const movement of underWay) movement.cancel();
+  underWay.clear();
+}
+
+/** A movement of something that has a place on the page, which the next press may turn around. */
+export function travel(
+  ...args: Parameters<typeof play>
+): Animation | undefined {
+  const movement = play(...args);
+  if (movement) {
+    underWay.add(movement);
+    movement.addEventListener('finish', () => underWay.delete(movement));
+  }
+  return movement;
+}
+
+/**
+ * Something that comes in is readable at once and lands softly: the fade is
+ * short, and the way it still has to go ends slowly.
+ */
+export function enter(
+  element: Element,
+  from: string,
+  time: PlayOptions['time'] = 'move',
+): Animation | undefined {
+  travel(element, { opacity: 0 }, { opacity: 1 }, { time: 'fast' });
+  return travel(
+    element,
+    { transform: from },
+    { transform: 'none' },
+    { time, curve: 'move' },
+  );
+}
+
+/** Moves something from how it was to how it is. Nothing waits for it. For people who want less movement it only fades. */
 export function play(
   element: Element,
   from: Keyframe,
   to: Keyframe = { transform: 'none', opacity: 1 },
   { time = 'move', curve = 'out', ...options }: PlayOptions = {},
 ): Animation | undefined {
-  if (document.hidden || prefersLessMotion()) return undefined;
+  if (document.hidden) return undefined;
+  if (prefersLessMotion()) {
+    if (from.opacity === undefined || to.opacity === undefined)
+      return undefined;
+    from = { opacity: from.opacity };
+    to = { opacity: to.opacity };
+    time = 'fast';
+    options.delay = 0;
+  }
   return element.animate?.([from, to], {
     duration: toMilliseconds(tokenOf(nameOf(theme.duration[time]))),
     easing: tokenOf(nameOf(theme.ease[curve])) || 'ease-out',

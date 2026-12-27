@@ -232,7 +232,8 @@
   --shadow-card: 0 0 0 1px var(--color-line);
   --shadow-picked: 0 0 0 1px
     color-mix(in srgb, var(--color-ink) 10%, transparent);
-  --shadow-dialog: inset 0 0 0 1px var(--color-line);
+  /* Outside the box, where nothing in it can cover it. */
+  --shadow-dialog: 0 0 0 1px var(--color-line);
 }
 
 [data-theme='midnight'] {
@@ -261,7 +262,8 @@
     var(--color-card)
   );
   --shadow-button: inset 0 0 0 1px var(--color-line), 0 1px 2px #0000000a;
-  --shadow-dialog: inset 0 0 0 1px var(--color-line);
+  /* Outside the box, where nothing in it can cover it. */
+  --shadow-dialog: 0 0 0 1px var(--color-line);
 }
 
 /* The data colours. Each sets: the colour, its light end, a wash behind an icon, a stronger wash, and the colour as text. */

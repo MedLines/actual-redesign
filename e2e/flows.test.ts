@@ -88,3 +88,111 @@ test('a press is followed by movement that can be seen', async ({
     .poll(() => page.evaluate(() => Number(document.body.dataset.longest ?? 0)))
     .toBeGreaterThan(200);
 });
+
+test('the month bar goes back in time and returns', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone shows one month with an arrow on each side.');
+  await page.goto('/budget');
+  const months = page.getByRole('group', { name: 'Month', exact: true });
+  const back = months.getByRole('button', { name: 'Back to Dec 2026' });
+  await expect(back).toBeHidden();
+  await months.getByRole('button', { name: 'Earlier months' }).click();
+  await expect(back).toBeInViewport();
+  await back.click();
+  await expect(back).toBeHidden();
+  await expect(months.locator('[aria-current=true]')).toContainText('December');
+});
+
+test('a pop-up changes size without a jump', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'On a phone it stands at the bottom.');
+  await page.goto('/schedules?dialog=schedule');
+  const dialog = page.getByRole('dialog', { name: 'Add schedule' });
+  const title = dialog.getByRole('heading', { name: 'Add schedule' });
+  const button = dialog.getByRole('button', { name: 'Add schedule' });
+  await expect(button).toBeVisible();
+  // It comes in with a little movement of its own.
+  await page.waitForTimeout(600);
+  const before = await title.boundingBox();
+  const tall = await button.boundingBox();
+  for (const tab of ['Transactions', 'Details']) {
+    await dialog.getByText(tab, { exact: true }).click();
+    // In the middle of the movement as well as after it.
+    for (const wait of [80, 600]) {
+      await page.waitForTimeout(wait);
+      expect((await title.boundingBox())?.y).toBe(before?.y);
+      const hasScrollbar = await dialog.evaluate(
+        element => (element as HTMLElement).offsetWidth > element.clientWidth,
+      );
+      expect(hasScrollbar).toBe(false);
+    }
+  }
+  expect((await button.boundingBox())?.y).toBe(tall?.y);
+});
+
+test('two quick presses in the sidebar end at the second page', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The sidebar is for wide windows.');
+  await page.goto('/budget');
+  await page.getByRole('row').first().waitFor();
+  await page.getByRole('link', { name: 'Settings' }).click();
+  // The first page is still coming in.
+  await page.waitForTimeout(120);
+  await page.getByRole('link', { name: 'Reports' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Reports');
+  await page.waitForTimeout(700);
+  const highlight = await page
+    .locator('[data-marks="pages"] [data-mark]')
+    .evaluate(mark => ({
+      name: mark.textContent,
+      way: getComputedStyle(mark, '::before').transform,
+    }));
+  expect(highlight).toEqual({ name: 'Reports', way: 'none' });
+});
+
+test('nothing moves after a key', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A phone has no keys.');
+  await page.goto('/budget');
+  await page.getByRole('row').first().waitFor();
+  const movements = () =>
+    page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter(({ timeline }) => timeline === document.timeline).length,
+    );
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('[data-mark]').last()).toContainText('November');
+  expect(await movements()).toBe(0);
+  await page.keyboard.press('n');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  expect(await movements()).toBe(0);
+});
+
+test('with less movement a pop-up only fades', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/budget');
+  const add = page.getByRole('button', { name: 'Add transaction' }).first();
+  await add.waitFor();
+  await page.evaluate(() => {
+    const seen = new Set<string>();
+    const look = () => {
+      for (const { effect } of document.getAnimations()) {
+        if (!(effect instanceof KeyframeEffect)) continue;
+        if (!effect.target?.closest('[data-moves="dialog"]')) continue;
+        for (const frame of effect.getKeyframes())
+          for (const name of ['opacity', 'transform'])
+            if (name in frame) seen.add(name);
+      }
+      document.body.dataset.changes = [...seen].join();
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await add.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.locator('body')).toHaveAttribute('data-changes', 'opacity');
+});

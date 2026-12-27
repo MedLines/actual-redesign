@@ -47,6 +47,26 @@ export function MoneyFlowPage({
             ]}
             onChange={mode => onChange({ mode })}
           />
+          <SwitchSetting
+            label={t('Show percentages')}
+            isSelected={meta.showPercentages ?? false}
+            onChange={showPercentages => onChange({ showPercentages })}
+          />
+          {!isBudgeted && (
+            <SwitchSetting
+              label={t('Every account apart')}
+              isSelected={areAccountsApart}
+              onChange={isApart => onChange({ groupAccounts: !isApart })}
+            />
+          )}
+          {areAccountsApart && (
+            <SwitchSetting
+              label={t('Show transfers')}
+              isSelected={meta.showTransfers ?? false}
+              onChange={showTransfers => onChange({ showTransfers })}
+            />
+          )}
+          {/* Last, so the switch that takes them away stays under the pointer. */}
           {!areAccountsApart && (
             <>
               <SelectSetting
@@ -72,25 +92,6 @@ export function MoneyFlowPage({
                 onChange={id => onChange({ categoryPercentage: Number(id) })}
               />
             </>
-          )}
-          <SwitchSetting
-            label={t('Show percentages')}
-            isSelected={meta.showPercentages ?? false}
-            onChange={showPercentages => onChange({ showPercentages })}
-          />
-          {!isBudgeted && (
-            <SwitchSetting
-              label={t('Every account apart')}
-              isSelected={areAccountsApart}
-              onChange={isApart => onChange({ groupAccounts: !isApart })}
-            />
-          )}
-          {areAccountsApart && (
-            <SwitchSetting
-              label={t('Show transfers')}
-              isSelected={meta.showTransfers ?? false}
-              onChange={showTransfers => onChange({ showTransfers })}
-            />
           )}
         </>
       }

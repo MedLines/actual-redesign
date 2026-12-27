@@ -39,7 +39,7 @@ const bannerClass = css({
 });
 const contentClass = css({
   minWidth: 0,
-  '&[data-coming] > main > :not(header)': { opacity: 0 },
+  '&[data-coming] main > :not(header)': { opacity: 0 },
 });
 
 /** The window of the app: the sidebar or the tab bar, and the page beside it. */

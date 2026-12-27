@@ -1,6 +1,8 @@
 import { motion } from '../motion';
 import { media, theme } from '../theme';
 
+import { fingerTarget } from './styles';
+
 const { color, corner, shadow, size, space, text, weight } = theme;
 
 export type ButtonVariant = 'light' | 'main' | 'quiet' | 'field' | 'onPopover';
@@ -62,6 +64,7 @@ export function buttonStyle({
 }) {
   return {
     position: 'relative',
+    [media.phone]: fingerTarget,
     display: 'inline-flex',
     flex: isFullWidth ? '1 1 auto' : 'none',
     alignItems: 'center',

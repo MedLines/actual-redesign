@@ -43,7 +43,7 @@ Reach for a composed part first. Whole pages to start from are in `assemblies.st
 
 - FilterBar: The filters that are on, under the tools of a list. It draws the `FilterChip`s itself. `composed/FilterBar`
 - FloatingBar: Keeps an amount and its buttons in sight while you work through a long list: reconciling, or a selection on a phone. `composed/FloatingBar`
-- MonthStrip: Months beside each other, with the year where it changes. Picks the month a page shows. In a form use `MonthField`. `composed/MonthStrip`
+- MonthStrip: Months beside each other, with the year where it changes. Picks the month a page shows. It fills the width it gets, and its arrows go on to earlier and later months. In a form use `MonthField`. `composed/MonthStrip`
 - SelectionBar: What you can do with the picked rows. It stands where the `Toolbar` or the `TableHeader` stood. `composed/SelectionBar`
 - Toolbar: The tools of a list on its card. While rows are picked, a `SelectionBar` takes its place. `composed/Toolbar`
 

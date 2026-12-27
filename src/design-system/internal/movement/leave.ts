@@ -1,10 +1,14 @@
 import { play } from './play';
 
 type LeaveOptions = {
-  /** How far it goes to the side while it fades. */
-  by?: number;
+  /** Where it goes while it fades, `translateX(16px)`. */
+  to?: string;
   /** Where the header of the page ends, so nothing shows over it. */
   below?: number;
+  /** The box of the pop-up it was in, so it shows over that and not outside it. */
+  within?: DOMRect;
+  /** For what lies over everything. */
+  isOnTop?: boolean;
 };
 
 /** An empty copy of everything around it, so it keeps its colours and sizes. */
@@ -23,23 +27,28 @@ function insideItsParents(element: Element, parent: Element | null): Element {
   return inner;
 }
 
-/** What was taken off the page fades where it stood. It is the old piece itself, laid over the page. */
-export function leave(
+/**
+ * Lays what was taken off the page over the page, where it stood. It is the old
+ * piece itself. Returns how to let it go: it fades on its way to `to`.
+ */
+export function layOver(
   element: HTMLElement,
   parent: Element | null,
   box: DOMRect,
-  { by = 0, below = 0 }: LeaveOptions = {},
-): void {
+  { to = 'none', below = 0, within, isOnTop = false }: LeaveOptions = {},
+): () => void {
   if (box.width === 0 || box.bottom < below || box.top > window.innerHeight)
-    return;
+    return () => undefined;
   const layer = document.createElement('div');
   layer.inert = true;
   layer.setAttribute('aria-hidden', 'true');
   Object.assign(layer.style, {
     position: 'fixed',
     inset: '0',
-    zIndex: '4',
-    clipPath: `inset(${Math.max(0, below)}px 0 0 0)`,
+    zIndex: isOnTop ? '200' : within ? '110' : '4',
+    clipPath: within
+      ? `inset(${within.top}px ${window.innerWidth - within.right}px ${window.innerHeight - within.bottom}px ${within.left}px)`
+      : `inset(${Math.max(0, below)}px 0 0 0)`,
     pointerEvents: 'none',
   });
   Object.assign(element.style, {
@@ -63,12 +72,34 @@ export function leave(
   const placed = element.getBoundingClientRect();
   element.style.left = `${2 * box.left - placed.left}px`;
   element.style.top = `${2 * box.top - placed.top}px`;
-  const movement = play(
-    element,
-    { transform: 'none', opacity: 1 },
-    { transform: `translateX(${by}px)`, opacity: 0 },
-    { time: 'fast', fill: 'both' },
-  );
-  if (movement) movement.onfinish = () => layer.remove();
-  else layer.remove();
+  return () => {
+    const movement = play(
+      element,
+      { transform: 'none', opacity: 1 },
+      { transform: to, opacity: 0 },
+      { time: 'fast', fill: 'both' },
+    );
+    if (movement) movement.onfinish = () => layer.remove();
+    else layer.remove();
+  };
+}
+
+/** What was taken off the page fades where it stood. */
+export function leave(...args: Parameters<typeof layOver>): void {
+  layOver(...args)();
+}
+
+/** A `ref` for something small that comes and goes by itself: it sinks away when it is taken off the page. */
+export function sinkAway(element: HTMLElement | null) {
+  if (!element) return;
+  return () => {
+    const parent = element.parentElement;
+    const box = element.getBoundingClientRect();
+    queueMicrotask(() => {
+      if (element.isConnected) return;
+      // It came in with one, which would start again.
+      element.style.animation = 'none';
+      leave(element, parent, box, { to: 'translateY(8px)', isOnTop: true });
+    });
+  };
 }

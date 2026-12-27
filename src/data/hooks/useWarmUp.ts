@@ -9,9 +9,12 @@ import {
 } from './BudgetSourceContext';
 import { notesRead } from './notes';
 import { payeeUsageRead } from './payees';
+import { useDates } from './preferences';
 import type { SourceQuery } from './ReadCache';
 import {
   accountsRead,
+  budgetMonthRead,
+  budgetMonthsRead,
   categoryGroupsRead,
   filterContextRead,
   payeesRead,
@@ -23,8 +26,12 @@ import { filtersRead } from './saved';
 import { schedulesWithStatusRead } from './schedules';
 import { tagsRead } from './tags';
 
+import { monthOf } from '@/lib/months';
+
 /** What the pages start with, the cheapest first. */
-const firstQuestions: readonly SourceQuery<unknown>[] = [
+const firstQuestions = (today: string): SourceQuery<unknown>[] => [
+  budgetMonthsRead,
+  budgetMonthRead(monthOf(today)),
   accountsRead,
   accountGroupsRead,
   categoryGroupsRead,
@@ -62,10 +69,12 @@ function ask(
 export function useWarmUp(): void {
   const context = useBudgetSource();
   const client = useQueryClient();
+  const { today } = useDates();
   useEffect(() => {
     let isOver = false;
+    const questions = firstQuestions(today);
     const next = (index: number) => {
-      const query = firstQuestions[index];
+      const query = questions[index];
       if (!query || isOver) return;
       whenIdle(() => {
         void ask(client, context, query).then(() => next(index + 1));
@@ -75,5 +84,5 @@ export function useWarmUp(): void {
     return () => {
       isOver = true;
     };
-  }, [client, context]);
+  }, [client, context, today]);
 }

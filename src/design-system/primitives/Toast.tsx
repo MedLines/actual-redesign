@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 
 import { css } from '@emotion/css';
 
+import { sinkAway } from '../internal/movement/leave';
 import { motion } from '../motion';
 import { media, theme } from '../theme';
 
@@ -82,7 +83,11 @@ export function Toaster() {
   return (
     <ToastRegion queue={queue} className={regionClass}>
       {({ toast: { content, key, ...rest } }) => (
-        <AriaToast toast={{ content, key, ...rest }} className={toastClass}>
+        <AriaToast
+          ref={sinkAway}
+          toast={{ content, key, ...rest }}
+          className={toastClass}
+        >
           <ToastContent className={contentClass}>
             <Text slot="title">{content.text}</Text>
           </ToastContent>

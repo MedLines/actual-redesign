@@ -23,6 +23,7 @@ export function BudgetHeader() {
   return (
     <PageHeader
       title={t('Budget')}
+      isBesideWide
       beside={
         <MonthStrip
           label={t('Month')}

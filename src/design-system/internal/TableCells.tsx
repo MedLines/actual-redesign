@@ -45,7 +45,7 @@ export function TableCells({ cells, areFields = false }: TableCellsProps) {
           key={column.id}
           role={areFields ? undefined : 'cell'}
           data-moves={look === 'list' && !areFields ? 'cell' : undefined}
-          data-side={column.align}
+          data-side={column.width.startsWith('bar') ? 'bar' : column.align}
           className={`${cellClass} ${column.align === 'end' ? endClass : ''} ${column.width === 'menu' ? menuClass : ''}`}
         >
           {onOneLine(cells[column.id])}

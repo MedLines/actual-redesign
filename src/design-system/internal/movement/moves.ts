@@ -1,12 +1,14 @@
-import { leave } from './leave';
+import { layOver, leave } from './leave';
 import {
   headerEnd,
   isInSight,
+  pageLists,
   type Kind,
   type Picture,
   type Seen,
 } from './picture';
-import { play } from './play';
+import { enter, play, travel } from './play';
+import { withoutScrollbar } from './withoutScrollbar';
 
 /** More than this and it is another list, which simply appears. */
 const MOST_CHANGES = 14;
@@ -15,60 +17,96 @@ const MOST_DISTANCES = 4;
 /** From one month to three, an amount further away than this is not followed by the eye. */
 const FURTHEST = 460;
 
-const shift = (x: number, y = 0) => ({
-  transform: `translate(${x}px, ${y}px)`,
-});
+const shift = (x: number, y = 0) => `translate(${x}px, ${y}px)`;
 const ofKind = ({ seen }: Picture, kind: Kind) =>
   [...seen.values()].filter(each => each.kind === kind);
 
-/** The highlight slides to the new choice. Returns the way it went, `1` for on and `-1` for back. */
-export function moveMarks(before: Picture, now: Picture): number {
+/**
+ * The highlight slides to the new choice, from where it is seen now.
+ * `direction` is the way it went, `1` for on and `-1` for back. In a list of
+ * pages it says that a page is on its way, and waits for it: `start` lets it go.
+ */
+export function moveMarks(
+  before: Picture['marks'],
+  now: Picture['marks'],
+): { direction: number; start: (() => void)[]; hasPageComing: boolean } {
+  const start: (() => void)[] = [];
   let direction = 0;
-  for (const [list, box] of now.marks) {
-    const old = before.marks.get(list);
+  let hasPageComing = false;
+  for (const [list, { element, box }] of now) {
+    const old = before.get(list);
     const mark = list.querySelector('[data-mark]');
-    if (!old || !mark) continue;
-    const x = old.left + old.width / 2 - box.left - box.width / 2;
-    const y = old.top - box.top;
-    if (Math.abs(x) + Math.abs(y) < 2) continue;
+    // The same choice at another place took its highlight with it.
+    if (!old || !mark || old.element === element) continue;
+    const { shown } = old;
+    const x = shown.left + shown.width / 2 - box.left - box.width / 2;
+    const y = shown.top - box.top;
     direction = x + y < 0 ? 1 : -1;
-    play(mark, shift(x, y), undefined, {
+    const isPages = list.matches(pageLists);
+    hasPageComing ||= isPages;
+    if (Math.abs(x) + Math.abs(y) < 2) continue;
+    const movement = play(mark, { transform: shift(x, y) }, undefined, {
       curve: 'move',
       pseudoElement: '::before',
     });
+    if (movement && isPages) {
+      movement.pause();
+      start.push(() => movement.play());
+    }
   }
-  return direction;
+  return { direction, start, hasPageComing };
 }
 
-/** The cards of a new page come in from the side it lies on. On a phone the whole page does, like in any app. */
-export function movePage(
+/** How far something nudges to the side it goes to. The eye follows a short way better than a whole one. */
+const PAGE_WAY = 20;
+const PLACE_WAY = 16;
+
+/** Which way a new page lies: down or up the sidebar, or beside the old one, like the tabs and the pages behind them. */
+function wayOfPage(before: Picture, now: Picture, isPhone: boolean) {
+  const down = (now.start?.top ?? 0) - (before.start?.top ?? 0);
+  if (!isPhone && before.start && now.start && Math.abs(down) > 2) {
+    return { x: 0, y: Math.sign(down) * PAGE_WAY };
+  }
+  const deeper = (now.page?.depth ?? 0) - (before.page?.depth ?? 0);
+  const onwards = (now.page?.order ?? 0) - (before.page?.order ?? 0);
+  return { x: (Math.sign(deeper || onwards) || 1) * PAGE_WAY, y: 0 };
+}
+
+/** The old page stays until the new one is ready. Returns how to let it go, the way the new one comes. */
+export function holdPage(
   before: Picture,
   now: Picture,
   isPhone: boolean,
-): void {
-  if (!before.page || !now.page) return;
-  const deeper = now.page.depth - before.page.depth;
-  const onwards = now.page.order >= before.page.order ? 1 : -1;
-  // The pages of one area lie beside each other, like the tabs that open them. The areas lie under each other in the sidebar.
-  const isBeside =
-    Math.floor(now.page.order) === Math.floor(before.page.order) || isPhone;
-  const from = isBeside ? shift(onwards * 24) : shift(0, onwards * 12);
-  if (isPhone && deeper !== 0) {
-    for (const part of document.querySelectorAll('main > *')) {
-      play(
-        part,
-        { ...shift(Math.sign(deeper) * 28), opacity: 0.5 },
-        undefined,
-        {
-          curve: 'sheet',
-        },
-      );
-    }
-    return;
+): (() => void)[] {
+  const { x, y } = wayOfPage(before, now, isPhone);
+  const options = { to: shift(-x, -y), below: isPhone ? 0 : headerEnd() };
+  // Nobody sees the end of a long list go, so it is not drawn once more.
+  for (const { element, box } of before.seen.values()) {
+    if (box.top > window.innerHeight && !element.isConnected) element.remove();
   }
-  for (const part of document.querySelectorAll('main > :not(header)')) {
-    play(part, { ...from, opacity: 0.4 });
-  }
+  return before.content
+    .filter(({ element }) => !element.isConnected)
+    .map(({ element, parent, box }) => layOver(element, parent, box, options));
+}
+
+export function enterPage(before: Picture, now: Picture, isPhone: boolean) {
+  const { x, y } = wayOfPage(before, now, isPhone);
+  for (const { element } of now.content) enter(element, shift(x, y), 'grow');
+}
+
+/** The room of a pop-up before and after it changed size, since both contents show for a moment. */
+function boxOfBoth(dialog: Element, before: Picture): DOMRect {
+  const box = dialog.closest('[data-moves="dialog"]') ?? dialog;
+  const now = box.getBoundingClientRect();
+  const old = before.seen.get(box)?.box ?? now;
+  const left = Math.min(now.left, old.left);
+  const top = Math.min(now.top, old.top);
+  return new DOMRect(
+    left,
+    top,
+    Math.max(now.right, old.right) - left,
+    Math.max(now.bottom, old.bottom) - top,
+  );
 }
 
 /** What a switch changes comes in from the side of the choice, and what it replaces fades where it stood. */
@@ -82,11 +120,20 @@ export function movePlaces(before: Picture, now: Picture): boolean {
     if (!old) continue;
     const orderOf = ({ element }: Seen) => Number(element.dataset.order);
     const way = orderOf(fresh) >= orderOf(old) ? 1 : -1;
+    const { axis } = fresh.element.dataset;
+    const by = (length: number) => {
+      if (axis === 'z') return `scale(${1 - length / 500})`;
+      return axis === 'y' ? shift(0, length) : shift(length);
+    };
+    const dialog = fresh.element.closest<HTMLElement>('[role=dialog]');
     leave(old.element, old.parent, old.box, {
-      by: way * -16,
-      below: old.element.closest('[role=dialog]') ? 0 : headerEnd(),
+      to: by(way * -PLACE_WAY),
+      below: headerEnd(),
+      within: dialog ? boxOfBoth(dialog, before) : undefined,
     });
-    play(fresh.element, { ...shift(way * 16), opacity: 0 });
+    const comeIn = () => enter(fresh.element, by(way * PLACE_WAY));
+    if (dialog) withoutScrollbar(dialog, comeIn);
+    else comeIn();
     hasMoved = true;
   }
   return hasMoved;
@@ -97,12 +144,12 @@ export function moveSide(before: Picture, now: Picture): boolean {
   let hasMoved = false;
   for (const { element } of ofKind(now, 'side')) {
     if (before.seen.has(element)) continue;
-    play(element, { ...shift(24), opacity: 0 });
+    enter(element, shift(24));
     hasMoved = true;
   }
   for (const { element, parent, box } of ofKind(before, 'side')) {
     if (element.isConnected) continue;
-    leave(element, parent, box, { by: 24, below: headerEnd() });
+    leave(element, parent, box, { to: shift(24), below: headerEnd() });
     hasMoved = true;
   }
   return hasMoved;
@@ -125,16 +172,33 @@ export function moveCells(
   if (fresh.length === 0 && !isGone) return false;
 
   for (const { element } of fresh) {
-    play(element, { ...shift((direction || 1) * 12), opacity: 0.2 });
+    enter(element, shift((direction || 1) * 12));
   }
   for (const { element, box, parent } of cells) {
     const old = before.seen.get(element)?.box;
     if (!old || !parent) continue;
+    // A bar would cross the amounts on its way. It comes in once they have passed.
+    if (element.dataset.side === 'bar') {
+      if (Math.abs(old.left - box.left) > 1) {
+        travel(
+          element,
+          { opacity: 0 },
+          { opacity: 1 },
+          { time: 'fast', delay: 120 },
+        );
+      }
+      continue;
+    }
     const isAtEnd = element.dataset.side === 'end';
     const x = isAtEnd ? old.right - box.right : old.left - box.left;
     const y = old.top + old.height / 2 - box.top - box.height / 2;
     if (Math.abs(x) + Math.abs(y) < 1 || Math.abs(x) > FURTHEST) continue;
-    play(element, shift(x, y), { transform: 'none' }, { curve: 'move' });
+    travel(
+      element,
+      { transform: shift(x, y) },
+      { transform: 'none' },
+      { curve: 'move' },
+    );
   }
   return true;
 }
@@ -165,12 +229,17 @@ export function moveRows(before: Picture, now: Picture): boolean {
       return false;
     for (const { element, own } of walks) {
       moves.push(() =>
-        play(element, shift(0, own), { transform: 'none' }, { curve: 'move' }),
+        travel(
+          element,
+          { transform: shift(0, own) },
+          { transform: 'none' },
+          { curve: 'move' },
+        ),
       );
     }
     for (const { element, box } of fresh) {
       if (isInSight(box) && !isInside(element, fresh))
-        moves.push(() => play(element, { opacity: 0 }, { opacity: 1 }));
+        moves.push(() => travel(element, { opacity: 0 }, { opacity: 1 }));
     }
     const below = gone.length > 0 ? headerEnd() : 0;
     for (const { element, parent, box } of gone) {

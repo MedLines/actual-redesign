@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 
 import { ColumnGroups, type ColumnGroup } from '../internal/ColumnGroups';
+import { stuckCard } from '../internal/styles';
 import type { Cells } from '../internal/TableCells';
 import { useTable, type TableColumn } from '../internal/tableContext';
 import { media, theme } from '../theme';
@@ -87,30 +88,7 @@ const listTitleClass = css({
 });
 const withTotalsClass = css({ alignItems: 'end', paddingBlock: space[12] });
 const withGroupsClass = css({ rowGap: space[4], paddingBlock: space[12] });
-// The strip behind it hides what scrolls past in the gap under the page header.
-const stickyClass = css({
-  position: 'sticky',
-  zIndex: 3,
-  top: '76px',
-  '&::before': {
-    content: '""',
-    position: 'absolute',
-    zIndex: -1,
-    insetInline: 0,
-    top: `-${space[12]}`,
-    height: space[32],
-    background: color.page,
-  },
-  '&::after': {
-    content: '""',
-    position: 'absolute',
-    zIndex: -1,
-    inset: 0,
-    borderRadius: corner.card,
-    background: color.card,
-  },
-  [media.phone]: { position: 'static' },
-});
+const stickyClass = css(stuckCard);
 const titleClass = css({
   color: color.ink,
   display: 'flex',

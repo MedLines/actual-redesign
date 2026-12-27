@@ -3,7 +3,8 @@ import { Button as AriaButton, Link as AriaLink } from 'react-aria-components';
 
 import { css } from '@emotion/css';
 
-import { theme } from '../theme';
+import { fingerTarget } from '../internal/styles';
+import { media, theme } from '../theme';
 
 type TextLinkProps = {
   children: ReactNode;
@@ -27,6 +28,7 @@ const looks = {
     '&[data-hovered]': { color: theme.color.ink },
   }),
   plain: css({
+    [media.phone]: fingerTarget,
     '&[data-hovered]': {
       color: theme.color.ink,
       textDecoration: 'underline',

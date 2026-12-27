@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { css } from '@emotion/css';
 
+import { stuckCard } from '../internal/styles';
 import { Amount } from '../primitives/Amount';
 import { IconButton } from '../primitives/IconButton';
 import { Text } from '../primitives/Text';
@@ -38,6 +39,7 @@ const stickyClass = css({
   },
 });
 const headerClass = css({
+  ...stuckCard,
   borderRadius: theme.corner.card,
   background: theme.color.card,
   boxShadow: theme.shadow.card,
@@ -73,8 +75,6 @@ export function SelectionBar({
     </Toolbar>
   );
   return (
-    <div className={`${stickyClass} ${place === 'header' ? headerClass : ''}`}>
-      {bar}
-    </div>
+    <div className={place === 'header' ? headerClass : stickyClass}>{bar}</div>
   );
 }

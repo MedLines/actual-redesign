@@ -18,6 +18,8 @@ type PageHeaderProps = {
   titleAction?: ReactNode;
   /** Right after the title: the months, or a `Segmented` with `surface="page"`. */
   beside?: ReactNode;
+  /** `beside` takes all the room up to the actions, for a `MonthStrip`. */
+  isBesideWide?: boolean;
   /** At the end: a `Button` and the `Menu` of the page. On a phone only round buttons fit. */
   actions?: ReactNode;
 };
@@ -74,6 +76,11 @@ const besideClass = css({
     '& > *': { width: '100%' },
   },
 });
+const wideClass = css({
+  flex: 1,
+  marginRight: space[8],
+  '& > *': { width: '100%' },
+});
 const actionsClass = css({
   display: 'flex',
   flex: 'none',
@@ -88,6 +95,7 @@ export function PageHeader({
   backHref,
   titleAction,
   beside,
+  isBesideWide = false,
   actions,
 }: PageHeaderProps) {
   const { t } = useTranslation();
@@ -105,7 +113,11 @@ export function PageHeader({
         <Heading level={1}>{title}</Heading>
         {titleAction && <div className={titleActionClass}>{titleAction}</div>}
       </div>
-      {beside && <div className={besideClass}>{beside}</div>}
+      {beside && (
+        <div className={`${besideClass} ${isBesideWide ? wideClass : ''}`}>
+          {beside}
+        </div>
+      )}
       {actions && <div className={actionsClass}>{actions}</div>}
     </header>
   );
