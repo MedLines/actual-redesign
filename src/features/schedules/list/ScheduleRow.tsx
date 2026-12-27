@@ -5,10 +5,12 @@ import { SchedulePicture } from '../shared/SchedulePicture';
 import { useNearDayText } from '../shared/useNearDayText';
 
 import { DueText } from './DueText';
+import { ScheduleFactsButton } from './ScheduleFactsButton';
 import { ScheduleRowMenu } from './ScheduleRowMenu';
 import type { ScheduleRowData } from './scheduleRows';
 import { useScheduleChanges } from './useScheduleChanges';
 
+import { useIsReadOnly } from '@/data';
 import {
   Amount,
   Button,
@@ -28,19 +30,21 @@ type ScheduleRowProps = {
 
 export function ScheduleRow({ row, fullBalance }: ScheduleRowProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const dayText = useNearDayText();
   const { post } = useScheduleChanges();
   const { open: edit } = useDialog('schedule');
   const { balanceAfter, status, schedule } = row;
   const isDue = status === 'missed' || status === 'due';
+  const name = <ScheduleName name={row.name} payeeName={row.payeeName} />;
   return (
     <TableRow
       cells={{
         picture: <SchedulePicture payment={row} />,
-        name: (
-          <PlainButton onPress={() => edit(row.id)}>
-            <ScheduleName name={row.name} payeeName={row.payeeName} />
-          </PlainButton>
+        name: isReadOnly ? (
+          <ScheduleFactsButton row={row}>{name}</ScheduleFactsButton>
+        ) : (
+          <PlainButton onPress={() => edit(row.id)}>{name}</PlainButton>
         ),
         date: <Text tone="mid">{dayText(row.date)}</Text>,
         repeats: isDue ? (
@@ -54,19 +58,20 @@ export function ScheduleRow({ row, fullBalance }: ScheduleRowProps) {
             isApproximate={schedule.amountOp !== 'is'}
           />
         ),
-        bar: isDue ? (
-          <Button size="small" onPress={() => void post(row)}>
-            {t('Post')}
-          </Button>
-        ) : (
-          balanceAfter !== null && (
-            <CategoryBar hue="sky" share={balanceAfter / fullBalance} />
-          )
-        ),
+        bar:
+          isDue && !isReadOnly ? (
+            <Button size="small" onPress={() => void post(row)}>
+              {t('Post')}
+            </Button>
+          ) : (
+            balanceAfter !== null && (
+              <CategoryBar hue="sky" share={balanceAfter / fullBalance} />
+            )
+          ),
         left: balanceAfter !== null && (
           <Amount value={balanceAfter} fraction="hide" tone="negative" />
         ),
-        menu: <ScheduleRowMenu row={row} />,
+        menu: !isReadOnly && <ScheduleRowMenu row={row} />,
       }}
     />
   );

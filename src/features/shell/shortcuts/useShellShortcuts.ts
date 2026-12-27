@@ -4,6 +4,7 @@ import { useHiddenAmounts } from '../sidebar/useHiddenAmounts';
 
 import { useHistorySteps } from './useHistorySteps';
 
+import { useIsReadOnly } from '@/data';
 import { useShortcuts } from '@/features/shortcuts';
 import { useSyncNow } from '@/features/sync';
 import { useAddTransaction } from '@/features/transactions';
@@ -18,22 +19,25 @@ export function useShellShortcuts() {
   const { toggle } = useHiddenAmounts();
   const { undo, redo } = useHistorySteps();
   const { syncNow } = useSyncNow();
+  const isReadOnly = useIsReadOnly();
 
   useShortcuts(
     {
       'mod+k': () => search.open(),
       'mod+o': () => void navigate(paths.files()),
-      'mod+s': () => void syncNow(),
+      ...(!isReadOnly && { 'mod+s': () => void syncNow() }),
       'mod+shift+p': () => void toggle(),
     },
     { worksWhileTyping: true },
   );
   useShortcuts(
-    { 'mod+z': () => void undo(), 'mod+shift+z': () => void redo() },
+    isReadOnly
+      ? {}
+      : { 'mod+z': () => void undo(), 'mod+shift+z': () => void redo() },
     { worksUntilTyped: true },
   );
   useShortcuts({
-    n: () => addTransaction(),
+    ...(!isReadOnly && { n: () => addTransaction() }),
     h: () => void toggle(),
     '?': () => shortcutList.open(),
   });

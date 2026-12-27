@@ -28,10 +28,17 @@ export function useProgressRows(
   const pictureOf = useCategoryPicture();
   const counted = new Set(spending.categories.map(({ id }) => id));
   const groups = expenseGroups(budget)
-    .map(({ id, name, categories }) => ({
+    .map(({ id, name, hidden, categories }) => ({
       id,
       name,
-      categories: categories.filter(category => counted.has(category.id)),
+      // A hidden one only counts in a month that used it.
+      categories: categories.filter(
+        category =>
+          counted.has(category.id) &&
+          ((!hidden && !category.hidden) ||
+            category.spent !== 0 ||
+            category.budgeted !== 0),
+      ),
     }))
     .filter(({ categories }) => categories.length > 0);
 

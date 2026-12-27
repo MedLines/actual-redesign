@@ -5,7 +5,7 @@ import type { CategoryMonth } from '../shared/budgetMonth';
 import type { CategoryMonthRef } from '../shared/categoryMonth';
 import { useAddInMonth } from '../shared/useAddInMonth';
 
-import { useTransactions } from '@/data';
+import { useIsReadOnly, useTransactions } from '@/data';
 import {
   Amount,
   Button,
@@ -34,6 +34,7 @@ export function CategoryTransactions({
   onClose,
 }: CategoryTransactionsProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const pictureOf = useCategoryPicture();
   const addTransaction = useAddInMonth();
   const { month, categoryId } = place;
@@ -74,9 +75,11 @@ export function CategoryTransactions({
             {t('See all in the account list')}
           </TextLink>
         </Inline>
-        <Button icon="plus" onPress={() => addTransaction(place)}>
-          {t('Add transaction')}
-        </Button>
+        {!isReadOnly && (
+          <Button icon="plus" onPress={() => addTransaction(place)}>
+            {t('Add transaction')}
+          </Button>
+        )}
       </Inline>
       <TransactionTable label={title} query={query} />
     </Dialog>

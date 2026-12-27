@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { usePreferenceActions, usePreferences } from '@/data';
+import { useIsReadOnly, usePreferenceActions, usePreferences } from '@/data';
 import { IconButton, Menu, MenuDivider, MenuItem } from '@/design-system';
 import { useUndoToast } from '@/features/shared';
 
@@ -18,6 +18,7 @@ export function PayeesMenu({
   onDeleteUnused,
 }: PayeesMenuProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const { data: preferences } = usePreferences();
   const { setPreference } = usePreferenceActions();
   const showUndoToast = useUndoToast();
@@ -39,19 +40,23 @@ export function PayeesMenu({
         <IconButton icon="more" label={t('Payee options')} look="quiet" />
       }
     >
-      <MenuItem isSelected={isLearning} onPress={() => void toggleLearning()}>
-        {t('Remember categories')}
-      </MenuItem>
+      {!isReadOnly && (
+        <MenuItem isSelected={isLearning} onPress={() => void toggleLearning()}>
+          {t('Remember categories')}
+        </MenuItem>
+      )}
       <MenuItem
         isSelected={onlyUnused}
         onPress={() => onOnlyUnusedChange(!onlyUnused)}
       >
         {t('Show unused only')}
       </MenuItem>
-      <MenuDivider />
-      <MenuItem isDisabled={!hasUnused} onPress={onDeleteUnused}>
-        {t('Delete unused payees')}
-      </MenuItem>
+      {!isReadOnly && <MenuDivider />}
+      {!isReadOnly && (
+        <MenuItem isDisabled={!hasUnused} onPress={onDeleteUnused}>
+          {t('Delete unused payees')}
+        </MenuItem>
+      )}
     </Menu>
   );
 }

@@ -1,4 +1,5 @@
 import { TourDialog } from '../help/TourDialog';
+import { ReadOnlyGuard } from '../readOnly/ReadOnlyGuard';
 import { SearchDialog } from '../search/SearchDialog';
 import { ShortcutsDialog } from '../shortcuts/ShortcutsDialog';
 
@@ -24,6 +25,7 @@ const loadScheduleDialog = async () =>
 export function ShellDialogs() {
   return (
     <>
+      <ReadOnlyGuard />
       <TransactionDialog />
       <CategorizeDialog />
       <AccountDialogs />

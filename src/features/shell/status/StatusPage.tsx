@@ -15,7 +15,7 @@ type StatusPageProps = {
   icon: IconName;
   title: string;
   /** One or two `Button`s. */
-  actions: ReactNode;
+  actions?: ReactNode;
   children: ReactNode;
 };
 
@@ -52,9 +52,11 @@ export function StatusPage({
           {children}
         </Text>
       </div>
-      <Inline gap={8} justify="center">
-        {actions}
-      </Inline>
+      {actions && (
+        <Inline gap={8} justify="center">
+          {actions}
+        </Inline>
+      )}
     </main>
   );
 }

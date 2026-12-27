@@ -92,6 +92,8 @@ export type DevicePreferences = {
   singleKeyShortcuts: boolean;
   'schedules.showCompleted': boolean;
   'schedules.sort': string | null;
+  /** The words about a budget from Actual that cannot be changed here. */
+  'ui.readOnlyBannerClosed': boolean;
   'tour.introSeen': boolean;
   notifyWhenUpdateIsAvailable: boolean;
   'flags.updateNotificationShownForVersion': string | null;

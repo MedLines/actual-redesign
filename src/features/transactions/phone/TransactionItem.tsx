@@ -20,9 +20,10 @@ type TransactionItemProps = {
   balance?: number;
   isAccountShown: boolean;
   isSelected: boolean;
-  onPress: (transaction: Transaction) => void;
-  onHold: (transaction: Transaction) => void;
-  onToggleCleared: (transaction: Transaction) => void;
+  /** Without these it is only there to read. */
+  onPress?: (transaction: Transaction) => void;
+  onHold?: (transaction: Transaction) => void;
+  onToggleCleared?: (transaction: Transaction) => void;
 };
 
 const otherIcons = {
@@ -51,7 +52,7 @@ export const TransactionItem = memo(function TransactionItem({
     .filter(({ type }) => type === 'tag')
     .map(({ text }) => text.replace(/^#/, ''));
   const words = {
-    category: names.categoryOf(category)?.name ?? t('Categorize'),
+    category: names.categoryOf(category)?.name ?? names.missingCategory,
     split: [
       ...new Set(
         subtransactions.map(
@@ -97,12 +98,12 @@ export const TransactionItem = memo(function TransactionItem({
       end={
         <ClearedMark
           state={reconciled ? 'locked' : cleared ? 'cleared' : 'uncleared'}
-          onPress={() => onToggleCleared(transaction)}
+          onPress={onToggleCleared && (() => onToggleCleared(transaction))}
         />
       }
       isSelected={isSelected}
-      onPress={() => onPress(transaction)}
-      onHold={() => onHold(transaction)}
+      onPress={onPress && (() => onPress(transaction))}
+      onHold={onHold && (() => onHold(transaction))}
     />
   );
 });

@@ -8,7 +8,7 @@ import { FileRow } from './list/FileRow';
 import { ServerLine } from './list/ServerLine';
 import { OutsidePage } from './OutsidePage';
 
-import { useBudgetFiles, useCurrentBudget } from '@/data';
+import { useBudgetFiles, useCurrentBudget, useIsReadOnly } from '@/data';
 import {
   Button,
   Card,
@@ -27,6 +27,8 @@ export function FilesPage() {
   const { data: files } = useBudgetFiles();
   const { data: openBudget } = useCurrentBudget();
   const importBudget = useDialog('import-budget');
+  // The budgets of Actual that are open here have no server.
+  const isReadOnly = useIsReadOnly();
   return (
     <OutsidePage title={t('Budgets')}>
       <Card inset="rows">
@@ -53,9 +55,14 @@ export function FilesPage() {
         <Button variant="main" href={paths.newBudget()}>
           {t('New budget')}
         </Button>
-        <Button onPress={() => importBudget.open()}>{t('Import file')}</Button>
+        <Button onPress={() => importBudget.open('actual')}>
+          {t('Open your Actual budget')}
+        </Button>
+        <Button onPress={() => importBudget.open()}>
+          {t('Import from YNAB')}
+        </Button>
       </ActionRow>
-      <ServerLine />
+      {!isReadOnly && <ServerLine />}
       <FileDialogs />
       <ImportDialog />
     </OutsidePage>

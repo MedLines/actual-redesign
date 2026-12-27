@@ -3,7 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { useCategoryDialogs } from '../shared/budgetDialogs';
 import { useBudgetAmounts } from '../shared/useBudgetAmounts';
 
-import type { BudgetType, ExpenseCategoryMonth } from '@/data';
+import {
+  type BudgetType,
+  type ExpenseCategoryMonth,
+  useIsReadOnly,
+} from '@/data';
 import {
   Amount,
   Menu,
@@ -28,6 +32,7 @@ export function BalanceCell({
   isPlanned,
 }: BalanceCellProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const { formatAmount } = useFormat();
   const { openCover, openTransfer } = useCategoryDialogs();
   const { setCarryover } = useBudgetAmounts(month);
@@ -41,6 +46,8 @@ export function BalanceCell({
       tone={balance < 0 && !isPlanned ? 'plain' : 'balance'}
     />
   );
+  if (isReadOnly) return amount;
+
   const values = { name, amount: formatAmount(balance, { fraction: 'hide' }) };
 
   if (type === 'tracking') {

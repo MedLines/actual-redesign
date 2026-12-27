@@ -6,7 +6,7 @@ import { budgetDialogs } from '../shared/budgetDialogs';
 import { HoldButton } from '../summary/HoldButton';
 import { useMonthFacts } from '../summary/useMonthFacts';
 
-import type { BudgetMonth } from '@/data';
+import { type BudgetMonth, useIsReadOnly } from '@/data';
 import { ActionList, Facts, Sheet } from '@/design-system';
 import { formatMonth } from '@/lib/months';
 import { useDialog } from '@/navigation';
@@ -20,6 +20,7 @@ type MonthSheetProps = {
 /** What the month is made of and everything that can be done with it. */
 export function MonthSheet({ budget, isOpen, onClose }: MonthSheetProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const facts = useMonthFacts(budget);
   const reorder = useDialog(budgetDialogs.reorder);
   const name = formatMonth(budget.month, 'MMMM');
@@ -27,22 +28,26 @@ export function MonthSheet({ budget, isOpen, onClose }: MonthSheetProps) {
   return (
     <Sheet title={name} isOpen={isOpen} onOpenChange={onClose}>
       <Facts facts={facts} />
-      {budget.type === 'envelope' && budget.toBudget > 0 && (
+      {!isReadOnly && budget.type === 'envelope' && budget.toBudget > 0 && (
         <HoldButton budget={budget} hasAmount />
       )}
       <ActionList
         label={t('Actions for {{month}}', { month: name })}
         actions={closingAfter(
           [
-            note,
+            ...note,
             ...fill,
             ...view,
-            {
-              id: 'reorder',
-              label: t('Reorder groups'),
-              opensDialog: true,
-              onPress: () => reorder.open(),
-            },
+            ...(isReadOnly
+              ? []
+              : [
+                  {
+                    id: 'reorder',
+                    label: t('Reorder groups'),
+                    opensDialog: true,
+                    onPress: () => reorder.open(),
+                  },
+                ]),
           ],
           onClose,
         )}

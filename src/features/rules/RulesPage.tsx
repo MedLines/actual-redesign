@@ -9,7 +9,7 @@ import { SortedShareCard } from './side/SortedShareCard';
 import { TryTransactionCard } from './side/TryTransactionCard';
 import { usePayeesWithoutRule } from './side/usePayeesWithoutRule';
 
-import { usePayees } from '@/data';
+import { useIsReadOnly, usePayees } from '@/data';
 import {
   Button,
   Card,
@@ -27,6 +27,7 @@ import { paths, useDialog } from '@/navigation';
 
 export function RulesPage() {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const isPhone = useIsPhone();
   const list = useRuleList();
   const { data, groups, payeeId, isFiltered } = list;
@@ -36,7 +37,7 @@ export function RulesPage() {
   const payeeName = payees?.find(({ id }) => id === payeeId)?.name;
   const add = () => openRule(payeeId ? `payee:${payeeId}` : undefined);
 
-  const addButton = (
+  const addButton = !isReadOnly && (
     <Button icon="plus" onPress={add}>
       {t('Add rule')}
     </Button>
@@ -66,7 +67,9 @@ export function RulesPage() {
           backHref={isPhone ? paths.more() : undefined}
           actions={
             isPhone ? (
-              <IconButton icon="plus" label={t('Add rule')} onPress={add} />
+              !isReadOnly && (
+                <IconButton icon="plus" label={t('Add rule')} onPress={add} />
+              )
             ) : (
               <>
                 {searchField}
@@ -111,7 +114,9 @@ export function RulesPage() {
             <EmptyState>{t('No rules match.')}</EmptyState>
           ) : (
             <EmptyState action={addButton}>
-              {t('Rules fill in the payee and category for you.')}
+              {isReadOnly
+                ? t('No rules in this budget')
+                : t('Rules fill in the payee and category for you.')}
             </EmptyState>
           )}
         </Card>

@@ -19,7 +19,7 @@ import { PickedBar } from './PickedBar';
 import { TransactionDays } from './TransactionDays';
 import { UpcomingList } from './UpcomingList';
 
-import { useRunningBalances } from '@/data';
+import { useIsReadOnly, useRunningBalances } from '@/data';
 import {
   Card,
   IconButton,
@@ -46,6 +46,7 @@ export function PhoneAccount({
   currentId,
 }: AccountPageProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const names = useRowNames();
   const upcoming = useUpcomingRows(view);
   const { transactions } = found;
@@ -60,114 +61,121 @@ export function PhoneAccount({
   const [hasPickingStarted, setHasPickingStarted] = useState(false);
   const isPicking = hasPickingStarted || selection.ids.size > 0;
 
+  const page = (
+    <PageLayout
+      header={
+        <PageHeader
+          title={title}
+          backHref={paths.accounts()}
+          titleAction={
+            account && (
+              <NoteButton
+                noteId={`account-${account.id}`}
+                name={account.name}
+                canAdd
+              />
+            )
+          }
+          actions={
+            <Menu
+              label={t('Options for {{name}}', { name: title })}
+              align="end"
+              trigger={
+                <IconButton icon="more" label={t('Options')} look="raised" />
+              }
+            >
+              {!isReadOnly && (
+                <>
+                  {account && !account.closed && (
+                    <MenuItem onPress={() => openReconcile()}>
+                      {t('Reconcile')}
+                    </MenuItem>
+                  )}
+                  {account ? (
+                    <AccountActionItems account={account} />
+                  ) : (
+                    <MenuItem href={paths.importTransactions()}>
+                      {t('Import a file')}
+                    </MenuItem>
+                  )}
+                  <MenuItem onPress={() => setHasPickingStarted(true)}>
+                    {t('Pick transactions')}
+                  </MenuItem>
+                  <MenuDivider />
+                </>
+              )}
+              <ListSettingItems
+                title={title}
+                view={view}
+                list={list}
+                found={found}
+                columns={columns}
+              />
+            </Menu>
+          }
+        />
+      }
+    >
+      {reconcile.isOn ? (
+        <ReconcileCard ref={cardRef} reconcile={reconcile} />
+      ) : (
+        view.scope !== 'uncategorized' && <PhoneBalance view={view} />
+      )}
+      <SearchField
+        label={t('Search {{name}}', { name: title })}
+        look="page"
+        value={list.search}
+        onChange={list.setSearch}
+      />
+      <RegisterFilters
+        surface="page"
+        list={list}
+        count={transactions.length}
+        total={found.total}
+      />
+      {!list.isNarrowed && <UpcomingList rows={upcoming} names={names} />}
+      <TransactionDays
+        transactions={transactions}
+        names={names}
+        balances={showsBalance ? balances : undefined}
+        isAccountShown={account === undefined}
+        selection={selection}
+        isPicking={isPicking}
+        asksCategory={view.scope === 'uncategorized'}
+        currentId={currentId}
+      />
+      {transactions.length === 0 && (
+        <Card>
+          <RegisterEmpty
+            found={found}
+            isNarrowed={list.isNarrowed}
+            onClear={list.clear}
+          />
+        </Card>
+      )}
+      {isPicking && (
+        <PickedBar
+          selection={selection}
+          onShowOnly={list.showOnly}
+          onDone={() => {
+            selection.clear();
+            setHasPickingStarted(false);
+          }}
+        />
+      )}
+      {reconcile.isOn && !isInView && !isPicking && (
+        <ReconcileBar reconcile={reconcile} />
+      )}
+    </PageLayout>
+  );
+  // A budget to look at has nothing to sync.
+  if (isReadOnly) return page;
   return (
     <PullToRefresh
       label={t('Syncing')}
       onRefresh={() => syncBanks(account?.id)}
     >
-      <PageLayout
-        header={
-          <PageHeader
-            title={title}
-            backHref={paths.accounts()}
-            titleAction={
-              account && (
-                <NoteButton
-                  noteId={`account-${account.id}`}
-                  name={account.name}
-                  canAdd
-                />
-              )
-            }
-            actions={
-              <Menu
-                label={t('Options for {{name}}', { name: title })}
-                align="end"
-                trigger={
-                  <IconButton icon="more" label={t('Options')} look="raised" />
-                }
-              >
-                {account ? (
-                  <>
-                    {!account.closed && (
-                      <MenuItem onPress={() => openReconcile()}>
-                        {t('Reconcile')}
-                      </MenuItem>
-                    )}
-                    <AccountActionItems account={account} />
-                  </>
-                ) : (
-                  <MenuItem href={paths.importTransactions()}>
-                    {t('Import a file')}
-                  </MenuItem>
-                )}
-                <MenuItem onPress={() => setHasPickingStarted(true)}>
-                  {t('Pick transactions')}
-                </MenuItem>
-                <MenuDivider />
-                <ListSettingItems
-                  title={title}
-                  view={view}
-                  list={list}
-                  found={found}
-                  columns={columns}
-                />
-              </Menu>
-            }
-          />
-        }
-      >
-        {reconcile.isOn ? (
-          <ReconcileCard ref={cardRef} reconcile={reconcile} />
-        ) : (
-          view.scope !== 'uncategorized' && <PhoneBalance view={view} />
-        )}
-        <SearchField
-          label={t('Search {{name}}', { name: title })}
-          look="page"
-          value={list.search}
-          onChange={list.setSearch}
-        />
-        <RegisterFilters
-          surface="page"
-          list={list}
-          count={transactions.length}
-          total={found.total}
-        />
-        {!list.isNarrowed && <UpcomingList rows={upcoming} names={names} />}
-        <TransactionDays
-          transactions={transactions}
-          names={names}
-          balances={showsBalance ? balances : undefined}
-          isAccountShown={account === undefined}
-          selection={selection}
-          isPicking={isPicking}
-          asksCategory={view.scope === 'uncategorized'}
-          currentId={currentId}
-        />
-        {transactions.length === 0 && (
-          <Card>
-            <RegisterEmpty
-              found={found}
-              isNarrowed={list.isNarrowed}
-              onClear={list.clear}
-            />
-          </Card>
-        )}
-        {isPicking && (
-          <PickedBar
-            selection={selection}
-            onShowOnly={list.showOnly}
-            onDone={() => {
-              selection.clear();
-              setHasPickingStarted(false);
-            }}
-          />
-        )}
-        {reconcile.isOn && !isInView && !isPicking && (
-          <ReconcileBar reconcile={reconcile} />
-        )}
-      </PageLayout>
+      {page}
     </PullToRefresh>
   );
 }

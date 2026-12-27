@@ -7,7 +7,11 @@ import { CategoryTransactions } from './CategoryTransactions';
 import { FillFieldMenu } from './FillFieldMenu';
 import { useIncomeFacts } from './useIncomeFacts';
 
-import type { BudgetType, IncomeCategoryMonth } from '@/data';
+import {
+  type BudgetType,
+  type IncomeCategoryMonth,
+  useIsReadOnly,
+} from '@/data';
 import {
   AmountSummary,
   Checkbox,
@@ -27,6 +31,7 @@ type IncomeDetailsProps = {
 /** What an income category received, and what is done with it. */
 export function IncomeDetails({ category, month, type }: IncomeDetailsProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const { setAmount, setAutoHold } = useBudgetAmounts(month);
   const facts = useIncomeFacts(category.id, month);
   return (
@@ -37,7 +42,7 @@ export function IncomeDetails({ category, month, type }: IncomeDetailsProps) {
         value={category.received}
         aside={<Text>{t('received')}</Text>}
       />
-      {type === 'tracking' && (
+      {type === 'tracking' && !isReadOnly && (
         <StepperField
           label={t('Budgeted')}
           value={category.budgeted}
@@ -46,8 +51,24 @@ export function IncomeDetails({ category, month, type }: IncomeDetailsProps) {
           end={<FillFieldMenu category={category} month={month} type={type} />}
         />
       )}
-      <Facts facts={facts} />
-      {type === 'envelope' && (
+      <Facts
+        facts={
+          type === 'tracking' && isReadOnly
+            ? [
+                {
+                  id: 'budgeted',
+                  label: t('Budgeted'),
+                  value: category.budgeted,
+                },
+                ...facts,
+              ]
+            : facts
+        }
+      />
+      {type === 'envelope' && isReadOnly && category.carryover && (
+        <Text tone="mid">{t('This income is held for next month')}</Text>
+      )}
+      {type === 'envelope' && !isReadOnly && (
         <Checkbox
           isSelected={category.carryover}
           onChange={isOn => void setAutoHold(category, isOn)}

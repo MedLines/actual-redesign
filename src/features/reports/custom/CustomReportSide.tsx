@@ -5,6 +5,7 @@ import { WideSetting } from '../settings/WideSetting';
 import { CustomReportSettings } from './CustomReportSettings';
 import type { ReportSaving } from './useReportSaving';
 
+import { useIsReadOnly } from '@/data';
 import { Button, Card, Stack, Text, TextField } from '@/design-system';
 import { useDialog } from '@/navigation';
 
@@ -13,10 +14,25 @@ type CustomReportSideProps = { isSaved: boolean; saving: ReportSaving };
 /** The name of a report, everything it is set to, and saving it. */
 export function CustomReportSide({ isSaved, saving }: CustomReportSideProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const saveAsNew = useDialog('save-as-new');
   const { report, change, isChanged, isOnCard, dashboard } = saving;
   const hasSave = !isSaved || isChanged;
   const saveLabel = isSaved ? t('Update report') : t('Save report');
+  if (isReadOnly) {
+    return (
+      <Card inset="rows" isStretched>
+        <CustomReportSettings report={report} onChange={change} />
+        {isChanged && (
+          <WideSetting>
+            <Button isFullWidth onPress={saving.reset}>
+              {t('Undo the changes')}
+            </Button>
+          </WideSetting>
+        )}
+      </Card>
+    );
+  }
   return (
     <Card inset="rows" isStretched>
       <WideSetting>

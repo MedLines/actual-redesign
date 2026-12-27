@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 
-import { expenseCategories } from '../shared/budgetMonth';
+import {
+  expenseCategories,
+  visibleExpenseCategories,
+} from '../shared/budgetMonth';
 
 import { type Purchase, purchasesOf } from './purchases';
 
@@ -57,7 +60,12 @@ export function useMonthSpending(budget: BudgetMonth): MonthSpending | null {
 
   return useMemo(() => {
     if (!accounts || !list) return null;
-    const categories = expenseCategories(budget).filter(isSpending);
+    // Actual leaves hidden categories out of the totals of a tracking budget.
+    const counted =
+      budget.type === 'tracking'
+        ? visibleExpenseCategories(budget)
+        : expenseCategories(budget);
+    const categories = counted.filter(isSpending);
     const total = (field: 'spent' | 'budgeted') =>
       categories.reduce((sum, category) => sum + category[field], 0);
     return {
@@ -72,9 +80,7 @@ export function useMonthSpending(budget: BudgetMonth): MonthSpending | null {
         accountIds: new Set(
           accounts.filter(({ offbudget }) => !offbudget).map(({ id }) => id),
         ),
-        categoryIds: new Set(
-          expenseCategories(budget).map(category => category.id),
-        ),
+        categoryIds: new Set(counted.map(category => category.id)),
       }),
     };
   }, [accounts, budget, list, month, today]);

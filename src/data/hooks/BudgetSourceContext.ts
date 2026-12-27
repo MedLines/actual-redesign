@@ -1,4 +1,4 @@
-import { createContext, use } from 'react';
+import { createContext, use, useSyncExternalStore } from 'react';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
@@ -18,6 +18,18 @@ export function useBudgetSource(): BudgetSourceContextValue {
   const value = use(BudgetSourceContext);
   if (!value) throw new Error('Put the app inside a BudgetSourceProvider');
   return value;
+}
+
+/** The day the open budget is read on. A sample has its own. */
+export function useToday(): string {
+  const { source } = useBudgetSource();
+  return useSyncExternalStore(source.subscribe, source.today);
+}
+
+/** Whether the open budget is only there to look at. */
+export function useIsReadOnly(): boolean {
+  const { source } = useBudgetSource();
+  return useSyncExternalStore(source.subscribe, source.isReadOnly);
 }
 
 /**

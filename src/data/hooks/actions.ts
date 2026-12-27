@@ -5,7 +5,11 @@ import { useMutation } from '@tanstack/react-query';
 import type { BudgetSource } from '../BudgetSource';
 import type { ImportFile, UndoState } from '../types';
 
-import { useBudgetSource, useSourceQuery } from './BudgetSourceContext';
+import {
+  useBudgetSource,
+  useIsReadOnly,
+  useSourceQuery,
+} from './BudgetSourceContext';
 
 type AsyncMethod = NonNullable<
   {
@@ -201,15 +205,20 @@ export function useSampleReset(): (() => Promise<void>) | null {
   return useMemo(() => source.resetSample?.bind(source) ?? null, [source]);
 }
 
+/** Goes back to the sample, `null` unless a budget from Actual is open. */
+export function useReturnToSample(): (() => Promise<void>) | null {
+  const { source } = useBudgetSource();
+  const isReadOnly = useIsReadOnly();
+  return isReadOnly ? (source.returnToSample ?? null) : null;
+}
+
 /** Gives a file to try the import with, `null` when the budgets are real. */
 export function useSampleImportFile():
   | ((accountId: string | null) => Promise<ImportFile>)
   | null {
   const { source } = useBudgetSource();
-  return useMemo(
-    () => source.getSampleImportFile?.bind(source) ?? null,
-    [source],
-  );
+  const isReadOnly = useIsReadOnly();
+  return isReadOnly ? null : (source.getSampleImportFile ?? null);
 }
 
 /** Runs several writes as one change, with one step to undo them all. */

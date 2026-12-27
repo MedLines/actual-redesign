@@ -20,7 +20,7 @@ import type { useSplits } from './useSplits';
 import { useToggleCleared } from './useToggleCleared';
 import type { UpcomingRows } from './useUpcomingRows';
 
-import type { Transaction, TransactionSort } from '@/data';
+import { type Transaction, type TransactionSort, useIsReadOnly } from '@/data';
 import {
   Button,
   Table,
@@ -70,7 +70,7 @@ const moreClass = css({
   padding: theme.space[12],
 });
 
-/** Transactions in columns, changed in place. */
+/** Transactions in columns, changed in place where the budget can change. */
 export function RegisterTable({
   label,
   columns,
@@ -88,6 +88,7 @@ export function RegisterTable({
   movesOn = false,
 }: RegisterTableProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const names = useRowNames();
   const [dialog, mayChange] = useReconciledQuestion();
   const toggleCleared = useToggleCleared(mayChange);
@@ -108,14 +109,26 @@ export function RegisterTable({
   const actions = useMemo<RowActions>(() => {
     const labels = new Map(columns.map(column => [column.id, column.label]));
     return {
-      onEdit: (transaction, columnId) => void start(transaction, columnId),
-      onToggleCleared: transaction => void toggleCleared(transaction),
+      onEdit: isReadOnly
+        ? undefined
+        : (transaction, columnId) => void start(transaction, columnId),
+      onToggleCleared: isReadOnly
+        ? undefined
+        : transaction => void toggleCleared(transaction),
       onToggleSplit: toggleSplit,
       onSelect: toggleSelected,
       onPickTag,
       labelOf: columnId => labels.get(columnId) ?? '',
     };
-  }, [columns, start, toggleCleared, toggleSplit, toggleSelected, onPickTag]);
+  }, [
+    isReadOnly,
+    columns,
+    start,
+    toggleCleared,
+    toggleSplit,
+    toggleSelected,
+    onPickTag,
+  ]);
 
   const openNext = (index: number) => {
     const next = transactions[index + 1];

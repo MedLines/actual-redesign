@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { AboutSection } from './AboutSection';
+import { BudgetFactsSection } from './BudgetFactsSection';
 import { BudgetSection } from './BudgetSection';
 import { DataSection } from './DataSection';
 import { FormatsSection } from './FormatsSection';
@@ -11,12 +12,13 @@ import { SettingsPreview } from './SettingsPreview';
 import { SidebarSection } from './SidebarSection';
 import { useOpenSection } from './useOpenSection';
 
-import { usePreferences } from '@/data';
+import { useIsReadOnly, usePreferences } from '@/data';
 import { PageHeader, PageLayout, useIsPhone } from '@/design-system';
 import { paths } from '@/navigation';
 
 export function SettingsPage() {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const isPhone = useIsPhone();
   const { isSuccess } = usePreferences();
   useOpenSection(isSuccess);
@@ -33,11 +35,11 @@ export function SettingsPage() {
       <LookSection />
       <FormatsSection />
       {!isPhone && <SidebarSection />}
-      <BudgetSection />
+      {isReadOnly ? <BudgetFactsSection /> : <BudgetSection />}
       <DataSection />
-      <ResetSection />
+      {!isReadOnly && <ResetSection />}
       <AboutSection />
-      <SampleReset />
+      {!isReadOnly && <SampleReset />}
     </PageLayout>
   );
 }

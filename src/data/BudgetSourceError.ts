@@ -15,7 +15,11 @@ export type BudgetSourceErrorCode =
   | 'wrong-password'
   | 'encryption-locked'
   | 'server-unreachable'
-  | 'not-supported';
+  | 'not-supported'
+  /** The open budget is only there to look at. */
+  | 'read-only'
+  /** Another tab has the budget open. */
+  | 'budget-in-use';
 
 /** A write or read that was refused, with a code a screen can explain. */
 export class BudgetSourceError extends Error {

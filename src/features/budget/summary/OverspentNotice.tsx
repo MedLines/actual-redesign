@@ -4,7 +4,11 @@ import { budgetDialogs, useCategoryDialogs } from '../shared/budgetDialogs';
 import { useMoneyMoves } from '../shared/useMoneyMoves';
 import { useOpenCategory } from '../shared/useOpenCategory';
 
-import type { BudgetMonth, ExpenseCategoryMonth } from '@/data';
+import {
+  type BudgetMonth,
+  type ExpenseCategoryMonth,
+  useIsReadOnly,
+} from '@/data';
 import { Button, Notice, TextLink } from '@/design-system';
 import { useCategoryPicture } from '@/features/shared';
 import { sum } from '@/lib/money';
@@ -18,6 +22,7 @@ type OverspentNoticeProps = {
 /** What is overspent. One press covers it when there is money left to budget. */
 export function OverspentNotice({ budget, overspent }: OverspentNoticeProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const { month } = budget;
   const pictureOf = useCategoryPicture();
   const { open: openCategory } = useOpenCategory();
@@ -42,7 +47,7 @@ export function OverspentNotice({ budget, overspent }: OverspentNoticeProps) {
       icon={only ? pictureOf(only.id).icon : undefined}
       amount={total}
       action={
-        budget.type === 'tracking' ? (
+        isReadOnly || budget.type === 'tracking' ? (
           <Button size="small" onPress={open}>
             {t('View')}
           </Button>

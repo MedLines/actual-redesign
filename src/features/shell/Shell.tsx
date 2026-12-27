@@ -2,15 +2,17 @@ import { Navigate } from 'react-router';
 
 import { OpenBudget } from './OpenBudget';
 import { BudgetProblemPage } from './status/BudgetProblemPage';
+import { OpeningPage } from './status/OpeningPage';
 
-import { useBudgetFiles, useCurrentBudget } from '@/data';
+import { useBudgetFiles, useCurrentBudget, useIsReadOnly } from '@/data';
 import { paths } from '@/navigation';
 
 /** Shows the open budget, or leads to where one can be opened. */
 export function Shell() {
   const budget = useCurrentBudget();
   const { data: files } = useBudgetFiles();
-  if (budget.isError) return <BudgetProblemPage />;
+  const isReadOnly = useIsReadOnly();
+  if (budget.isError) return <BudgetProblemPage error={budget.error} />;
   if (budget.data === null && files) {
     return (
       <Navigate
@@ -19,5 +21,7 @@ export function Shell() {
       />
     );
   }
-  return budget.data ? <OpenBudget /> : null;
+  if (budget.data) return <OpenBudget />;
+  // The sample is there at once.
+  return isReadOnly ? <OpeningPage /> : null;
 }

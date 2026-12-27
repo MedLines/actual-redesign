@@ -7,6 +7,7 @@ import {
   useAccounts,
   useCurrentBudget,
   useDevicePreferences,
+  useIsReadOnly,
   usePayees,
   useRules,
   useSchedules,
@@ -28,6 +29,7 @@ type MoreRow = {
 /** The pages without a tab on a phone. */
 export function useMoreRows(): MoreRow[] {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const names = usePageNames();
   const { data: schedules = [] } = useSchedules();
   const { data: payees = [] } = usePayees();
@@ -100,7 +102,9 @@ export function useMoreRows(): MoreRow[] {
         ? t('Needs attention')
         : linked.length > 0
           ? t('{{count}} linked', { count: linked.length })
-          : t('Not linked'),
+          : isReadOnly
+            ? t('Not shown here')
+            : t('Not linked'),
       stateTone: hasBankProblem ? 'due' : undefined,
     },
     {

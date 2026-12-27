@@ -2,29 +2,18 @@ import type { BudgetSource, DataKind } from '../BudgetSource';
 import { BudgetSourceError } from '../BudgetSourceError';
 import type { BankSyncStatus, SyncProblemType } from '../types';
 
-import { createAccountSource } from './accounts/source';
 import { setBankStatus } from './banks/setBankStatus';
 import { createBankSource } from './banks/source';
-import { createBudgetMonthSource } from './budget/source';
-import { createCategorySource } from './categories';
+import { createDocumentSource } from './createDocumentSource';
 import { documentKinds, emptyDocument } from './document';
 import { DocumentStore } from './DocumentStore';
 import { Device, type DeviceSeed } from './files/Device';
 import { createFileSource } from './files/source';
-import { createPayeeSource } from './payees';
 import { createPreferenceSource } from './preferences';
-import {
-  createCustomReportSource,
-  createDashboardSource,
-  createFilterSource,
-} from './reports/source';
-import { createRuleSource } from './rules';
-import { createScheduleSource } from './schedules/source';
 import { Passwords } from './server/Passwords';
 import { createServerSource } from './server/source';
 import type { SampleStorage } from './storage';
-import { createNoteSource, createTagSource } from './tags';
-import { createTransactionSource } from './transactions/source';
+import { sampleImportFile } from './transactions/sampleImportFile';
 
 /** Whether the server answers, or there is none. */
 export type ServerAvailability = 'online' | 'offline' | 'none';
@@ -101,18 +90,9 @@ export function createLocalBudgetSource({
   });
 
   return {
-    ...createAccountSource(store),
-    ...createBudgetMonthSource(store),
-    ...createCategorySource(store),
-    ...createTransactionSource(store),
-    ...createPayeeSource(store),
-    ...createTagSource(store),
-    ...createNoteSource(store),
-    ...createRuleSource(store),
-    ...createScheduleSource(store),
-    ...createCustomReportSource(store),
-    ...createDashboardSource(store),
-    ...createFilterSource(store),
+    ...createDocumentSource(store),
+    getSampleImportFile: async accountId =>
+      sampleImportFile(store.document, accountId, today),
     ...createPreferenceSource(store, storage),
     ...createFileSource({
       store,
@@ -125,6 +105,7 @@ export function createLocalBudgetSource({
 
     batchBudgetUpdates: update => store.batch(update),
     today: () => today,
+    isReadOnly: () => false,
     subscribe: listener => store.subscribe(listener),
     async resetSample() {
       passwords.forgetAll();

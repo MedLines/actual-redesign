@@ -83,10 +83,17 @@ export interface BudgetSource
 
   /** The day the budget is read on, which decides what is due or upcoming. */
   today(): string;
+  /**
+   * Whether the open budget is only there to look at, as one that came out of
+   * Actual is. Then every write to it is refused with `read-only`.
+   */
+  isReadOnly(): boolean;
   /** Tells which kinds of data changed. Returns how to stop listening. */
   subscribe(listener: ChangeListener): () => void;
   /** Starts the sample again. Only a source with sample budgets has it. */
   resetSample?(): Promise<void>;
+  /** Leaves a budget from Actual for the sample as it was. Only where there is one. */
+  returnToSample?(): Promise<void>;
   getUndoState(): Promise<UndoState>;
   undo(): Promise<void>;
   redo(): Promise<void>;

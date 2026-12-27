@@ -6,6 +6,7 @@ import { GroupMenuItems } from './GroupMenuItems';
 import { useAccountTree } from './useAccountTree';
 import { useMoveAccount } from './useMoveAccount';
 
+import { type Account, useIsReadOnly } from '@/data';
 import { AccountItem, ContextMenu, MovableRow } from '@/design-system';
 
 type AccountBranchItemsProps = {
@@ -25,6 +26,32 @@ export function AccountBranchItems({
   const { t } = useTranslation();
   const { accounts, balanceOf } = useAccountTree();
   const move = useMoveAccount(accounts);
+  const isReadOnly = useIsReadOnly();
+  const head = group && (
+    <AccountItem
+      name={group.name}
+      balance={balance}
+      isOpen={isOpen}
+      onToggle={onToggle}
+    />
+  );
+  const linkTo = (account: Account) => (
+    <AccountLink
+      key={account.id}
+      account={account}
+      balance={balanceOf(account.id)}
+      isNested={group !== null}
+    />
+  );
+  const isShown = isOpen || !group;
+  if (isReadOnly) {
+    return (
+      <>
+        {head}
+        {isShown && inGroup.map(linkTo)}
+      </>
+    );
+  }
   return (
     <>
       {group && (
@@ -32,15 +59,10 @@ export function AccountBranchItems({
           label={t('Options for {{name}}', { name: group.name })}
           items={<GroupMenuItems group={group} />}
         >
-          <AccountItem
-            name={group.name}
-            balance={balance}
-            isOpen={isOpen}
-            onToggle={onToggle}
-          />
+          {head}
         </ContextMenu>
       )}
-      {(isOpen || !group) &&
+      {isShown &&
         inGroup.map(account => (
           <MovableRow
             key={account.id}
@@ -49,11 +71,7 @@ export function AccountBranchItems({
             label={account.name}
             onMove={(...moved) => void move(...moved)}
           >
-            <AccountLink
-              account={account}
-              balance={balanceOf(account.id)}
-              isNested={group !== null}
-            />
+            {linkTo(account)}
           </MovableRow>
         ))}
     </>

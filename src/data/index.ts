@@ -3,6 +3,7 @@ export {
   type BudgetSourceProviderProps,
 } from './hooks/BudgetSourceProvider';
 
+export { useIsReadOnly } from './hooks/BudgetSourceContext';
 export { useWarmUp } from './hooks/useWarmUp';
 export {
   useAccounts,

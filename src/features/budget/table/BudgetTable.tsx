@@ -14,7 +14,7 @@ import { IncomeGroup } from './IncomeGroup';
 import { useMonthSlots } from './monthSlots';
 import { useEnterMoves } from './useEnterMoves';
 
-import type { BudgetMonth } from '@/data';
+import { type BudgetMonth, useIsReadOnly } from '@/data';
 import { Table, TableAction, useIsRoomy } from '@/design-system';
 import { formatMonth } from '@/lib/months';
 
@@ -30,6 +30,7 @@ type BudgetTableProps = {
 /** Every category with its bar and its amounts, for one month or several. */
 export function BudgetTable({ budgets, budget }: BudgetTableProps) {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   const { showsHidden } = useFolding();
   const moveOnEnter = useEnterMoves();
   const isRoomy = useIsRoomy();
@@ -59,9 +60,11 @@ export function BudgetTable({ budgets, budget }: BudgetTableProps) {
             month={month}
           />
         ))}
-        <TableAction>
-          <AddGroupCard />
-        </TableAction>
+        {!isReadOnly && (
+          <TableAction>
+            <AddGroupCard />
+          </TableAction>
+        )}
         {incomeGroups(budget).map(group => (
           <IncomeGroup
             key={group.id}

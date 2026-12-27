@@ -14,6 +14,7 @@ src/
     types/         accounts, transactions, categories… in the shapes of Actual's own API
     hooks/         what screens use: useBudgetMonth, useTransactions, …
     sample/        a source with a sample budget, kept in the browser
+    actual/        budgets exported from Actual, read with Actual's own code
     rules/ conditions/ schedules/ reports/ import/ …
                    how money is worked out, with no React, for any source to use
     testing/       the tests that every source has to pass
@@ -33,7 +34,7 @@ src/
 The type checker and lint check 1, 2, 4, 5, 7 and 10 as far as a program can, the length in 9, and the unions in 6. The rest is for whoever writes or reviews the change.
 
 1. **Imports go one way:** `lib` → `data`, `design-system` and `navigation` → `features` → `app`. The three in the middle do not know each other. A feature does not import another feature's insides, only its `index.ts`. `features/shared` imports no other feature.
-2. **Screens get data from `@/data` and nowhere else.** No screen imports `data/sample`, reads storage or fetches. Connecting a real budget means writing one more `BudgetSource`, for example on `@actual-app/api`. No screen changes.
+2. **Screens get data from `@/data` and nowhere else.** No screen imports `data/sample` or `data/actual`, reads storage or fetches.
 3. **Data has Actual's shapes.** Amounts are whole cents (`12030` is 120.30). Dates are `2026-12-26`, months `2026-12`. Method names and entity fields match `@actual-app/api` where it has one. What it lacks is marked in `BudgetSource.ts`.
 4. **Screens arrange, parts look.** A feature may use `css` from Emotion for layout only (grid, flex, gap, margin, width, position). Colour, type, padding of a control, corners, shadows and motion belong to `design-system`.
 5. **No raw values.** Every colour, text size, corner, shadow, duration and space comes from `theme`. A name that does not exist is a type error.
@@ -57,3 +58,6 @@ The type checker and lint check 1, 2, 4, 5, 7 and 10 as far as a program can, th
 2. `src/data/sample/`: the same method for the sample budget. `store.update` keeps the step for Undo.
 3. `src/data/hooks/actions.ts`: its name in the list, so screens get it from a hook.
 4. A test in `src/data/sample`.
+5. When it only reads, its name in `documentReads` in `src/data/actual/createActualBudgetSource.ts`. Everything else is refused there with `read-only`.
+
+A budget from Actual is read whole into the same document the sample uses, so the lists work without more code. The numbers of a month come from Actual's sheet and are not worked out again. A screen asks `useIsReadOnly()` and leaves out what would change the budget.

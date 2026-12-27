@@ -26,7 +26,7 @@ function problemOf(from: string, to: string): string | null {
     return `src/${here.layer} cannot import from src/${there.layer}. Imports go lib → data, design-system and navigation → features → app. Pass what you need as a prop, or move it down a layer.`;
   }
   if (there.layer === 'data' && !isInside) {
-    if (to.startsWith('src/data/sample')) {
+    if (/^src\/data\/(?:actual|sample)(?:\/|$)/.test(to)) {
       return here.layer === 'app'
         ? null
         : "Only src/app chooses where budget data comes from. Use the hooks from '@/data'.";

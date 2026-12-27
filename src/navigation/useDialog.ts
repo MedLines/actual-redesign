@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 
-const DIALOG = 'dialog';
+export const DIALOG = 'dialog';
 const ITEM = 'item';
 const OPENED_HERE = 'openedHere';
 
