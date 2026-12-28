@@ -202,9 +202,18 @@ test('with less movement a pop-up only fades', async ({ page }) => {
             if (name in frame) seen.add(name);
       }
       document.body.dataset.changes = [...seen].join();
-      requestAnimationFrame(look);
     };
-    look();
+    const lookEveryFrame = () => {
+      look();
+      requestAnimationFrame(lookEveryFrame);
+    };
+    lookEveryFrame();
+    // A slow browser can draw no frame while the pop-up fades in.
+    new MutationObserver(look).observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ['data-entering'],
+    });
   });
   await add.click();
   await expect(page.getByRole('dialog')).toBeVisible();

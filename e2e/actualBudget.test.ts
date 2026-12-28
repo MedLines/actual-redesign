@@ -82,16 +82,19 @@ test('one press goes back to the sample, and one takes the budget away', async (
 test('someone who looks at the sample does not get the code of Actual', async ({
   page,
 }) => {
-  let size = 0;
-  page.on('response', async response => {
-    if (response.url().endsWith('.js')) {
-      size = Math.max(size, (await response.body()).length);
-    }
+  const scripts = new Set<string>();
+  page.on('request', request => {
+    if (request.url().endsWith('.js')) scripts.add(request.url());
   });
   await page.goto('/budget');
   await expect(page.getByText('$148.00').first()).toBeVisible();
   await page.waitForLoadState('networkidle');
-  expect(size).toBeLessThan(3_000_000);
+  expect(scripts.size).toBeGreaterThan(0);
+  // Measured afterwards: WebKit does not give the body of every response.
+  for (const script of scripts) {
+    const { length } = await (await page.request.get(script)).body();
+    expect(length, script).toBeLessThan(3_000_000);
+  }
 });
 
 test('another file than a budget changes nothing', async ({ page }) => {
