@@ -229,4 +229,18 @@ describe('A copy with changes', () => {
       setItem.mockRestore();
     }
   });
+
+  it('says so while the browser does not keep the change itself', async () => {
+    const { source, refuse } = openSource();
+    await source.importBudget(exported, asActual);
+    refuse('storage-flush');
+    await source.updateNote('groceries', 'For four');
+    await expect(source.sync()).rejects.toMatchObject({ code: 'no-room' });
+    expect(await source.getSaveState()).toBe('no-room');
+
+    refuse();
+    await source.updateNote('groceries', 'For five');
+    await source.sync();
+    expect(await source.getSaveState()).toBe('saved');
+  });
 });

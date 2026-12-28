@@ -42,6 +42,11 @@ export class BudgetWriter {
     return !this.#queue.hasFailed;
   }
 
+  /** `false` while the changes would be gone after a reload. */
+  get isKept(): boolean {
+    return this.#queue.isKept;
+  }
+
   get undoState(): UndoState {
     return this.#history.state;
   }

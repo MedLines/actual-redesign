@@ -30,6 +30,7 @@ export class SaveQueue {
   /** How often a change was lost, as the ones after it were made on top. */
   #losses = 0;
   #hasFailed = false;
+  #isKept = true;
 
   constructor(options: BudgetWriterOptions, history: History, gate: Gate) {
     this.#options = options;
@@ -51,6 +52,11 @@ export class SaveQueue {
     return this.#saving.some(entry => !this.#history.has(entry));
   }
 
+  /** `false` while the changes would be gone after a reload. */
+  get isKept(): boolean {
+    return this.#isKept;
+  }
+
   /** Whether the last change was lost. */
   get hasFailed(): boolean {
     return this.#hasFailed;
@@ -64,6 +70,7 @@ export class SaveQueue {
   reset(): void {
     this.#hasFailed = false;
     this.#rereads = false;
+    this.#isKept = true;
   }
 
   add(job: Job): Promise<unknown> {
@@ -129,10 +136,28 @@ export class SaveQueue {
       }
       throw error;
     } finally {
+      if (this.#waiting === 1) await this.#keep();
       this.#waiting--;
       if (entry) this.#saving.splice(this.#saving.indexOf(entry), 1);
       if (this.#waiting === 0) this.#options.onSettled();
     }
+  }
+
+  /**
+   * Has the browser keep what is saved. Without a newer kind of storage, as in a
+   * private window of Safari, the engine would only write it a second later.
+   */
+  async #keep(): Promise<void> {
+    const before = this.#isKept;
+    try {
+      const { send } = await this.#options.loadEngine();
+      await send('storage-flush');
+      this.#isKept = true;
+    } catch {
+      // There is no room. The engine still has it, until the page is closed.
+      this.#isKept = false;
+    }
+    if (before !== this.#isKept) this.publish();
   }
 
   /** Says that what can be undone, or whether all is saved, is another now. */

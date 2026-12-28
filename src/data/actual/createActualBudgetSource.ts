@@ -98,6 +98,8 @@ export function createActualBudgetSource({
     },
   });
 
+  /** Both the budget and the list that it is in. */
+  const isKept = () => writer.isKept && storage.isSaved();
   const requireOpen = (): ActualBudget => {
     if (!open) throw new BudgetSourceError('no-budget-open', 'None is open');
     return open;
@@ -275,12 +277,12 @@ export function createActualBudgetSource({
 
       async getSaveState() {
         if (!writer.isSaved) return 'taken-back';
-        return storage.isSaved() ? 'saved' : 'no-room';
+        return isKept() ? 'saved' : 'no-room';
       },
       /** There is no server, so this only waits until all is saved. */
       async sync() {
         await writer.settle();
-        if (!storage.isSaved()) {
+        if (!isKept()) {
           throw new BudgetSourceError('no-room', 'The list is not kept');
         }
       },
