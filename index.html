@@ -76,16 +76,33 @@
       // which has loaded when the body starts.
       showTheme();
     </script>
-    <div id="root">
-      <div class="loading" role="status">
-        <div class="loading-bars" aria-hidden="true">
-          <span data-hue="leaf"></span>
-          <span data-hue="sky"></span>
-          <span data-hue="amber"></span>
-        </div>
-        Loading the app…
+    <div id="root"></div>
+    <!-- Stands here while #root is empty. See src/styles/loading.css. -->
+    <div class="loading">
+      <div class="loading-bars" aria-hidden="true">
+        <span data-hue="leaf"></span>
+        <span data-hue="sky"></span>
+        <span data-hue="amber"></span>
       </div>
+      <p class="loading-wait" role="status">Loading the app…</p>
+      <div class="loading-failed" role="alert" hidden>
+        <p>The app did not load. Check your connection, then try again.</p>
+        <button type="button" onclick="location.reload()">Try again</button>
+      </div>
+      <noscript>The app needs JavaScript. Turn it on, then reload.</noscript>
     </div>
+    <script>
+      // The code of the app cannot say so when it is the code that is missing.
+      addEventListener(
+        'error',
+        () => {
+          if (document.getElementById('root').hasChildNodes()) return;
+          document.querySelector('.loading').dataset.failed = '';
+          document.querySelector('.loading-failed').hidden = false;
+        },
+        true,
+      );
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

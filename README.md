@@ -2,7 +2,7 @@
 
 An unofficial redesign concept of [Actual Budget](https://actualbudget.org), the open source budgeting app. It covers the whole app: budget, accounts and transactions, reports, schedules, payees, rules, tags, bank sync and settings, on wide screens and on phones, in light and dark.
 
-It is not made by or connected to the Actual team, and it is not a replacement for Actual. It runs on a sample budget. You can also open a copy of your own budget from Actual and look around in it, but not change it yet. **Keep using Actual for your real money.**
+It is not made by or connected to the Actual team, and it is not a replacement for Actual. It runs on a sample budget. You can also open a copy of your own budget from Actual, change it, and export it to a file made for Actual's import. **Keep using Actual for your real money.**
 
 Designed by [Mohammed Touati](https://www.medtouati.com/).
 

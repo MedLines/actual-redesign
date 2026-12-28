@@ -178,12 +178,19 @@ describe('Changes to a budget from Actual', () => {
     await source.duplicateTransactions([whole]);
     await source.unsplitTransactions([whole]);
     await source.repairTransactions();
-    const rule = await source.createRule({
-      stage: null,
-      conditionsOp: 'and',
-      conditions: [{ field: 'amount', op: 'gt', value: -100000 }],
-      actions: [{ op: 'set', field: 'notes', value: 'Seen' }],
+    const [first = '', second = ''] = ids;
+    await source.batchUpdateTransactions({
+      updated: [{ id: first, notes: 'Changed with others' }],
+      deleted: [second],
     });
+    const seen = {
+      stage: null,
+      conditionsOp: 'and' as const,
+      conditions: [{ field: 'amount', op: 'gt', value: -100000 } as const],
+      actions: [{ op: 'set', field: 'notes', value: 'Seen' } as const],
+    };
+    const rule = await source.createRule(seen);
+    await source.updateRule({ ...seen, id: rule, stage: 'pre' });
     const all = (await source.getTransactions()).map(({ id }) => id);
     await source.applyRules(all);
     await source.deleteRule(rule);

@@ -42,7 +42,7 @@ describe('PayeesPage', () => {
       expect((await names()).length).toBe(before.length - 1),
     );
 
-    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+    await user.click(await screen.findByText('Undo'));
     await waitFor(async () => expect(await names()).toEqual(before));
   });
 
