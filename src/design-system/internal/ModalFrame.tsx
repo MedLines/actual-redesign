@@ -48,6 +48,9 @@ const pageShape = {
 };
 const still = { '&[data-entering], &[data-exiting]': { animation: 'none' } };
 
+/** A question can open over a dialog, and the page stays dark until the last one closes. */
+let openVeils = 0;
+
 /** The veil and the box of everything that opens over the page. */
 export function ModalFrame({
   isOpen,
@@ -67,8 +70,12 @@ export function ModalFrame({
     if (!isOpen) return;
     // The veil ends at the room kept for the scrollbar, so the page behind darkens that.
     const page = document.documentElement;
+    openVeils += 1;
     page.toggleAttribute('data-veiled', true);
-    return () => void page.toggleAttribute('data-veiled', false);
+    return () => {
+      openVeils -= 1;
+      page.toggleAttribute('data-veiled', openVeils > 0);
+    };
   }, [isOpen]);
   const isCentred = position === 'center' && anchorRef === undefined;
   const holdSteady = useCallback(
