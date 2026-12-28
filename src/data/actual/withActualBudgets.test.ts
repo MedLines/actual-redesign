@@ -190,4 +190,112 @@ describe('withActualBudgets', () => {
     const preferences = await source.getDevicePreferences();
     expect(preferences['ui.readOnlyBannerClosed']).toBe(false);
   });
+
+  it('still answers after an earlier copy made room', async () => {
+    const { source } = openSource();
+    const first = await source.importBudget(exported, asActual);
+    expect(first.hasReplaced).toBe(false);
+    const second = await source.importBudget(exported, asActual);
+    expect(second.hasReplaced).toBe(true);
+    expect(await source.getBudgetMonth('2026-12')).toMatchObject({
+      toBudget: 6000,
+    });
+  });
+
+  it('still answers after another budget is removed', async () => {
+    const { source } = openSource();
+    const { id } = await source.importBudget(exported, asActual);
+    await source.importBudget(exportedAs('another'), asActual);
+    const other = (await source.getBudgets()).find(file => file.id === id);
+    if (!other) throw new Error('The first one is gone');
+    await source.deleteBudget(other, 'device');
+    expect(await source.getBudgetMonth('2026-12')).toMatchObject({
+      toBudget: 6000,
+    });
+  });
+
+  it('keeps the test budgets of Actual apart, which share one id', async () => {
+    const { source, names } = openSource();
+    await source.importBudget(exportedAs('_test-budget'), asActual);
+    await source.importBudget(exportedAs('_test-budget'), asActual);
+    expect(names.size).toBe(2);
+  });
+
+  it('leaves the budget of another tab alone', async () => {
+    const own = openSource();
+    const other = openSource(own.names);
+    await other.source.importBudget(exported, asActual);
+    expect(own.source.isReadOnly()).toBe(false);
+    expect(await own.source.getCurrentBudget()).toMatchObject({ name: 'Home' });
+
+    await own.source.returnToSample?.();
+    expect(other.source.isReadOnly()).toBe(true);
+    await expect(other.source.deleteAccount('everyday')).rejects.toMatchObject({
+      code: 'read-only',
+    });
+  });
+
+  it('leaves nothing behind when a file cannot be read whole', async () => {
+    const { source, engine, names } = openSource();
+    engine.getRules = async () => {
+      throw new Error('A rule nobody can read');
+    };
+    await expect(source.importBudget(exported, asActual)).rejects.toThrow();
+    expect(names.size).toBe(0);
+    expect(source.isReadOnly()).toBe(false);
+  });
+
+  it('removes what a page that closed while opening left behind', async () => {
+    const first = openSource();
+    const isReading = new Promise<void>(resolve => {
+      first.engine.getRules = () => {
+        resolve();
+        return new Promise(() => undefined);
+      };
+    });
+    void first.source.importBudget(exported, asActual);
+    await isReading;
+    expect(first.names.size).toBe(1);
+
+    const { source } = openSource(first.names);
+    expect(await source.getCurrentBudget()).toMatchObject({ name: 'Home' });
+    await vi.waitFor(() => expect(first.names.size).toBe(0));
+  });
+
+  it('renames and copies a sample budget while another one is open', async () => {
+    const { source } = openSource();
+    const { id } = await source.importBudget(exported, asActual);
+    const listener = vi.fn();
+    source.subscribe(listener);
+    const files = await source.getBudgets();
+    const home = files.find(({ name }) => name === 'Home')?.id ?? '';
+    await source.renameBudget(home, 'Our house');
+    await source.duplicateBudget(home, 'A copy');
+    expect(listener).toHaveBeenCalledWith(new Set(['files']));
+    const names = (await source.getBudgets()).map(({ name }) => name);
+    expect(names).toEqual(expect.arrayContaining(['Our house', 'A copy']));
+    await expect(source.renameBudget(id, 'Mine')).rejects.toMatchObject({
+      code: 'read-only',
+    });
+    expect(source.isReadOnly()).toBe(true);
+  });
+
+  it('ends on what was chosen last', async () => {
+    const { source, engine } = openSource();
+    let finish = () => {};
+    const isReading = new Promise<void>(started => {
+      engine.getRules = () => {
+        started();
+        return new Promise(resolve => {
+          finish = () => resolve([]);
+        });
+      };
+    });
+    const importing = source.importBudget(exported, asActual);
+    await isReading;
+    const creating = source.createBudget({ name: 'Mine' });
+    finish();
+    await Promise.all([importing, creating]);
+    expect(await source.getCurrentBudget()).toMatchObject({ name: 'Mine' });
+  });
 });

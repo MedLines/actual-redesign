@@ -23,11 +23,16 @@ const onDevice = new Set<PropertyKey>([
   'getAppVersion',
 ]);
 
+/** What a sample budget still changes on screen while another budget is open. */
+const outsideBudget = ['device-preferences', 'files'] as const;
+
 type ActualBudgetsOptions = {
   storage?: SampleStorage;
   loadEngine?: () => Promise<Engine>;
   /** The real day, on which a real budget is read. */
   today?: string;
+  /** Missing in a browser that cannot let one tab wait for another. */
+  locks?: LockManager;
 };
 
 /**
@@ -40,9 +45,13 @@ export function withActualBudgets(
     storage = createBrowserStorage('actual-budgets'),
     loadEngine = loadActualEngine,
     today = fromDate(new Date()),
+    locks = navigator.locks,
   }: ActualBudgetsOptions = {},
 ): BudgetSource {
-  const actual = createActualBudgetSource({ storage, loadEngine, today });
+  const actual = createActualBudgetSource({
+    ...{ storage, loadEngine, today, locks },
+  });
+  const tidied = actual.tidy().catch(() => undefined);
   const listeners = new Set<ChangeListener>();
   const notify = (kinds: ReadonlySet<DataKind>) => {
     for (const listener of listeners) listener(kinds);
@@ -52,7 +61,7 @@ export function withActualBudgets(
   /** While a budget opens nothing is read, so that no screen shows half of it. */
   let opening: Promise<void> | null = null;
   const whileOpening = async <Result>(run: () => Promise<Result>) => {
-    const result = Promise.resolve(opening).then(run);
+    const result = Promise.all([opening, tidied]).then(run);
     const settled = result.then(
       () => undefined,
       () => undefined,
@@ -67,16 +76,18 @@ export function withActualBudgets(
   };
 
   sample.subscribe(kinds => {
-    if (!isActualOpen()) notify(kinds);
-    else if (kinds.has('device-preferences')) {
-      notify(new Set(['device-preferences']));
-    }
+    const changed = isActualOpen()
+      ? new Set(outsideBudget.filter(kind => kinds.has(kind)))
+      : kinds;
+    if (changed.size > 0) notify(changed);
   });
   actual.subscribe(kinds => {
     if (isActualOpen() && !opening) notify(kinds);
   });
 
   const leaveActual = async () => {
+    // One that is on its way would come after what was chosen since.
+    await opening;
     if (isActualOpen()) await whileOpening(() => actual.close());
   };
   /** For what opens a sample budget. */
@@ -105,6 +116,17 @@ export function withActualBudgets(
   const showBanner = () =>
     sample.setDevicePreferences({ 'ui.readOnlyBannerClosed': false });
 
+  const refuse = async (): Promise<never> => {
+    throw new BudgetSourceError('read-only', 'This budget is only to look at');
+  };
+  /** For what changes a sample budget from the list, also while another one is open. */
+  const forSample =
+    <Args extends unknown[], Result>(
+      action: (id: string, ...args: Args) => Promise<Result>,
+    ) =>
+    (id: string, ...args: Args): Promise<Result> =>
+      actual.has(id) ? refuse() : action(id, ...args);
+
   const own: Partial<BudgetSource> = {
     subscribe(listener) {
       listeners.add(listener);
@@ -123,6 +145,8 @@ export function withActualBudgets(
     },
     downloadBudget: inSample(sample.downloadBudget),
     createBudget: inSample(sample.createBudget),
+    renameBudget: forSample(sample.renameBudget),
+    duplicateBudget: forSample(sample.duplicateBudget),
     async closeBudget() {
       await sample.closeBudget();
       await leaveActual();
@@ -148,10 +172,6 @@ export function withActualBudgets(
     },
     resetSample: sample.resetSample && inSample(sample.resetSample),
     returnToSample: leaveActual,
-  };
-
-  const refuse = async () => {
-    throw new BudgetSourceError('read-only', 'This budget is only to look at');
   };
 
   const { openId } = actual;

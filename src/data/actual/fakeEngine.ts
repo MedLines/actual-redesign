@@ -93,6 +93,7 @@ const month: EngineBudgetMonth = {
 /** Stands in for the code of Actual in tests, which need no browser this way. */
 export function createFakeEngine(names = new Map<string, string>()) {
   const calls: string[] = [];
+  let openId: string | null = null;
   const engine: Engine = {
     async importBudget(bytes) {
       calls.push('importBudget');
@@ -101,18 +102,23 @@ export function createFakeEngine(names = new Map<string, string>()) {
       }
       const id = `own-${calls.length}`;
       names.set(id, 'Olive Street');
+      openId = id;
       return id;
     },
     async loadBudget(id) {
       calls.push('loadBudget');
       if (!names.has(id)) throw new Error('Not here');
+      openId = id;
     },
     async closeBudget() {
       calls.push('closeBudget');
+      openId = null;
     },
     async deleteBudget(id) {
       calls.push('deleteBudget');
       names.delete(id);
+      // The real one closes the budget that is open, and does not say so.
+      openId = null;
     },
     getBudgetNames: async () => new Map(names),
     exportBudget: async () => new Uint8Array([1, 2, 3]),
@@ -120,7 +126,10 @@ export function createFakeEngine(names = new Map<string, string>()) {
     getRules: async () => [],
     getTags: async () => [],
     getBudgetMonths: async () => ['2026-12'],
-    getBudgetMonth: async () => month,
+    async getBudgetMonth() {
+      if (!openId) throw new Error('DB has been closed');
+      return month;
+    },
     async setPreference(id, value) {
       calls.push(`setPreference ${id} ${value}`);
     },

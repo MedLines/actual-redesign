@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useImportFacts } from './useImportFacts';
 
 import { type ImportedBudget, useIsReadOnly } from '@/data';
-import { Button, Dialog, Facts, Heading, Stack } from '@/design-system';
+import { Button, Dialog, Facts, Heading, Stack, Text } from '@/design-system';
 import { paths } from '@/navigation';
 
 type ImportedDialogProps = {
@@ -36,6 +36,11 @@ export function ImportedDialog({
         </Button>
       }
     >
+      {budget.hasReplaced && (
+        <Text tone="mid">
+          {t('It takes the place of the copy you opened before.')}
+        </Text>
+      )}
       <Stack gap={8}>
         <Heading level={3}>
           {isReadOnly ? t('In this file') : t('Came in')}

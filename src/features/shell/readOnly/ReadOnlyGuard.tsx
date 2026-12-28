@@ -29,6 +29,7 @@ const editingDialogs: ReadonlySet<string> = new Set([
   'merge-payees',
   'move-to-group',
   'new-dashboard',
+  'note',
   'provider-keys',
   'reconcile',
   'remove-provider-keys',
