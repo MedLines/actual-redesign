@@ -111,7 +111,7 @@ describe('Undo in a budget from Actual', () => {
     await source.undo();
     await source.undo();
     expect(await order()).toEqual(before);
-  }, 30_000);
+  });
 
   it('brings back many payees that were deleted at once', async () => {
     const ids: string[] = [];
@@ -159,5 +159,40 @@ describe('Undo in a budget from Actual', () => {
     await actual.settle();
     expect(await source.getTransactions()).toHaveLength(0);
     expect((await saved()).transactions).toHaveLength(0);
+  });
+
+  it.each([
+    [19, 1],
+    [19, 3],
+    [10, 8],
+  ])(
+    'goes back as far as Actual after %i saved changes and %i quick ones',
+    async (slow, quick) => {
+      for (let count = 1; count <= slow + quick; count++) {
+        const added = { ...payment, payee_name: `Shop ${count}` };
+        await source.addTransactions(checking, [added as NewTransaction]);
+        if (count <= slow) await actual.settle();
+      }
+      while (await canUndo()) await source.undo();
+      await actual.settle();
+      const { transactions, payees } = await saved();
+      expect(await source.getTransactions()).toHaveLength(transactions.length);
+      expect(await source.getPayees()).toHaveLength(payees.length);
+    },
+  );
+
+  it('counts a change of many steps that is taken back at once', async () => {
+    for (let count = 0; count < 19; count++) {
+      await source.addTransactions(checking, [payment]);
+      await actual.settle();
+    }
+    await source.batchBudgetUpdates(async () => {
+      for (const id of ['a', 'b', 'c', 'd']) await source.updateNote(id, 'Yes');
+    });
+    while (await canUndo()) await source.undo();
+    await actual.settle();
+    const { transactions, notes } = await saved();
+    expect(notes).toEqual({});
+    expect(await source.getTransactions()).toHaveLength(transactions.length);
   });
 });

@@ -1,4 +1,4 @@
-import type { SampleStorage } from '../sample/storage';
+import { createMemoryStorage, type SampleStorage } from '../sample/storage';
 import type { BudgetFile } from '../types';
 
 /** `fileId` is what Actual itself calls the budget. */
@@ -13,14 +13,18 @@ export type KnownBudget = {
 };
 
 type KnownBudgets = {
-  /** The one to open when a page starts. */
+  /** The one to open when a new tab starts. */
   openId: string | null;
   budgets: KnownBudget[];
   /** The browser may hold budgets that are not in the list. */
   hasLeftovers?: boolean;
 };
 
+/** What this tab had open, which can be none. */
+type OwnBudget = { id: string | null };
+
 const STATE = 'budgets';
+const OWN = 'open';
 const none: KnownBudgets = { openId: null, budgets: [] };
 
 export function toBudgetFile({ id, name }: KnownBudget) {
@@ -46,11 +50,29 @@ export function freeName(name: string, budgets: readonly KnownBudget[]) {
 }
 
 /** Remembers which budgets are here, so the engine only starts when one is opened. */
-export function createKnownBudgets(storage: SampleStorage) {
+export function createKnownBudgets(
+  storage: SampleStorage,
+  /** Lasts as long as the tab, so a reload opens what was open there. */
+  tabStorage: SampleStorage = createMemoryStorage(),
+) {
   const known = () => storage.read<KnownBudgets>(STATE) ?? none;
+  const isHere = (id: string) =>
+    known().budgets.some(file => file.id === id && !file.isReplaced);
   return {
+    /** The one to open when this page starts. */
     get openId() {
+      const own = tabStorage.read<OwnBudget>(OWN);
+      if (own && (own.id === null || isHere(own.id))) return own.id;
       return known().openId;
+    },
+    setOpen(id: string): void {
+      tabStorage.write(OWN, { id } satisfies OwnBudget);
+      this.remember({ openId: id });
+    },
+    /** Opens none of them here again. Other tabs only when `id` is over. */
+    setClosed(id: string | null): void {
+      tabStorage.write(OWN, { id: null } satisfies OwnBudget);
+      if (id !== null && known().openId === id) this.remember({ openId: null });
     },
     /** Without the ones that only wait to be removed. */
     get all() {
@@ -74,6 +96,32 @@ export function createKnownBudgets(storage: SampleStorage) {
           ? budgets.map(file => (file === listed ? kept : file))
           : [...budgets, kept],
       });
+    },
+    /**
+     * Adds one that was brought in. Two copies of one budget would look the same,
+     * so it takes the place of an older one, unless that has work in it.
+     */
+    add({ id, name: ownName, fileId }: KnownBudget) {
+      const { budgets } = known();
+      const before = budgets.filter(({ isReplaced }) => !isReplaced);
+      const isSame = (file: KnownBudget) =>
+        fileId !== undefined && file.fileId === fileId;
+      const isLeft = (file: KnownBudget) => !isSame(file) || file.isChanged;
+      const others = before.filter(isLeft);
+      const file = { id, name: freeName(ownName, others), fileId };
+      this.remember({
+        budgets: [
+          ...before.map(old =>
+            isLeft(old) ? old : { ...old, isReplaced: true },
+          ),
+          file,
+        ],
+      });
+      return {
+        ...{ file, before },
+        hasReplaced: others.length < before.length,
+        hasKept: others.some(isSame),
+      };
     },
     /** Leaves the ones that wait to be removed as they are. */
     remember({ budgets, ...fields }: Partial<KnownBudgets>): void {

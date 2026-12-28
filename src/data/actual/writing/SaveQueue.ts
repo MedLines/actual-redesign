@@ -24,6 +24,8 @@ export class SaveQueue {
   readonly #gate: Gate;
   #last: Promise<unknown> = Promise.resolve();
   #waiting = 0;
+  /** The changes that are on their way, once for each part. */
+  #saving: Entry[] = [];
   #rereads = false;
   /** How often a change was lost, as the ones after it were made on top. */
   #losses = 0;
@@ -44,6 +46,11 @@ export class SaveQueue {
     return this.#losses;
   }
 
+  /** Whether a change is still on its way that the screen has taken back. */
+  get isBehind(): boolean {
+    return this.#saving.some(entry => !this.#history.has(entry));
+  }
+
   /** Whether the last change was lost. */
   get hasFailed(): boolean {
     return this.#hasFailed;
@@ -62,6 +69,7 @@ export class SaveQueue {
   add(job: Job): Promise<unknown> {
     if (this.#waiting === 0) this.#options.onWaiting();
     this.#waiting++;
+    if (job.entry) this.#saving.push(job.entry);
     const losses = this.#losses;
     const result = this.#last.then(() => this.#run(job, losses));
     this.#last = result.catch(() => undefined);
@@ -73,7 +81,10 @@ export class SaveQueue {
     await this.add({
       // What the engine has forgotten by now stays, and then it is shown.
       rereads: entry.rereads || entry.steps > MOST_STEPS,
-      run: () => this.#goBack(entry.steps, entry),
+      run: async () => {
+        await this.#goBack(entry.steps, entry);
+        this.#history.removeDone(entry);
+      },
     });
   }
 
@@ -105,7 +116,7 @@ export class SaveQueue {
       const result = await run(counted);
       if (entry) entry.steps += steps;
       steps = 0;
-      const hasForgotten = this.#history.trim();
+      const hasForgotten = entry ? this.#history.addDone(entry) : false;
       const isBetter = this.#hasFailed;
       this.#hasFailed = false;
       this.#rereads ||= rereads ?? false;
@@ -119,6 +130,7 @@ export class SaveQueue {
       throw error;
     } finally {
       this.#waiting--;
+      if (entry) this.#saving.splice(this.#saving.indexOf(entry), 1);
       if (this.#waiting === 0) this.#options.onSettled();
     }
   }

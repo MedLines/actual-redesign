@@ -17,6 +17,9 @@ export type OneTabOptions = {
   channel?: TabChannel;
 };
 
+export const inUse = () =>
+  new BudgetSourceError('budget-in-use', 'Another tab has it open');
+
 const lockOf = (id: string) => `actual-budgets/open/${id}`;
 
 /**
@@ -46,17 +49,49 @@ export function openInOneTab({ locks, channel }: OneTabOptions) {
         });
     });
 
+  /** Takes one that no tab has, without waiting. This tab counts as well. */
+  const takeFree = (id: string) =>
+    new Promise<(() => void) | null>((resolve, reject) => {
+      if (!locks) {
+        resolve(held?.id === id ? null : () => undefined);
+        return;
+      }
+      locks
+        .request(lockOf(id), { ifAvailable: true }, lock =>
+          lock
+            ? new Promise<void>(release => resolve(() => release()))
+            : resolve(null),
+        )
+        .catch(reject);
+    });
+
   return {
+    has: (id: string | null) => held !== null && held.id === id,
+    /** Runs with the ones that no tab has open, and none can open them meanwhile. */
+    async withFree<Result>(
+      ids: readonly string[],
+      run: (free: string[]) => Promise<Result>,
+    ): Promise<Result> {
+      const taken: { id: string; release: () => void }[] = [];
+      try {
+        for (const id of ids) {
+          const release = await takeFree(id);
+          if (release) taken.push({ id, release });
+        }
+        return await run(taken.map(({ id }) => id));
+      } finally {
+        for (const { release } of taken) release();
+      }
+    },
     /** Holds it for this tab, and lets go of the one from before. */
     async hold(id: string, isAsked = false): Promise<void> {
       if (held?.id === id) return;
       if (isAsked) channel?.postMessage(id);
       const release = await take(id, isAsked ? HANDING_OVER : LEAVING);
       if (!release) {
-        throw new BudgetSourceError(
-          isAsked ? 'tab-not-answering' : 'budget-in-use',
-          'Another tab has it open',
-        );
+        throw isAsked
+          ? new BudgetSourceError('tab-not-answering', 'The other tab kept it')
+          : inUse();
       }
       held?.release();
       held = { id, release };

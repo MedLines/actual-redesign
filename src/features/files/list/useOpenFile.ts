@@ -28,7 +28,14 @@ export function useOpenFile() {
     try {
       await takeOver(id);
       void navigate(paths.budget());
-    } catch {
+    } catch (error) {
+      const isAsleep =
+        error instanceof BudgetSourceError &&
+        error.code === 'tab-not-answering';
+      if (!isAsleep) {
+        problem(name);
+        return;
+      }
       toast({
         kind: 'problem',
         text: t(

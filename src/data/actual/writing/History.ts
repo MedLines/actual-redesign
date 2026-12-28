@@ -21,6 +21,8 @@ export const MOST_STEPS = 19;
 export class History {
   #past: Entry[] = [];
   #future: Undone[] = [];
+  /** What the engine has done by now. It comes after what the screen shows. */
+  #done: Entry[] = [];
 
   get state() {
     return {
@@ -32,7 +34,11 @@ export class History {
   add(entry: Entry): void {
     this.#past.push(entry);
     this.#future = [];
-    this.trim();
+    if (entry.steps > MOST_STEPS) this.#past = [];
+  }
+
+  has(entry: Entry): boolean {
+    return this.#past.includes(entry);
   }
 
   clear(): void {
@@ -40,19 +46,34 @@ export class History {
     this.#future = [];
   }
 
-  /** Forgets what the engine has forgotten, and says whether that was anything. */
-  trim(): boolean {
+  /**
+   * Counts what the engine has saved, also when it was undone on screen since.
+   * Forgets what the engine forgets for it, and says whether that was anything.
+   */
+  addDone(entry: Entry): boolean {
+    if (this.#done.at(-1) !== entry) this.#done.push(entry);
     let steps = 0;
-    const first = this.#past.findLastIndex(entry => {
-      steps += entry.steps;
+    const last = this.#done.findLastIndex(done => {
+      steps += done.steps;
       return steps > MOST_STEPS;
     });
-    this.#past = this.#past.slice(first + 1);
-    return first !== -1;
+    const forgotten = new Set(this.#done.slice(0, last + 1));
+    this.#done = this.#done.slice(last + 1);
+    const { length } = this.#past;
+    this.#past = this.#past.slice(
+      this.#past.findLastIndex(past => forgotten.has(past)) + 1,
+    );
+    return this.#past.length < length;
+  }
+
+  /** The engine has gone back over it. */
+  removeDone(entry: Entry): void {
+    this.#done = this.#done.filter(done => done !== entry);
   }
 
   /** Drops a change that did not go through, and all that came after it. */
   dropFrom(entry: Entry): void {
+    this.removeDone(entry);
     const index = this.#past.indexOf(entry);
     this.#past = index === -1 ? [] : this.#past.slice(0, index);
     this.#future = [];

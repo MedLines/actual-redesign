@@ -1,6 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
-import { type BudgetFile, useFileActions, usePending } from '@/data';
+import {
+  type BudgetFile,
+  BudgetSourceError,
+  useFileActions,
+  usePending,
+} from '@/data';
 import { Button, Dialog, Text, toast } from '@/design-system';
 
 type DeleteFileDialogProps = {
@@ -21,6 +26,9 @@ export function DeleteFileDialog({
     toast({ text: t('{{name}} is deleted', { name: file.name }) });
     onClose();
   });
+  const isElsewhere =
+    remove.error instanceof BudgetSourceError &&
+    remove.error.code === 'budget-in-use';
   const isOnBoth =
     file.id !== null && file.cloudFileId !== null && !file.isSample;
   const run = (from: 'device' | 'server' | 'both') => () => {
@@ -89,7 +97,9 @@ export function DeleteFileDialog({
       </Text>
       {remove.error && (
         <Text as="p" tone="negative">
-          {t('It was not deleted. Try again.')}
+          {isElsewhere
+            ? t('It is open in another tab. Close that tab, then try again.')
+            : t('It was not deleted. Try again.')}
         </Text>
       )}
     </Dialog>
