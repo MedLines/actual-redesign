@@ -12,9 +12,6 @@ import { type Entry, History, MOST_STEPS } from './History';
 import { lost, SaveQueue } from './SaveQueue';
 import type { Write, WriteArgs, WriteResult } from './writes';
 
-/** Changes that can wait for the engine while more are taken back. */
-const MOST_WAITING = 10;
-
 const nothing = () => undefined;
 
 /**
@@ -28,6 +25,7 @@ export class BudgetWriter {
   readonly #gate = new Gate();
   readonly #queue: SaveQueue;
   #batch: Batch | null = null;
+  #batchRun: Promise<unknown> | null = null;
 
   constructor(options: BudgetWriterOptions) {
     this.#options = options;
@@ -48,8 +46,22 @@ export class BudgetWriter {
     return this.#history.state;
   }
 
-  /** Waits until the engine has everything. Rejects when a change is lost. */
+  /**
+   * Waits until the engine has everything, also of a batch that still runs.
+   * Rejects when a change is lost.
+   */
   async settle(): Promise<void> {
+    const { losses } = this.#queue;
+    while (this.#batchRun) {
+      await this.#batchRun;
+      await this.#queue.settle();
+    }
+    await this.flush();
+    if (losses !== this.#queue.losses) throw lost();
+  }
+
+  /** The same for what was given to the engine. Inside a batch only this ends. */
+  async flush(): Promise<void> {
     const { losses } = this.#queue;
     await this.#queue.settle();
     if (losses !== this.#queue.losses) throw lost();
@@ -118,6 +130,17 @@ export class BudgetWriter {
   async batch(run: () => Promise<void>): Promise<void> {
     if (this.#batch) return run();
     while (this.#gate.closed) await this.#gate.closed;
+    const running = this.#runBatch(run);
+    const settled = running.catch(nothing);
+    this.#batchRun = settled;
+    try {
+      await running;
+    } finally {
+      if (this.#batchRun === settled) this.#batchRun = null;
+    }
+  }
+
+  async #runBatch(run: () => Promise<void>): Promise<void> {
     const { store } = this.#options;
     const { document } = store;
     const { losses } = this.#queue;
@@ -152,8 +175,8 @@ export class BudgetWriter {
 
   async undo(): Promise<void> {
     while (this.#gate.closed) await this.#gate.closed;
-    // The engine forgets while it catches up, and then there is less to undo.
-    if (this.#queue.waiting > MOST_WAITING) await this.#queue.settle();
+    // It may push older steps out of the engine's memory, so there is less to undo.
+    if (this.#queue.isBehind) await this.#gate.closeFor(this.#queue.settle());
     const { store } = this.#options;
     const { document } = store;
     const entry = this.#history.undo(document);
@@ -194,6 +217,8 @@ export class BudgetWriter {
       // It is saved by now, so its steps are known.
       await goThroughSteps(engine, direction, entry.steps, entry);
       if (entry.hasAmounts) await writeAmounts(engine, from, to);
+      if (direction === 'undo') this.#history.removeDone(entry);
+      else this.#history.addDone(entry);
     };
     this.#queue.add({ rereads: entry.rereads, run }).catch(nothing);
   }

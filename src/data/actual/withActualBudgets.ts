@@ -37,6 +37,8 @@ const outsideBudget = ['device-preferences', 'files'] as const;
 
 type ActualBudgetsOptions = {
   storage?: SampleStorage;
+  /** Has its own values in every tab, also after a reload. */
+  tabStorage?: SampleStorage;
   loadEngine?: () => Promise<Engine>;
   /** The real day, on which a real budget is read. */
   today?: string;
@@ -52,6 +54,10 @@ export function withActualBudgets(
   sample: BudgetSource,
   {
     storage = createBrowserStorage('actual-budgets'),
+    tabStorage = createBrowserStorage(
+      'actual-budgets',
+      () => window.sessionStorage,
+    ),
     loadEngine = loadActualEngine,
     today = fromDate(new Date()),
     keepStorage = askToKeepStorage,
@@ -60,7 +66,7 @@ export function withActualBudgets(
   }: ActualBudgetsOptions = {},
 ): BudgetSource {
   const actual = createActualBudgetSource({
-    ...{ storage, loadEngine, today, locks, channel },
+    ...{ storage, tabStorage, loadEngine, today, locks, channel },
   });
   const tidied = actual.tidy().catch(() => undefined);
   const listeners = new Set<ChangeListener>();
@@ -96,19 +102,21 @@ export function withActualBudgets(
     if (isActualOpen() && !opening) notify(kinds);
   });
 
-  actual.onAsked(() => {
-    // When its last change is lost it stays, and says so here.
-    whileOpening(() => actual.handOver()).catch(() => undefined);
-  });
-
   /** Before anything else opens, as a change that is lost says so where it was made. */
   const finish = async () => {
     await opening;
     await actual.settle();
   };
+  actual.onAsked(id => {
+    // Not while a batch runs, as the rest of it would find the budget closed.
+    finish()
+      .then(() => whileOpening(() => actual.handOver(id)))
+      // When its last change is lost it stays, and says so here.
+      .catch(() => undefined);
+  });
   const leaveActual = async () => {
     // One that is on its way would come after what was chosen since.
-    await opening;
+    await finish();
     if (isActualOpen()) await whileOpening(() => actual.close());
   };
   /** For what opens a sample budget. */
@@ -206,6 +214,7 @@ export function withActualBudgets(
         const isFromActual =
           error instanceof BudgetSourceError && error.code === 'not-supported';
         if (!isFromActual) throw error;
+        await finish();
         const imported = await whileOpening(() =>
           orStay(actual.import(bytes, options.filename)),
         );

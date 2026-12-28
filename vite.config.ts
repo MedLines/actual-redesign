@@ -16,6 +16,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['src/testing/setup.ts'],
+    // Actual's own code starts slowly while the other tests run.
+    hookTimeout: 40_000,
     // Tests of whole pages take several seconds on a busy computer.
     testTimeout: 60_000,
     include: ['src/**/*.test.{ts,tsx}', 'lint/**/*.test.ts'],

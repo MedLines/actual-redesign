@@ -215,10 +215,15 @@ test('a budget moves to the tab where someone wants it', async ({
     other.getByText('This budget moved to another tab'),
   ).toBeVisible();
 
-  // A reload keeps it, and so does a tab that comes after the last one closed.
+  // A reload keeps it, also after the other tab went back to the sample.
+  await other.getByRole('button', { name: 'Back to the sample' }).click();
+  await expect(other.getByText('$148.00').first()).toBeVisible();
   await page.reload();
   await expect(page.getByText('You are in a copy of')).toBeVisible();
+  const last = await context.newPage();
+  await last.goto('/budget');
+  await expect(last.getByText('is open in another tab')).toBeVisible();
   await page.close();
-  await other.getByRole('button', { name: 'Use it here' }).click();
-  await expect(other.getByText('You are in a copy of')).toBeVisible();
+  await last.getByRole('button', { name: 'Use it here' }).click();
+  await expect(last.getByText('You are in a copy of')).toBeVisible();
 });
