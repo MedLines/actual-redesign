@@ -1,17 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router';
 
 import { FileChoice } from './FileChoice';
 import { ImportReview } from './ImportReview';
 
-import {
-  type ImportFile,
-  useAccounts,
-  useImportSettings,
-  useIsReadOnly,
-} from '@/data';
-import { paths, useAddressState } from '@/navigation';
+import { type ImportFile, useAccounts, useImportSettings } from '@/data';
+import { useAddressState } from '@/navigation';
 
 /** In the address in place of an account that will be made for the file. */
 const NEW = 'new';
@@ -20,7 +14,6 @@ const MAX_BYTES = 20 * 1024 * 1024;
 /** Brings the transactions of a file from the bank into an account. */
 export function ImportPage() {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const [chosenId, setChosenId] = useAddressState('account');
   const [file, setFile] = useState<ImportFile | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +26,6 @@ export function ImportPage() {
   const accountId = chosenId === NEW ? null : (usual?.id ?? null);
   const { data: savedSettings } = useImportSettings(accountId ?? NEW);
 
-  if (isReadOnly) return <Navigate to={paths.accounts()} replace />;
   if (!file || !accounts || !savedSettings) {
     return (
       <FileChoice

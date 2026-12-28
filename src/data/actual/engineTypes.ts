@@ -136,7 +136,7 @@ export type EngineTables = {
   dashboard_pages: { id: string; name: string };
   notes: Note;
   payees: Payee;
-  preferences: { id: string; value: string };
+  preferences: { id: string; value: string | null };
   reflect_budgets: BudgetRow;
   schedules: ScheduleRow;
   transaction_filters: FilterRow;

@@ -25,18 +25,27 @@ export function isRecurring(date: string | RecurConfig): date is RecurConfig {
   return typeof date === 'object';
 }
 
-function dayInMonth(month: string, day: number): string {
-  const last = daysInMonth(month);
-  const actual = day === -1 ? last : Math.min(day, last);
-  return `${month}-${String(actual).padStart(2, '0')}`;
+/** `null` in a month that is too short, which Actual leaves out. */
+function dayInMonth(month: string, day: number): string | null {
+  return day > daysInMonth(month)
+    ? null
+    : `${month}-${String(day).padStart(2, '0')}`;
+}
+
+function lastDay(month: string): string {
+  return `${month}-${daysInMonth(month)}`;
 }
 
 function patternInMonth(month: string, pattern: RecurPattern): string | null {
-  if (pattern.type === 'day') return dayInMonth(month, pattern.value);
+  if (pattern.type === 'day') {
+    return pattern.value === -1
+      ? lastDay(month)
+      : dayInMonth(month, pattern.value);
+  }
 
   const weekday = weekdays.indexOf(pattern.type);
   if (pattern.value < 0) {
-    const last = dayInMonth(month, -1);
+    const last = lastDay(month);
     const back = (weekdayOf(last) - weekday + 7) % 7;
     const day = addDays(last, -back + (pattern.value + 1) * 7);
     return monthOf(day) === month ? day : null;
@@ -51,17 +60,21 @@ function patternInMonth(month: string, pattern: RecurPattern): string | null {
 function daysInStep(config: RecurConfig, step: number): string[] {
   const { frequency, interval = 1, patterns = [], start } = config;
   const count = step * Math.max(1, interval);
+  const sameDayIn = (month: string) => {
+    const day = dayInMonth(month, Number(start.slice(8, 10)));
+    return day ? [day] : [];
+  };
   switch (frequency) {
     case 'daily':
       return [addDays(start, count)];
     case 'weekly':
       return [addDays(start, count * 7)];
     case 'yearly':
-      return [addMonthsToDay(start, count * 12)];
+      return sameDayIn(addMonths(monthOf(start), count * 12));
     case 'monthly': {
       const month = addMonths(monthOf(start), count);
       if (patterns.length === 0) {
-        return [dayInMonth(month, Number(start.slice(8, 10)))];
+        return sameDayIn(month);
       }
       const days = patterns
         .map(pattern => patternInMonth(month, pattern))

@@ -9,7 +9,7 @@ import { useAccountSideNames } from './useAccountSideNames';
 import { useAccountTree } from './useAccountTree';
 import { useOpenBranches } from './useOpenBranches';
 
-import { useIsReadOnly, useUncategorizedCount } from '@/data';
+import { useUncategorizedCount } from '@/data';
 import {
   AccountItem,
   ContextMenu,
@@ -31,7 +31,6 @@ export function AccountList() {
   const { isOpen, setOpen, toggle } = useOpenBranches();
   const sideNames = useAccountSideNames();
   const addAccount = useDialog('add-account');
-  const isReadOnly = useIsReadOnly();
   const [search, setSearch] = useState('');
   if (!tree) return <SkeletonRows label={t('Loading the accounts')} />;
 
@@ -111,11 +110,9 @@ export function AccountList() {
           <ClosedAccounts accounts={tree.closed} balanceOf={balanceOf} />
         </>
       )}
-      {!isReadOnly && (
-        <NavItem icon="plus" onPress={() => addAccount.open()}>
-          {t('Add account')}
-        </NavItem>
-      )}
+      <NavItem icon="plus" onPress={() => addAccount.open()}>
+        {t('Add account')}
+      </NavItem>
     </>
   );
 }

@@ -4,7 +4,6 @@ import {
   useAccountActions,
   useAccountBalances,
   useDates,
-  useIsReadOnly,
   usePending,
   useTransactionActions,
   useUndo,
@@ -21,7 +20,6 @@ const addressNames = ['reconcile'] as const;
  */
 export function useReconcile(accountId: string) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const [{ reconcile: text }, setAddress] = useAddressValues(addressNames);
   const setText = (value: string | null) => setAddress({ reconcile: value });
   const { data: balances } = useAccountBalances();
@@ -32,7 +30,7 @@ export function useReconcile(accountId: string) {
   const { undo } = useUndo();
 
   const statement = text === null ? null : Number.parseInt(text, 10);
-  const isOn = !isReadOnly && statement !== null && !Number.isNaN(statement);
+  const isOn = statement !== null && !Number.isNaN(statement);
   const bankBalance = isOn ? statement : 0;
   const cleared = balances?.get(accountId)?.cleared ?? 0;
   const difference = bankBalance - cleared;

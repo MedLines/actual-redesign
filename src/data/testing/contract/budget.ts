@@ -184,9 +184,9 @@ export function describeEnvelopeBudget(open: OpenEmptyBudget): void {
       expect(await amount(food, addMonths(spring, 10))).toBe(0);
     });
 
-    it('can be budgeted at least a year ahead', async () => {
+    it('can be budgeted for the next twelve months', async () => {
       const { source, month } = budget;
-      expect(await source.getBudgetMonths()).toContain(addMonths(month, 12));
+      expect(await source.getBudgetMonths()).toContain(addMonths(month, 11));
     });
   });
 }

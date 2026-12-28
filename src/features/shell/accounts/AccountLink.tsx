@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AccountMenuItems } from './AccountMenuItems';
 import { needsAttention } from './bankState';
 
-import { type Account, useIsReadOnly } from '@/data';
+import type { Account } from '@/data';
 import { AccountItem, ContextMenu, Markdown } from '@/design-system';
 import { useNoteTip } from '@/features/notes';
 import { useSyncBanks } from '@/features/sync';
@@ -24,7 +24,6 @@ export function AccountLink({
   const pathname = useShownPath();
   const { isSyncing } = useSyncBanks();
   const note = useNoteTip(`account-${account.id}`);
-  const isReadOnly = useIsReadOnly();
   const href = paths.account(account.id);
 
   const bankState = () => {
@@ -34,24 +33,20 @@ export function AccountLink({
     return needsAttention(account) ? 'problem' : 'linked';
   };
 
-  const link = (
-    <AccountItem
-      name={account.name}
-      balance={balance}
-      level={isNested ? 'nested' : 'account'}
-      href={href}
-      isCurrent={pathname === href}
-      bank={bankState()}
-      note={note === null ? undefined : <Markdown>{note}</Markdown>}
-    />
-  );
-  if (isReadOnly) return link;
   return (
     <ContextMenu
       label={t('Options for {{name}}', { name: account.name })}
       items={<AccountMenuItems account={account} />}
     >
-      {link}
+      <AccountItem
+        name={account.name}
+        balance={balance}
+        level={isNested ? 'nested' : 'account'}
+        href={href}
+        isCurrent={pathname === href}
+        bank={bankState()}
+        note={note === null ? undefined : <Markdown>{note}</Markdown>}
+      />
     </ContextMenu>
   );
 }

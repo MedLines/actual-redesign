@@ -21,6 +21,7 @@ type StatusPageProps = {
 
 const pageClass = css({
   display: 'grid',
+  gridTemplateColumns: 'minmax(0, 520px)',
   placeContent: 'center',
   justifyItems: 'center',
   gap: theme.space[16],
@@ -30,7 +31,6 @@ const pageClass = css({
 const wordsClass = css({
   display: 'grid',
   gap: theme.space[8],
-  maxWidth: '420px',
   marginBottom: theme.space[8],
 });
 
@@ -46,7 +46,9 @@ export function StatusPage({
       <CategoryIcon hue="gray" icon={icon} size={56} />
       <div className={wordsClass}>
         <Text as="div" align="center">
-          <Heading level={1}>{title}</Heading>
+          <Heading level={1} isWrapped>
+            {title}
+          </Heading>
         </Text>
         <Text as="div" tone="mid" align="center" wrap="balance">
           {children}

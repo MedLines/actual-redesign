@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 
 import { css } from '@emotion/css';
 
-import { useIsReadOnly } from '@/data';
 import {
   Card,
   Heading,
@@ -34,7 +33,6 @@ type PayeesWithoutRuleProps = {
 /** Payees that come back and still have to be sorted by hand. */
 export function PayeesWithoutRule({ payees }: PayeesWithoutRuleProps) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const { open: openRule } = useDialog('rule');
   const [showsAll, setShowsAll] = useState(false);
   const shown = showsAll ? payees : payees.slice(0, SHOWN_AT_FIRST);
@@ -64,15 +62,13 @@ export function PayeesWithoutRule({ payees }: PayeesWithoutRuleProps) {
             </Inline>
             <div className={endClass}>
               <Text tone="mid">{payee.count}</Text>
-              {!isReadOnly && (
-                <IconButton
-                  icon="plus"
-                  label={t('Add a rule for {{name}}', { name: payee.name })}
-                  size="row"
-                  look="quiet"
-                  onPress={() => openRule(`payee:${payee.id}`)}
-                />
-              )}
+              <IconButton
+                icon="plus"
+                label={t('Add a rule for {{name}}', { name: payee.name })}
+                size="row"
+                look="quiet"
+                onPress={() => openRule(`payee:${payee.id}`)}
+              />
             </div>
           </Inline>
         ))}

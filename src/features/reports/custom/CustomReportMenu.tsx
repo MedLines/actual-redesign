@@ -5,7 +5,7 @@ import { customReportPath } from '../dashboard/customReportPath';
 import { useReportParts } from './useReportParts';
 import type { ReportSaving } from './useReportSaving';
 
-import { type NewCustomReport, useIsReadOnly } from '@/data';
+import type { NewCustomReport } from '@/data';
 import {
   IconButton,
   Menu,
@@ -33,8 +33,6 @@ export function CustomReportMenu({
   saving,
 }: CustomReportMenuProps) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
-  const canSave = isSaved && !isReadOnly;
   const savedReports = useDialog('saved-reports');
   const saveAsNew = useDialog('save-as-new');
   const { report, change } = saving;
@@ -68,7 +66,7 @@ export function CustomReportMenu({
       <MenuItem onPress={() => savedReports.open()}>
         {t('Saved reports')}
       </MenuItem>
-      {canSave && (
+      {isSaved && (
         <>
           <MenuItem href={customReportPath(undefined, dashboardId)}>
             {t('New report')}
@@ -98,7 +96,7 @@ export function CustomReportMenu({
           </MenuItem>
         ))}
       </MenuSection>
-      {canSave && (
+      {isSaved && (
         <>
           <MenuDivider />
           <MenuItem onPress={() => void saving.remove()}>

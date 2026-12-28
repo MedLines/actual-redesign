@@ -26,10 +26,10 @@ export function useToday(): string {
   return useSyncExternalStore(source.subscribe, source.today);
 }
 
-/** Whether the open budget is only there to look at. */
-export function useIsReadOnly(): boolean {
+/** Whether the open budget came out of Actual, and not from the sample. */
+export function useIsFromActual(): boolean {
   const { source } = useBudgetSource();
-  return useSyncExternalStore(source.subscribe, source.isReadOnly);
+  return useSyncExternalStore(source.subscribe, source.isFromActual);
 }
 
 /** Whether an account of the open budget can be linked to a bank. */

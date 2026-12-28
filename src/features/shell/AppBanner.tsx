@@ -1,15 +1,15 @@
 import { useTranslation } from 'react-i18next';
 
+import { FromActualBanner } from './fromActual/FromActualBanner';
 import { releasesLink } from './help/helpLinks';
-import { ReadOnlyBanner } from './readOnly/ReadOnlyBanner';
 
 import {
   useAccounts,
   useAppVersion,
   useDevicePreferences,
-  useIsReadOnly,
-  useIsSaved,
+  useIsFromActual,
   usePreferenceActions,
+  useSaveState,
   useSyncStatus,
 } from '@/data';
 import { Banner, Button } from '@/design-system';
@@ -19,15 +19,33 @@ import { paths, useDialog } from '@/navigation';
 /** One message about the whole app at a time, a problem before news. */
 export function AppBanner() {
   const { t } = useTranslation();
-  const { data: isSaved = true } = useIsSaved();
+  const { data: saveState = 'saved' } = useSaveState();
   const { data: sync } = useSyncStatus();
   const { data: version } = useAppVersion();
   const { data: accounts } = useAccounts();
   const { data: preferences } = useDevicePreferences();
   const { setDevicePreferences } = usePreferenceActions();
   const tour = useDialog('tour');
-  const isReadOnly = useIsReadOnly();
-  if (!isSaved) {
+  const exporting = useDialog('export-budget');
+  const isFromActual = useIsFromActual();
+  if (saveState === 'taken-back') {
+    return (
+      <Banner
+        title={t('Your last changes were not saved')}
+        hue="red"
+        actions={
+          <Button size="small" onPress={() => exporting.open()}>
+            {t('Export to Actual')}
+          </Button>
+        }
+      >
+        {t(
+          'They are taken back, and everything before them is still here. Try them again.',
+        )}
+      </Banner>
+    );
+  }
+  if (saveState === 'no-room') {
     return (
       <Banner
         title={t('Your last changes are not saved')}
@@ -49,12 +67,12 @@ export function AppBanner() {
   }
   if (!preferences || !version) return null;
 
-  if (isReadOnly) {
-    if (preferences['ui.readOnlyBannerClosed']) return null;
+  if (isFromActual) {
+    if (preferences['ui.fromActualBannerClosed']) return null;
     return (
-      <ReadOnlyBanner
+      <FromActualBanner
         onClose={() =>
-          void setDevicePreferences({ 'ui.readOnlyBannerClosed': true })
+          void setDevicePreferences({ 'ui.fromActualBannerClosed': true })
         }
       />
     );

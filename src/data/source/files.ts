@@ -4,6 +4,7 @@ import type {
   ImportedBudget,
   ImportSourceType,
   NewBudgetFile,
+  SaveState,
 } from '../types';
 
 export interface FileSource {
@@ -32,8 +33,7 @@ export interface FileSource {
    * budget that was open last cannot be read anymore.
    */
   getCurrentBudget(): Promise<BudgetFile | null>;
-  /** `false` while there are changes that would be gone after a reload. */
-  isSaved(): Promise<boolean>;
+  getSaveState(): Promise<SaveState>;
   /** Creates an empty budget and opens it. */
   createBudget(file: NewBudgetFile): Promise<string>;
   closeBudget(): Promise<void>;

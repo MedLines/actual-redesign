@@ -8,7 +8,7 @@ import {
 import { describeHistory } from './contract/history';
 import { describeImporting } from './contract/importing';
 import { describeRules } from './contract/rules';
-import { describeSchedules } from './contract/schedules';
+import { describeSchedules, type ScheduleOptions } from './contract/schedules';
 import type { OpenEmptyBudget } from './contract/testBudget';
 import { describeTransactions } from './contract/transactions';
 
@@ -19,6 +19,7 @@ import { describeTransactions } from './contract/transactions';
 export function describeBudgetSource(
   name: string,
   openEmptyBudget: OpenEmptyBudget,
+  options?: ScheduleOptions,
 ): void {
   describe(`${name} as a budget source`, () => {
     describeEnvelopeBudget(openEmptyBudget);
@@ -26,7 +27,7 @@ export function describeBudgetSource(
     describeTransactions(openEmptyBudget);
     describeImporting(openEmptyBudget);
     describeRules(openEmptyBudget);
-    describeSchedules(openEmptyBudget);
+    describeSchedules(openEmptyBudget, options);
     describeAccounts(openEmptyBudget);
     describeNames(openEmptyBudget);
     describeHistory(openEmptyBudget);

@@ -5,15 +5,7 @@ import { TagPayees } from './TagPayees';
 import { useTagChanges } from './useTagChanges';
 import type { TagWithTotals } from './useTagTotals';
 
-import { useIsReadOnly } from '@/data';
-import {
-  AmountSummary,
-  Button,
-  Heading,
-  HuePicker,
-  Stack,
-  Text,
-} from '@/design-system';
+import { AmountSummary, Button, HuePicker, Stack } from '@/design-system';
 import {
   DetailColumn,
   LastTwelveMonths,
@@ -40,17 +32,12 @@ export function TagDetails({
   onMerged,
 }: TagDetailsProps) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const dayText = useDayText();
   const { rename, setHue, describe, setHidden } = useTagChanges(tag, onMerged);
   const hue = tagHue(tag);
 
   const summary = () => {
-    if (tag.lastDate === null) {
-      return isReadOnly
-        ? t('Not used yet')
-        : t('Not used yet. Write it in a note.');
-    }
+    if (tag.lastDate === null) return t('Not used yet. Write it in a note.');
     const date = dayText(tag.lastDate);
     return tag.total > 0
       ? t('came in, last on {{date}}', { date })
@@ -75,31 +62,23 @@ export function TagDetails({
               })}
             </Button>
           )}
-          {!isReadOnly && (
-            <>
-              <Button onPress={() => void setHidden(!tag.hidden)}>
-                {tag.hidden ? t('Show again') : t('Hide')}
-              </Button>
-              <Button tone="danger" onPress={() => onDelete(tag.id)}>
-                {t('Delete')}
-              </Button>
-            </>
-          )}
+          <Button onPress={() => void setHidden(!tag.hidden)}>
+            {tag.hidden ? t('Show again') : t('Hide')}
+          </Button>
+          <Button tone="danger" onPress={() => onDelete(tag.id)}>
+            {t('Delete')}
+          </Button>
         </>
       }
     >
       <Stack gap={12}>
         <Stack gap={4}>
-          {isReadOnly ? (
-            <Heading level={2}>{`#${tag.tag}`}</Heading>
-          ) : (
-            <NameField
-              key={tag.tag}
-              label={t('Tag')}
-              value={`#${tag.tag}`}
-              onRename={name => void rename(name)}
-            />
-          )}
+          <NameField
+            key={tag.tag}
+            label={t('Tag')}
+            value={`#${tag.tag}`}
+            onRename={name => void rename(name)}
+          />
           <AmountSummary
             title={t('Total')}
             isTitleShown={false}
@@ -117,26 +96,18 @@ export function TagDetails({
           />
         )}
       </Stack>
-      {isReadOnly ? (
-        tag.description && (
-          <Text as="p" tone="mid">
-            {tag.description}
-          </Text>
-        )
-      ) : (
-        <Stack gap={12}>
-          <HuePicker
-            label={t('Color')}
-            value={hue}
-            onChange={next => void setHue(next)}
-          />
-          <TagDescription
-            key={tag.id}
-            description={tag.description ?? ''}
-            onChange={text => void describe(text)}
-          />
-        </Stack>
-      )}
+      <Stack gap={12}>
+        <HuePicker
+          label={t('Color')}
+          value={hue}
+          onChange={next => void setHue(next)}
+        />
+        <TagDescription
+          key={tag.id}
+          description={tag.description ?? ''}
+          onChange={text => void describe(text)}
+        />
+      </Stack>
       {!isInPanel && <TagPayees tag={tag} />}
     </DetailColumn>
   );

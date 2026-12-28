@@ -8,7 +8,7 @@ import { inReadingOrder } from './layout';
 import type { DashboardCards } from './useDashboardCards';
 import { WidgetCard } from './WidgetCard';
 
-import { type CustomReport, type DashboardWidget, useIsReadOnly } from '@/data';
+import type { CustomReport, DashboardWidget } from '@/data';
 import { CardGrid } from '@/design-system';
 import { paths, useDialog } from '@/navigation';
 
@@ -21,7 +21,6 @@ type DashboardGridProps = {
 /** The cards of a dashboard, where someone put them. */
 export function DashboardGrid({ widgets, reports, cards }: DashboardGridProps) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const { titleOf } = useReportTitles();
   const rename = useDialog('rename-card');
   return (
@@ -58,12 +57,8 @@ export function DashboardGrid({ widgets, reports, cards }: DashboardGridProps) {
           ),
         };
       })}
-      onMove={
-        isReadOnly ? undefined : (id, place) => void cards.move(id, place)
-      }
-      onResize={
-        isReadOnly ? undefined : (id, size) => void cards.resize(id, size)
-      }
+      onMove={(id, place) => void cards.move(id, place)}
+      onResize={(id, size) => void cards.resize(id, size)}
     />
   );
 }

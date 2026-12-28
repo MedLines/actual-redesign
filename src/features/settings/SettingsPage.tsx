@@ -12,7 +12,7 @@ import { SettingsPreview } from './SettingsPreview';
 import { SidebarSection } from './SidebarSection';
 import { useOpenSection } from './useOpenSection';
 
-import { useIsReadOnly, usePreferences } from '@/data';
+import { useIsFromActual, usePreferences } from '@/data';
 import {
   Button,
   Inline,
@@ -25,7 +25,7 @@ import { paths } from '@/navigation';
 
 export function SettingsPage() {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
+  const isFromActual = useIsFromActual();
   const isPhone = useIsPhone();
   const { isSuccess } = usePreferences();
   useOpenSection(isSuccess);
@@ -54,9 +54,9 @@ export function SettingsPage() {
       <LookSection />
       <FormatsSection />
       {!isPhone && <SidebarSection />}
-      {isReadOnly ? <BudgetFactsSection /> : <BudgetSection />}
+      {isFromActual ? <BudgetFactsSection /> : <BudgetSection />}
       <DataSection />
-      {!isReadOnly && <ResetSection />}
+      <ResetSection />
       <AboutSection />
       <Inline align="baseline" justify="between" gap={16} layout="wrap">
         <SampleReset />

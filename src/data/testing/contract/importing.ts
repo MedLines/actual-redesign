@@ -167,7 +167,10 @@ export function describeImporting(open: OpenEmptyBudget): void {
         },
       ]);
       expect([added.length, updated.length]).toEqual([1, 1]);
-      const made = (await source.getPayees()).slice(before.length);
+      const earlier = new Set(before.map(({ id }) => id));
+      const made = (await source.getPayees()).filter(
+        ({ id }) => !earlier.has(id),
+      );
       const idOf = (name: string) =>
         made.find(payee => payee.name === name)?.id;
       expect(made).toHaveLength(2);

@@ -7,7 +7,6 @@ import { hasBudgetedIncome, monthCells } from './budgetColumns';
 import { GroupMenu } from './GroupMenu';
 import { GroupSum } from './GroupSum';
 import { IncomeRow } from './IncomeRow';
-import { OrderedRow } from './OrderedRow';
 import { useReorder } from './useReorder';
 
 import type {
@@ -15,7 +14,13 @@ import type {
   IncomeCategoryMonth,
   IncomeGroupMonth,
 } from '@/data';
-import { Amount, Card, TableGroupHeader, Text } from '@/design-system';
+import {
+  Amount,
+  Card,
+  MovableRow,
+  TableGroupHeader,
+  Text,
+} from '@/design-system';
 
 type IncomeGroupProps = {
   group: IncomeGroupMonth;
@@ -72,7 +77,7 @@ export function IncomeGroup({ group, budgets, month }: IncomeGroupProps) {
       />
       {isUnfolded &&
         shown(group.categories, showsHidden).map(category => (
-          <OrderedRow
+          <MovableRow
             key={category.id}
             group="income-category"
             id={category.id}
@@ -86,7 +91,7 @@ export function IncomeGroup({ group, budgets, month }: IncomeGroupProps) {
               noteMonth={month}
               months={monthsOf(category)}
             />
-          </OrderedRow>
+          </MovableRow>
         ))}
     </Card>
   );

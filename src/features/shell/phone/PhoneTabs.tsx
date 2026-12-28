@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 
 import { phoneTabOf } from './phoneTabOf';
 
-import { useIsReadOnly } from '@/data';
 import { TabBar, type TabBarItem } from '@/design-system';
 import { useAddTransaction } from '@/features/transactions';
 import { paths, useShownPath } from '@/navigation';
@@ -12,7 +11,6 @@ export function PhoneTabs() {
   const { t } = useTranslation();
   const pathname = useShownPath();
   const addTransaction = useAddTransaction();
-  const isReadOnly = useIsReadOnly();
   const tabs: TabBarItem[] = [
     { id: 'budget', label: t('Budget'), icon: 'wallet', href: paths.budget() },
     {
@@ -33,7 +31,7 @@ export function PhoneTabs() {
     <TabBar
       items={tabs}
       currentId={phoneTabOf(pathname)}
-      onAdd={isReadOnly ? undefined : () => addTransaction()}
+      onAdd={() => addTransaction()}
     />
   );
 }

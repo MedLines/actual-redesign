@@ -10,9 +10,8 @@ import type { Selection } from '../selection/useSelection';
 import { useReconciledQuestion } from '../shared/useReconciledQuestion';
 
 import { TransactionItem } from './TransactionItem';
-import { TransactionSheet } from './TransactionSheet';
 
-import { type Transaction, useDates, useIsReadOnly } from '@/data';
+import { type Transaction, useDates } from '@/data';
 import { Button, ItemList } from '@/design-system';
 import { groupBy } from '@/lib/collections';
 import { useDialog } from '@/navigation';
@@ -45,10 +44,8 @@ export function TransactionDays({
   currentId,
 }: TransactionDaysProps) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const { today, format } = useDates();
   const { open } = useDialog(asksCategory ? 'categorize' : 'transaction');
-  const [sheet, setSheet] = useState<{ row: Transaction; isOpen: boolean }>();
   const [limit, setLimit] = useState(PAGE);
   const [question, mayChange] = useReconciledQuestion();
   const toggleCleared = useToggleCleared(mayChange);
@@ -67,10 +64,6 @@ export function TransactionDays({
       else open(id);
     },
     [isPicking, ids, toggle, open],
-  );
-  const look = useCallback(
-    (row: Transaction) => setSheet({ row, isOpen: true }),
-    [],
   );
   const hold = useCallback(
     ({ id }: Transaction) => toggle(id, true, false),
@@ -101,9 +94,9 @@ export function TransactionDays({
                   balance={balances?.get(row.id)}
                   isAccountShown={isAccountShown}
                   isSelected={ids.has(row.id) || row.id === currentId}
-                  onPress={isReadOnly ? look : press}
-                  onHold={isReadOnly ? undefined : hold}
-                  onToggleCleared={isReadOnly ? undefined : mark}
+                  onPress={press}
+                  onHold={hold}
+                  onToggleCleared={mark}
                 />
               ))}
             </ItemList>
@@ -118,14 +111,6 @@ export function TransactionDays({
         </div>
       )}
       {question}
-      {sheet && (
-        <TransactionSheet
-          transaction={sheet.row}
-          names={names}
-          isOpen={sheet.isOpen}
-          onClose={() => setSheet({ ...sheet, isOpen: false })}
-        />
-      )}
     </>
   );
 }

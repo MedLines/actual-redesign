@@ -6,7 +6,6 @@ import { PayeeSelectionBar } from './PayeeSelectionBar';
 import type { PayeeChanges } from './usePayeeChanges';
 import { usePayeeGroupTitle } from './usePayeeGroupTitle';
 
-import { useIsReadOnly } from '@/data';
 import {
   Amount,
   Card,
@@ -42,7 +41,6 @@ export function PayeeTable({
   changes,
 }: PayeeTableProps) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const titleOf = usePayeeGroupTitle();
   const payees = groups.flatMap(group => group.payees);
   const selection = useRangeSelection(
@@ -53,15 +51,10 @@ export function PayeeTable({
   const selectedPayees = payees.filter(({ id }) => selected.has(id));
 
   const columns: TableColumn[] = [
-    ...(isReadOnly
-      ? []
-      : [{ id: 'check', label: '', width: 'check' } as const]),
+    { id: 'check', label: '', width: 'check' },
     { id: 'picture', label: '', width: 'picture' },
     { id: 'name', label: t('Payee'), width: 'text', isSortable: true },
-    // Favorites have a group of their own, so the star is only there to change it.
-    ...(isReadOnly
-      ? []
-      : [{ id: 'favorite', label: '', width: 'mark' } as const]),
+    { id: 'favorite', label: '', width: 'mark' },
     { id: 'bar', label: '', width: 'bar' },
     {
       id: 'count',
@@ -92,15 +85,11 @@ export function PayeeTable({
         <TableHeader
           sort={sort}
           onSortChange={onSortChange}
-          selection={
-            isReadOnly
-              ? undefined
-              : {
-                  state: selection.state,
-                  label: t('Select all'),
-                  onChange: selection.toggleAll,
-                }
-          }
+          selection={{
+            state: selection.state,
+            label: t('Select all'),
+            onChange: selection.toggleAll,
+          }}
         />
       )}
       {groups.map(({ id, payees: members, total }) => (

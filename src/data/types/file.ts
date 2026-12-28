@@ -2,7 +2,7 @@
  * `local`: only on this device. `remote`: on the server, not downloaded.
  * `synced`: both. `detached`: synced once, but the server no longer has it.
  * `broken`: its sync data is damaged. `unknown`: the server cannot be reached.
- * `read-only`: a copy from Actual on this device, to look at.
+ * `from-actual`: a copy of a budget from Actual, on this device.
  */
 export type BudgetFileState =
   | 'local'
@@ -11,7 +11,7 @@ export type BudgetFileState =
   | 'detached'
   | 'broken'
   | 'unknown'
-  | 'read-only';
+  | 'from-actual';
 
 export type BudgetFileUser = {
   userId: string;
@@ -97,6 +97,8 @@ export type ImportedBudget = {
   leftOut: LeftOut[];
   /** An earlier copy of the same budget made room for it. */
   hasReplaced?: boolean;
+  /** An earlier copy was changed here, so it is still in the list. */
+  hasKept?: boolean;
 };
 
 export type Backup = {

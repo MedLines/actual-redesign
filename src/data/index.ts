@@ -6,7 +6,7 @@ export {
 export {
   useDemoServer,
   useHasBanks,
-  useIsReadOnly,
+  useIsFromActual,
 } from './hooks/BudgetSourceContext';
 export { useWarmUp } from './hooks/useWarmUp';
 export {

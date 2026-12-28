@@ -33,6 +33,11 @@ export function DeleteFileDialog({
         'It is one of the sample budgets. Start the sample again in Settings to get it back.',
       );
     }
+    if (file.state === 'from-actual') {
+      return t(
+        'What you changed here goes with it, and that cannot be undone. Export it first to keep it. Your budget in Actual stays as it is.',
+      );
+    }
     if (file.cloudFileId === null) {
       return t('It is only in this browser. Deleting it cannot be undone.');
     }

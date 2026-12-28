@@ -16,10 +16,16 @@ export type BudgetSourceErrorCode =
   | 'encryption-locked'
   | 'server-unreachable'
   | 'not-supported'
-  /** The open budget is only there to look at. */
-  | 'read-only'
+  /** The change could not be kept, and is taken back. */
+  | 'not-saved'
+  /** The browser has no room left. */
+  | 'no-room'
   /** Another tab has the budget open. */
-  | 'budget-in-use';
+  | 'budget-in-use'
+  /** Another tab asked for it, and has it now. */
+  | 'budget-moved'
+  /** The other tab was asked for it and did not let go. */
+  | 'tab-not-answering';
 
 /** A write or read that was refused, with a code a screen can explain. */
 export class BudgetSourceError extends Error {

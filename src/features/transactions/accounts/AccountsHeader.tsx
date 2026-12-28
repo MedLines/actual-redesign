@@ -1,12 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
-import { useHasBanks, useIsReadOnly } from '@/data';
+import { useHasBanks } from '@/data';
 import { IconButton, Menu, MenuItem, PageHeader } from '@/design-system';
 import { paths, useDialog } from '@/navigation';
 
 export function AccountsHeader() {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const hasBanks = useHasBanks();
   const { open: search } = useDialog('search');
   return (
@@ -21,11 +20,9 @@ export function AccountsHeader() {
           }
         >
           <MenuItem onPress={() => search()}>{t('Search everything')}</MenuItem>
-          {!isReadOnly && (
-            <MenuItem href={paths.importTransactions()}>
-              {t('Import a file')}
-            </MenuItem>
-          )}
+          <MenuItem href={paths.importTransactions()}>
+            {t('Import a file')}
+          </MenuItem>
           {hasBanks && (
             <MenuItem href={paths.banks()}>{t('Bank sync')}</MenuItem>
           )}

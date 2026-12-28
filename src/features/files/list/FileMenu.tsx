@@ -31,7 +31,7 @@ export function FileMenu({ file, isOpen }: FileMenuProps) {
         />
       }
     >
-      {file.id && file.state !== 'read-only' && (
+      {file.id && file.state !== 'from-actual' && (
         <>
           <MenuItem icon="pencil" onPress={() => rename.open(fileId)}>
             {t('Rename')}

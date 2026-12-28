@@ -18,7 +18,6 @@ import {
   type DashboardPage,
   useCustomReports,
   useDashboardWidgets,
-  useIsReadOnly,
 } from '@/data';
 import {
   Button,
@@ -32,7 +31,6 @@ import {
 /** A page of cards that someone puts together and arranges. */
 export function Dashboard({ page }: { page: DashboardPage }) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const { data: widgets, isError, refetch } = useDashboardWidgets(page.id);
   const { data: reports = [] } = useCustomReports();
   const cards = useDashboardCards(page.id, widgets ?? []);
@@ -45,9 +43,7 @@ export function Dashboard({ page }: { page: DashboardPage }) {
           beside={<ReportTabs dashboardId={page.id} />}
           actions={
             <>
-              {!isReadOnly && (
-                <AddCardMenu cards={cards} dashboardId={page.id} />
-              )}
+              <AddCardMenu cards={cards} dashboardId={page.id} />
               <DashboardMenu page={page} onExport={file.exportFile} />
             </>
           }
@@ -74,11 +70,9 @@ export function Dashboard({ page }: { page: DashboardPage }) {
         <Card>
           <EmptyState
             action={
-              !isReadOnly && (
-                <Button href={customReportPath(undefined, page.id)}>
-                  {t('Build a report')}
-                </Button>
-              )
+              <Button href={customReportPath(undefined, page.id)}>
+                {t('Build a report')}
+              </Button>
             }
           >
             {t('This dashboard is empty.')}

@@ -10,6 +10,8 @@ type DocumentStoreOptions = {
   today: string;
   /** Called after every change, so the document can be kept somewhere. */
   onChange?: (document: BudgetDocument) => void;
+  /** Whether schedules move on and post by themselves. Actual does it for its own budgets. */
+  settlesSchedules?: boolean;
 };
 
 /** Holds the open budget, its undo steps and who wants to hear about changes. */
@@ -21,6 +23,7 @@ export class DocumentStore {
   #future: BudgetDocument[] = [];
   #listeners = new Set<ChangeListener>();
   #onChange: (document: BudgetDocument) => void;
+  readonly #settlesSchedules: boolean;
   /** The document before the batch that is running, if one is. */
   #batchStart: BudgetDocument | null = null;
 
@@ -28,6 +31,7 @@ export class DocumentStore {
     this.#document = document;
     this.#today = options.today;
     this.#onChange = options.onChange ?? (() => undefined);
+    this.#settlesSchedules = options.settlesSchedules ?? true;
   }
 
   /** The day the open budget is read on. */
@@ -41,6 +45,11 @@ export class DocumentStore {
 
   get isOpen(): boolean {
     return this.#document !== emptyDocument;
+  }
+
+  /** Whether a change also moves the schedules that it pays. */
+  get settlesSchedules(): boolean {
+    return this.#settlesSchedules;
   }
 
   /** Replaces the document as one step that can be undone. */
@@ -77,6 +86,13 @@ export class DocumentStore {
       this.#batchStart = null;
     }
     this.#commit(before);
+  }
+
+  /** Shows another state of the open budget, whose history is kept elsewhere. */
+  show(document: BudgetDocument): void {
+    const before = this.#document;
+    this.#document = document;
+    if (!this.#batchStart) this.#publish(changedKinds(before, document));
   }
 
   /** Opens another document, to be read on `today`. Its history starts empty. */

@@ -16,7 +16,7 @@ import { createId, findById, removeById } from './collections';
 import type { BudgetDocument, StoredTransaction } from './document';
 import type { DocumentStore } from './DocumentStore';
 import { conditionContext } from './lookups';
-import { settleSchedules } from './schedules/settleSchedules';
+import { updateAndSettle } from './schedules/updateAndSettle';
 import { changeTransactions } from './transactions/changeTransactions';
 import { toDraft } from './transactions/drafts';
 
@@ -129,17 +129,12 @@ export function createRuleSource(store: DocumentStore): RuleSource {
     async updateRule(rule) {
       requireUsable(rule);
       findById(store.document.rules, rule.id);
-      store.update(document =>
-        settleSchedules(
-          {
-            ...document,
-            rules: document.rules.map(candidate =>
-              candidate.id === rule.id ? rule : candidate,
-            ),
-          },
-          store.today,
+      updateAndSettle(store, document => ({
+        ...document,
+        rules: document.rules.map(candidate =>
+          candidate.id === rule.id ? rule : candidate,
         ),
-      );
+      }));
     },
 
     async deleteRule(id) {
@@ -161,8 +156,8 @@ export function createRuleSource(store: DocumentStore): RuleSource {
     },
 
     async applyRule(rule, transactionIds) {
-      store.update(document =>
-        settleSchedules(applyRule(document, rule, transactionIds), store.today),
+      updateAndSettle(store, document =>
+        applyRule(document, rule, transactionIds),
       );
     },
   };

@@ -7,6 +7,7 @@ import type {
   BudgetFile,
   EncryptionStatus,
   ExternalAccount,
+  SaveState,
   ServerStatus,
   SyncStatus,
 } from '../types';
@@ -31,12 +32,12 @@ export function useCurrentBudget() {
   });
 }
 
-/** `false` while this device has no room for the latest changes. */
-export function useIsSaved() {
-  return useSourceQuery<boolean>({
-    key: ['is-saved'],
+/** Whether this device has the latest changes, and why not. */
+export function useSaveState() {
+  return useSourceQuery<SaveState>({
+    key: ['save-state'],
     kinds: ['history', 'files', 'device-preferences'],
-    read: source => source.isSaved(),
+    read: source => source.getSaveState(),
   });
 }
 

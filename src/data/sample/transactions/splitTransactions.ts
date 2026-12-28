@@ -90,13 +90,14 @@ export function unsplitTransactions(
   const standAlone = (part: StoredTransaction): StoredTransaction => {
     const whole = wholes.get(part.parent_id ?? '');
     if (!whole) return part;
-    const isFirst = part.id === whole.subtransactions[0]?.id;
-    const bank = isFirst && part.imported_id === null ? whole : part;
+    const place = whole.subtransactions.findIndex(({ id }) => id === part.id);
+    const bank = place === 0 && part.imported_id === null ? whole : part;
     return {
       ...part,
       imported_id: bank.imported_id,
       imported_payee: bank.imported_payee,
-      sort_order: whole.sort_order,
+      // Where the whole was, and still in the order they had there.
+      sort_order: whole.sort_order - place / 1000,
       starting_balance_flag: false,
       is_child: false,
       parent_id: null,

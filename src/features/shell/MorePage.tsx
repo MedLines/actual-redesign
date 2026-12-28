@@ -3,9 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { css } from '@emotion/css';
 
 import { useMoreRows } from './phone/useMoreRows';
-import { ReadOnlyBanner } from './readOnly/ReadOnlyBanner';
 
-import { useDevicePreferences, useIsReadOnly } from '@/data';
 import {
   Card,
   CategoryIcon,
@@ -33,14 +31,8 @@ const endClass = css({
 export function MorePage() {
   const { t } = useTranslation();
   const rows = useMoreRows();
-  const isReadOnly = useIsReadOnly();
-  const { data: preferences } = useDevicePreferences();
-  // Once it is closed on the other pages, the ways out are only here.
-  const isBannerHere =
-    isReadOnly && preferences?.['ui.readOnlyBannerClosed'] === true;
   return (
     <PageLayout header={<PageHeader title={t('More')} />}>
-      {isBannerHere && <ReadOnlyBanner />}
       <Card inset="rows">
         <ItemList label={t('More')}>
           {rows.map(({ name, icon, hue, href, state, stateTone = 'soft' }) => (

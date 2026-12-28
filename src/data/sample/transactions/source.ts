@@ -4,7 +4,7 @@ import { findById } from '../collections';
 import type { BudgetDocument } from '../document';
 import type { DocumentStore } from '../DocumentStore';
 import { joinSplits } from '../lookups';
-import { settleSchedules } from '../schedules/settleSchedules';
+import { updateAndSettle } from '../schedules/updateAndSettle';
 
 import { addTransactions } from './addTransactions';
 import { applyRules } from './applyRules';
@@ -21,7 +21,7 @@ export function createTransactionSource(
   store: DocumentStore,
 ): TransactionSource {
   const update = (change: (document: BudgetDocument) => BudgetDocument) =>
-    store.update(document => settleSchedules(change(document), store.today));
+    updateAndSettle(store, change);
 
   return {
     async getTransactions(accountId, startDate = '', endDate = '9999-12-31') {

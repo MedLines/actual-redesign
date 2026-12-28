@@ -11,8 +11,17 @@ import {
 } from './testBudget';
 
 import { addDays, addMonthsToDay } from '@/lib/dates';
+import { addMonths, monthOf } from '@/lib/months';
 
-export function describeSchedules(open: OpenEmptyBudget): void {
+export type ScheduleOptions = {
+  /** `false` when due payments are left to whoever opens the budget next. */
+  postsDuePayments?: boolean;
+};
+
+export function describeSchedules(
+  open: OpenEmptyBudget,
+  { postsDuePayments = true }: ScheduleOptions = {},
+): void {
   describe('schedules', () => {
     let budget: TestBudget;
     let schedule: NewSchedule;
@@ -59,42 +68,48 @@ export function describeSchedules(open: OpenEmptyBudget): void {
       expect((await find(source, added[0] ?? '')).schedule).toBe(id);
     });
 
-    it('post by themselves when they are due', async () => {
-      const { source, today, checking } = budget;
-      const id = await source.createSchedule({
-        ...schedule,
-        date: { frequency: 'monthly', start: today },
-        posts_transaction: true,
-      });
-      expect(await source.getAccountBalance(checking)).toBe(-2800);
-      const [posted] = await source.getTransactions(checking);
-      expect(posted).toMatchObject({ date: today, schedule: id });
-    });
+    it.runIf(postsDuePayments)(
+      'post by themselves when they are due',
+      async () => {
+        const { source, today, checking } = budget;
+        const id = await source.createSchedule({
+          ...schedule,
+          date: { frequency: 'monthly', start: today },
+          posts_transaction: true,
+        });
+        expect(await source.getAccountBalance(checking)).toBe(-2800);
+        const [posted] = await source.getTransactions(checking);
+        expect(posted).toMatchObject({ date: today, schedule: id });
+      },
+    );
 
-    it('post every date that was missed, and stop at the last one', async () => {
-      const { source, today, checking } = budget;
-      const missed = [-1, -2, -3].map(days => addDays(today, days));
-      const id = await source.createSchedule({
-        ...schedule,
-        date: {
-          frequency: 'daily',
-          start: addDays(today, -3),
-          endMode: 'on_date',
-          endDate: addDays(today, -1),
-        },
-      });
-      await source.updateSchedule(id, {
-        next_date: addDays(today, -3),
-        posts_transaction: true,
-      });
-      await add(source, checking, { date: today, amount: -100 });
-      const posted = (await source.getTransactions(checking)).filter(
-        transaction => transaction.schedule === id,
-      );
-      expect(posted.map(({ date }) => date)).toEqual(missed);
-    });
+    it.runIf(postsDuePayments)(
+      'post every date that was missed, and stop at the last one',
+      async () => {
+        const { source, today, checking } = budget;
+        const missed = [-1, -2, -3].map(days => addDays(today, days));
+        const id = await source.createSchedule({
+          ...schedule,
+          date: {
+            frequency: 'daily',
+            start: addDays(today, -3),
+            endMode: 'on_date',
+            endDate: addDays(today, -1),
+          },
+        });
+        await source.updateSchedule(id, {
+          next_date: addDays(today, -3),
+          posts_transaction: true,
+        });
+        await add(source, checking, { date: today, amount: -100 });
+        const posted = (await source.getTransactions(checking)).filter(
+          transaction => transaction.schedule === id,
+        );
+        expect(posted.map(({ date }) => date)).toEqual(missed);
+      },
+    );
 
-    it.each([
+    it.runIf(postsDuePayments).each([
       ['dates them back', { op: 'set', field: 'date', value: '2020-01-01' }],
       ['deletes them', { op: 'delete-transaction' }],
     ] as const)('post each date once when a rule %s', async (_, action) => {
@@ -134,7 +149,8 @@ export function describeSchedules(open: OpenEmptyBudget): void {
 
     it('move on when a date is skipped or paid early', async () => {
       const { source, today, checking } = budget;
-      const start = addDays(today, 3);
+      // In every month, as a day that a month does not have is left out.
+      const start = `${addMonths(monthOf(today), 1)}-03`;
       const id = await source.createSchedule({
         ...schedule,
         date: { frequency: 'monthly', start },

@@ -24,7 +24,7 @@ const defaultDevicePreferences: DevicePreferences = {
   singleKeyShortcuts: true,
   'schedules.showCompleted': false,
   'schedules.sort': null,
-  'ui.readOnlyBannerClosed': false,
+  'ui.fromActualBannerClosed': false,
   'tour.introSeen': false,
   'ui.designerNoteSeen': false,
   notifyWhenUpdateIsAvailable: true,

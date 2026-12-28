@@ -9,7 +9,7 @@ type SplitPartRowProps = {
   whole: Transaction;
   names: RowNames;
   labelOf: (columnId: RegisterColumnId) => string;
-  onEdit?: (columnId: RegisterColumnId) => void;
+  onEdit: (columnId: RegisterColumnId) => void;
   onPickTag?: (tag: string) => void;
 };
 

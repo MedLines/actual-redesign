@@ -9,7 +9,7 @@ import {
 } from '../collections';
 import type { BudgetDocument } from '../document';
 import type { DocumentStore } from '../DocumentStore';
-import { settleSchedules } from '../schedules/settleSchedules';
+import { updateAndSettle } from '../schedules/updateAndSettle';
 import { importTransactions } from '../transactions/importTransactions';
 import { TransactionEditor } from '../transactions/TransactionEditor';
 
@@ -21,7 +21,7 @@ import { reconcileAccount } from './reconcileAccount';
 
 export function createAccountSource(store: DocumentStore): AccountSource {
   const update = (change: (document: BudgetDocument) => BudgetDocument) =>
-    store.update(document => settleSchedules(change(document), store.today));
+    updateAndSettle(store, change);
 
   return {
     async getAccounts() {

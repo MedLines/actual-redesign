@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useSaveNotes } from './useSaveNotes';
 
-import { useIsReadOnly, useNote } from '@/data';
+import { useNote } from '@/data';
 import {
   Field,
   IconButton,
@@ -18,10 +18,9 @@ type NoteFieldProps = {
   label: string;
 };
 
-/** A note in place: it reads as Markdown, and saves when you leave it. A budget to look at shows only the notes there are. */
+/** A note in place: it reads as Markdown, and saves when you leave it. */
 export function NoteField({ noteId, label }: NoteFieldProps) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const { data: saved } = useNote(noteId);
   const save = useSaveNotes();
   const [draft, setDraft] = useState<string | null>(null);
@@ -33,13 +32,6 @@ export function NoteField({ noteId, label }: NoteFieldProps) {
     setDraft(null);
   };
 
-  if (isReadOnly) {
-    return note ? (
-      <Field label={label}>
-        <Markdown>{note}</Markdown>
-      </Field>
-    ) : null;
-  }
   if (note && draft === null) {
     return (
       <Field label={label}>

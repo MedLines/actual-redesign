@@ -63,7 +63,9 @@ export function readBudgetMonth(
   const categoryGroups = sheet.categoryGroups.map(group =>
     readGroup(group, extras),
   );
-  const { month, totalBudgeted, totalIncome, totalSpent, totalBalance } = sheet;
+  const { month, totalIncome, totalSpent, totalBalance } = sheet;
+  // Actual has a zero with a minus sign when nothing is budgeted.
+  const totalBudgeted = sheet.totalBudgeted + 0;
   const totals = {
     ...{ month, totalBudgeted, totalIncome, totalSpent, totalBalance },
     categoryGroups,

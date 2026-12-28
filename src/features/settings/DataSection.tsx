@@ -1,45 +1,29 @@
 import { useTranslation } from 'react-i18next';
 
-import { saveFile } from './saveFile';
 import { SettingsSection } from './SettingsSection';
 
 import {
   useBackups,
   useCurrentBudget,
-  useDates,
-  useFileActions,
-  useIsReadOnly,
-  usePending,
+  useIsFromActual,
   useTransactions,
 } from '@/data';
-import { Button, SettingRow, toast } from '@/design-system';
-import { paths } from '@/navigation';
+import { Button, SettingRow } from '@/design-system';
+import { useExportBudget } from '@/features/shared';
+import { paths, useDialog } from '@/navigation';
 
 export function DataSection() {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
-  const { today } = useDates();
+  const isFromActual = useIsFromActual();
+  const exporting = useDialog('export-budget');
+  const { isPending, exportBudget } = useExportBudget();
   const { data: budget } = useCurrentBudget();
   const { data: list } = useTransactions();
   const { data: backups = [] } = useBackups(budget?.id ?? '');
-  const { exportBudget } = useFileActions();
-  const fileExport = usePending(exportBudget);
   const count = list?.transactions.length ?? 0;
 
-  const save = async () => {
-    try {
-      const bytes = await fileExport.run();
-      saveFile(`${today}-${budget?.name ?? t('Budget')}.zip`, bytes);
-      toast({ text: t('The budget is with your downloads') });
-    } catch {
-      toast({
-        kind: 'problem',
-        text: t('The export did not work. Try again.'),
-      });
-    }
-  };
   const exportText = () => {
-    if (isReadOnly) {
+    if (isFromActual) {
       return t('{{count}} transactions in one file, which Actual can open', {
         count,
         defaultValue_one:
@@ -60,15 +44,19 @@ export function DataSection() {
       <SettingRow label={t('Whole budget')} description={exportText()}>
         <Button
           size="small"
-          isDisabled={fileExport.isPending}
-          onPress={() => void save()}
+          isDisabled={isPending}
+          onPress={() => {
+            // Actual takes it back in a few steps, which stand in the dialog.
+            if (isFromActual) exporting.open();
+            else void exportBudget();
+          }}
         >
-          {fileExport.isPending ? t('Exporting…') : t('Export data')}
+          {isPending ? t('Exporting…') : t('Export data')}
         </Button>
       </SettingRow>
       <SettingRow
         label={t('Open a budget from Actual')}
-        description={t('A copy to look at, in this browser only')}
+        description={t('As a copy, in this browser only')}
       >
         <Button
           size="small"
@@ -77,7 +65,7 @@ export function DataSection() {
           {t('Choose file')}
         </Button>
       </SettingRow>
-      {!isReadOnly && (
+      {!isFromActual && (
         <SettingRow
           label={t('Backups')}
           description={

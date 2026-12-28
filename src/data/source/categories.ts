@@ -33,5 +33,7 @@ export interface CategorySource {
     groupId: string,
     targetId: string | null,
   ): Promise<void>;
+  /** Puts the categories of a group in the order of their names. */
+  sortCategories(groupId: string, direction: 'asc' | 'desc'): Promise<void>;
   moveCategoryGroup(id: string, targetId: string | null): Promise<void>;
 }

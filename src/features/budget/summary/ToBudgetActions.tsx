@@ -5,7 +5,7 @@ import { css } from '@emotion/css';
 
 import { budgetDialogs } from '../shared/budgetDialogs';
 
-import { type EnvelopeBudgetMonth, useIsReadOnly } from '@/data';
+import type { EnvelopeBudgetMonth } from '@/data';
 import { Button, Icon, Inline, Text, theme, useIsRoomy } from '@/design-system';
 import { useDialog } from '@/navigation';
 
@@ -38,7 +38,6 @@ export function ToBudgetActions({
   children,
 }: ToBudgetActionsProps) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const assign = useDialog(budgetDialogs.assign);
   const takeBack = useDialog(budgetDialogs.takeBack);
   const hasShortWords = !useIsRoomy() || isShort;
@@ -53,7 +52,6 @@ export function ToBudgetActions({
       </div>
     );
   }
-  if (isReadOnly) return null;
   if (toBudget < 0) {
     return (
       <Inline>

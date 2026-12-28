@@ -6,6 +6,7 @@ import { createBrowserStorage, type SampleStorage } from '../sample/storage';
 
 import { createActualBudgetSource } from './createActualBudgetSource';
 import { type Engine, loadEngine as loadActualEngine } from './engine';
+import type { OneTabOptions } from './openInOneTab';
 
 import { fromDate } from '@/lib/dates';
 
@@ -27,7 +28,7 @@ const onDevice = new Set<PropertyKey>([
 /** What a screen reads while it draws, so the answer cannot be on its way. */
 const askedAtOnce: ReadonlySet<PropertyKey> = new Set<keyof BudgetSource>([
   'today',
-  'isReadOnly',
+  'isFromActual',
   'hasBanks',
 ]);
 
@@ -41,9 +42,7 @@ type ActualBudgetsOptions = {
   today?: string;
   /** Asked when there is a budget that a person would miss. */
   keepStorage?: () => Promise<void>;
-  /** Missing in a browser that cannot let one tab wait for another. */
-  locks?: LockManager;
-};
+} & Partial<OneTabOptions>;
 
 /**
  * Adds budgets that were exported from Actual to a source with sample budgets.
@@ -57,10 +56,11 @@ export function withActualBudgets(
     today = fromDate(new Date()),
     keepStorage = askToKeepStorage,
     locks = navigator.locks,
+    channel = new BroadcastChannel('actual-budgets'),
   }: ActualBudgetsOptions = {},
 ): BudgetSource {
   const actual = createActualBudgetSource({
-    ...{ storage, loadEngine, today, locks },
+    ...{ storage, loadEngine, today, locks, channel },
   });
   const tidied = actual.tidy().catch(() => undefined);
   const listeners = new Set<ChangeListener>();
@@ -96,6 +96,16 @@ export function withActualBudgets(
     if (isActualOpen() && !opening) notify(kinds);
   });
 
+  actual.onAsked(() => {
+    // When its last change is lost it stays, and says so here.
+    whileOpening(() => actual.handOver()).catch(() => undefined);
+  });
+
+  /** Before anything else opens, as a change that is lost says so where it was made. */
+  const finish = async () => {
+    await opening;
+    await actual.settle();
+  };
   const leaveActual = async () => {
     // One that is on its way would come after what was chosen since.
     await opening;
@@ -107,6 +117,7 @@ export function withActualBudgets(
       action: (...args: Args) => Promise<Result>,
     ) =>
     async (...args: Args): Promise<Result> => {
+      await finish();
       const result = await action(...args);
       await leaveActual();
       return result;
@@ -125,10 +136,10 @@ export function withActualBudgets(
 
   /** Closing it for one budget says nothing about the next. */
   const showBanner = () =>
-    sample.setDevicePreferences({ 'ui.readOnlyBannerClosed': false });
+    sample.setDevicePreferences({ 'ui.fromActualBannerClosed': false });
 
   const refuse = async (): Promise<never> => {
-    throw new BudgetSourceError('read-only', 'This budget is only to look at');
+    throw new BudgetSourceError('not-supported', 'This is left to Actual');
   };
   /** For what changes a sample budget from the list, also while another one is open. */
   const forSample =
@@ -149,12 +160,23 @@ export function withActualBudgets(
     },
     async loadBudget(id) {
       if (actual.has(id)) {
+        await finish();
         await whileOpening(() => orStay(actual.open(id)));
         await showBanner();
         void keepStorage();
       } else {
         await inSample(sample.loadBudget)(id);
       }
+    },
+    async takeOverBudget(id = actual.openId ?? undefined) {
+      if (id === undefined) return;
+      await finish();
+      const opened = () => actual.open(id, { isAsked: true });
+      // The one that this tab waits for has nothing before it to go back to.
+      const isWaitedFor = id === actual.openId;
+      await whileOpening(() => (isWaitedFor ? opened() : orStay(opened())));
+      await showBanner();
+      void keepStorage();
     },
     downloadBudget: inSample(sample.downloadBudget),
     async createBudget(file) {
@@ -165,11 +187,13 @@ export function withActualBudgets(
     renameBudget: forSample(sample.renameBudget),
     duplicateBudget: forSample(sample.duplicateBudget),
     async closeBudget() {
+      await finish();
       await sample.closeBudget();
       await leaveActual();
     },
     async deleteBudget(file, from) {
       const { id } = file;
+      await finish();
       if (id && actual.has(id)) await whileOpening(() => actual.remove(id));
       else await sample.deleteBudget(file, from);
     },

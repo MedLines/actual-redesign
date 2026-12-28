@@ -9,11 +9,7 @@ import { CategoryNotes } from './CategoryNotes';
 import { CategoryTransactions } from './CategoryTransactions';
 import { FillFieldMenu } from './FillFieldMenu';
 
-import {
-  type BudgetType,
-  type ExpenseCategoryMonth,
-  useIsReadOnly,
-} from '@/data';
+import type { BudgetType, ExpenseCategoryMonth } from '@/data';
 import {
   AmountSummary,
   CategoryBar,
@@ -44,7 +40,6 @@ export function ExpenseDetails({
   isPlanned,
 }: ExpenseDetailsProps) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const { formatAmount } = useFormat();
   const { hue } = useCategoryPicture()(category.id);
   const { setAmount } = useBudgetAmounts(month);
@@ -77,8 +72,9 @@ export function ExpenseDetails({
         tone={isPlanned ? 'negative' : 'plain'}
         aside={<Text>{balanceWord()}</Text>}
         end={
-          type === 'envelope' &&
-          !isReadOnly && <BalanceAction category={category} month={month} />
+          type === 'envelope' && (
+            <BalanceAction category={category} month={month} />
+          )
         }
       />
       <Stack gap={4}>
@@ -94,15 +90,13 @@ export function ExpenseDetails({
           )}
         </Inline>
       </Stack>
-      {!isReadOnly && (
-        <StepperField
-          label={t('Budgeted')}
-          value={budgeted}
-          step={TEN_UNITS}
-          onChange={amount => void setAmount(category, amount)}
-          end={<FillFieldMenu category={category} month={month} type={type} />}
-        />
-      )}
+      <StepperField
+        label={t('Budgeted')}
+        value={budgeted}
+        step={TEN_UNITS}
+        onChange={amount => void setAmount(category, amount)}
+        end={<FillFieldMenu category={category} month={month} type={type} />}
+      />
       <Facts
         facts={[
           {
@@ -112,9 +106,6 @@ export function ExpenseDetails({
             }),
             value: balance - budgeted - spent,
           },
-          ...(isReadOnly
-            ? [{ id: 'budgeted', label: t('Budgeted'), value: budgeted }]
-            : []),
           { id: 'spent', label: t('Spent'), value: 0 - spent },
         ]}
       />

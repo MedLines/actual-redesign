@@ -67,9 +67,17 @@ export function ImportForm({
   });
   if (!source) return null;
 
-  const isInvalid =
-    bringIn.error instanceof BudgetSourceError &&
-    bringIn.error.code === 'invalid-file';
+  const problemText = () => {
+    const { error } = bringIn;
+    const code = error instanceof BudgetSourceError ? error.code : null;
+    if (code === 'invalid-file') return source.invalidText;
+    if (code === 'no-room') {
+      return t(
+        'This browser is out of room. Delete a budget you do not need, then try again.',
+      );
+    }
+    return t('The import did not work. Nothing has changed.');
+  };
   return (
     <Dialog
       title={isFromActual ? t('Open your Actual budget') : t('Import a budget')}
@@ -125,7 +133,7 @@ export function ImportForm({
           <Icon name="lock" size={16} />
           <Text tone="mid">
             {t(
-              'It opens in this browser only and is never uploaded. You look at a copy, so your budget in Actual stays as it is.',
+              'It opens in this browser only and is never uploaded. You change a copy, so your budget in Actual stays as it is.',
             )}
           </Text>
         </div>
@@ -135,13 +143,7 @@ export function ImportForm({
           {t('Read the guide')}
         </TextLink>
       )}
-      {bringIn.error && (
-        <Notice hue="red">
-          {isInvalid
-            ? source.invalidText
-            : t('The import did not work. Nothing has changed.')}
-        </Notice>
-      )}
+      {bringIn.error && <Notice hue="red">{problemText()}</Notice>}
     </Dialog>
   );
 }

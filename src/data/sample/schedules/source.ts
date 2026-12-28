@@ -22,7 +22,8 @@ import {
   readSchedules,
   updateScheduleRule,
 } from './scheduleRule';
-import { postSchedule, settleSchedules, skipNextDate } from './settleSchedules';
+import { postSchedule, skipNextDate } from './settleSchedules';
+import { updateAndSettle } from './updateAndSettle';
 
 function storedFields(
   document: BudgetDocument,
@@ -93,7 +94,7 @@ function deleteSchedule(document: BudgetDocument, id: string): BudgetDocument {
 
 export function createScheduleSource(store: DocumentStore): ScheduleSource {
   const update = (change: (document: BudgetDocument) => BudgetDocument) =>
-    store.update(document => settleSchedules(change(document), store.today));
+    updateAndSettle(store, change);
   const read = (document: BudgetDocument, id: string) =>
     readSchedule(document, findById(document.schedules, id));
 
