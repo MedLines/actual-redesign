@@ -136,6 +136,12 @@ export const motion = {
     '& > :nth-child(2)': after(60),
     '& > :nth-child(n + 3)': after(120),
   },
+  /**
+   * For everything that opens over the page. The browser draws text in a moving
+   * box in another way than on the page, so without this the letters jump by a
+   * pixel when the movement ends. This keeps the first way.
+   */
+  steady: { willChange: 'transform' },
   /** Something small that is there for a while. */
   appear: play(fadeIn, 'fast'),
   fadeIn: notByKey(play(fadeIn, 'fast')),

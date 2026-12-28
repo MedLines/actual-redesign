@@ -116,6 +116,7 @@ export const popoverSurface = {
   // It grows out of what opened it.
   transformOrigin: 'var(--trigger-anchor-point)',
   outline: 'none',
+  ...motion.steady,
   '&[data-entering]': motion.listIn,
   '&[data-exiting]': motion.fadeOut,
 } as const;

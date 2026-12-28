@@ -13,6 +13,8 @@ type HeadingProps = {
   look?: 'page' | 'section' | 'label';
   /** A page title that stays as light on a phone, where it stands alone. */
   isLight?: boolean;
+  /** For a title that is a sentence. It takes the lines it needs. */
+  isWrapped?: boolean;
 };
 
 const looks = {
@@ -42,6 +44,9 @@ const looks = {
 };
 
 const lightClass = css(lightTitle);
+const wrappedClass = css({
+  '&&': { whiteSpace: 'normal', textWrap: 'balance' },
+});
 
 /** The title of a page, a card or a group. */
 export function Heading({
@@ -49,11 +54,12 @@ export function Heading({
   level,
   look,
   isLight = false,
+  isWrapped = false,
 }: HeadingProps) {
   const Element = `h${level}` as const;
   return (
     <Element
-      className={`${looks[look ?? (level === 1 ? 'page' : 'section')]} ${isLight ? lightClass : ''}`}
+      className={`${looks[look ?? (level === 1 ? 'page' : 'section')]} ${isLight ? lightClass : ''} ${isWrapped ? wrappedClass : ''}`}
     >
       {children}
     </Element>

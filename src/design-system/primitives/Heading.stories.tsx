@@ -15,6 +15,14 @@ export const Page: Story = { args: { level: 1, children: 'Budget' } };
 export const LightPage: Story = {
   args: { level: 1, isLight: true, children: 'Welcome' },
 };
+/** A sentence, on a page that only says what happened. */
+export const Wrapped: Story = {
+  args: {
+    level: 1,
+    isWrapped: true,
+    children: 'This budget is open in another tab',
+  },
+};
 export const Section: Story = {
   args: { level: 2, children: 'Getting around' },
 };

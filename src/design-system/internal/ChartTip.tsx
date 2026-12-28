@@ -28,6 +28,7 @@ const tipClass = css({
   fontVariantNumeric: 'tabular-nums',
   whiteSpace: 'pre-line',
   pointerEvents: 'none',
+  ...motion.steady,
   ...motion.fadeIn,
 });
 
