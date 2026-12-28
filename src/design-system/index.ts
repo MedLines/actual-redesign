@@ -84,6 +84,7 @@ export { CardHeader } from './composed/CardHeader';
 export { ChartLegend } from './composed/ChartLegend';
 export { ColumnChart, type ColumnChartColumn } from './composed/ColumnChart';
 export { ColumnPicker, type ColumnChoice } from './composed/ColumnPicker';
+export { CornerNote } from './composed/CornerNote';
 export { DonutChart } from './composed/DonutChart';
 export { EmptyState } from './composed/EmptyState';
 export { Facts, type Fact } from './composed/Facts';

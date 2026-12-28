@@ -2,6 +2,7 @@ import { Outlet } from 'react-router';
 
 import { AppBanner } from './AppBanner';
 import { ShellDialogs } from './dialogs/ShellDialogs';
+import { DesignerNote } from './note/DesignerNote';
 import { PhoneTabs } from './phone/PhoneTabs';
 import { useShellShortcuts } from './shortcuts/useShellShortcuts';
 import { AppSidebar } from './sidebar/AppSidebar';
@@ -26,6 +27,7 @@ export function OpenBudget() {
     >
       <Outlet />
       <ShellDialogs />
+      <DesignerNote />
     </AppFrame>
   );
 }

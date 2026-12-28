@@ -1,9 +1,10 @@
 {
   "name": "actual-redesign",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "An unofficial redesign concept of Actual Budget, built with the same stack.",
   "license": "MIT",
+  "author": "Mohammed Touati (https://www.medtouati.com/)",
   "type": "module",
   "scripts": {
     "start": "vite --port 4220",

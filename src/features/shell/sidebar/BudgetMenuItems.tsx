@@ -75,10 +75,10 @@ export function BudgetMenuItems() {
             {t('Take a tour')}
           </MenuItem>
         )}
-        <MenuItem icon="note" href={documentationLink(pathname)}>
+        <MenuItem icon="note" href={documentationLink(pathname)} isExternal>
           {t('Documentation')}
         </MenuItem>
-        <MenuItem icon="external-link" href={communityLink}>
+        <MenuItem icon="external-link" href={communityLink} isExternal>
           {t('Ask the community')}
         </MenuItem>
       </MenuSection>

@@ -34,6 +34,8 @@ type ButtonProps = {
   autoFocus?: boolean;
   /** Goes to an address instead of doing something. */
   href?: string;
+  /** Opens another site in its own tab. */
+  isExternal?: boolean;
   /** `submit` sends the form it stands in. */
   type?: 'button' | 'submit';
   onPress?: () => void;
@@ -54,6 +56,7 @@ export function Button({
   isDisabled,
   autoFocus,
   href,
+  isExternal = false,
   type = 'button',
   onPress,
 }: ButtonProps) {
@@ -92,7 +95,11 @@ export function Button({
       {content}
     </AriaButton>
   ) : (
-    <AriaLink href={href} {...shared}>
+    <AriaLink
+      href={href}
+      {...shared}
+      {...(isExternal && { target: '_blank', rel: 'noreferrer' })}
+    >
       {content}
     </AriaLink>
   );

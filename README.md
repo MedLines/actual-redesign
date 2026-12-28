@@ -4,6 +4,8 @@ An unofficial redesign concept of [Actual Budget](https://actualbudget.org), the
 
 It is not made by or connected to the Actual team, and it is not a replacement for Actual. It runs on a sample budget. You can also open a copy of your own budget from Actual and look around in it, but not change it yet. **Keep using Actual for your real money.**
 
+Designed by [Mohammed Touati](https://www.medtouati.com/).
+
 [Open the demo](https://actual-redesign.vercel.app)
 
 ![The budget page](docs/images/budget.webp)

@@ -13,7 +13,14 @@ import { SidebarSection } from './SidebarSection';
 import { useOpenSection } from './useOpenSection';
 
 import { useIsReadOnly, usePreferences } from '@/data';
-import { PageHeader, PageLayout, useIsPhone } from '@/design-system';
+import {
+  Button,
+  Inline,
+  PageHeader,
+  PageLayout,
+  useIsPhone,
+} from '@/design-system';
+import { DesignerLink, FeedbackMenu } from '@/features/shared';
 import { paths } from '@/navigation';
 
 export function SettingsPage() {
@@ -28,6 +35,12 @@ export function SettingsPage() {
         <PageHeader
           title={t('Settings')}
           backHref={isPhone ? paths.more() : undefined}
+          actions={
+            <Inline gap={16}>
+              {!isPhone && <DesignerLink />}
+              <FeedbackMenu trigger={<Button>{t('Send feedback')}</Button>} />
+            </Inline>
+          }
         />
       }
       side={isPhone ? undefined : <SettingsPreview />}
@@ -39,7 +52,10 @@ export function SettingsPage() {
       <DataSection />
       {!isReadOnly && <ResetSection />}
       <AboutSection />
-      <SampleReset />
+      <Inline align="baseline" justify="between" gap={16} layout="wrap">
+        <SampleReset />
+        {isPhone && <DesignerLink />}
+      </Inline>
     </PageLayout>
   );
 }

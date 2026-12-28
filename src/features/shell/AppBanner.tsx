@@ -73,7 +73,7 @@ export function AppBanner() {
         icon="download"
         hue="sky"
         actions={
-          <Button size="small" href={releasesLink}>
+          <Button size="small" href={releasesLink} isExternal>
             {t('See what is new')}
           </Button>
         }

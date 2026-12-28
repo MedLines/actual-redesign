@@ -26,6 +26,7 @@ const defaultDevicePreferences: DevicePreferences = {
   'schedules.sort': null,
   'ui.readOnlyBannerClosed': false,
   'tour.introSeen': false,
+  'ui.designerNoteSeen': false,
   notifyWhenUpdateIsAvailable: true,
   'flags.updateNotificationShownForVersion': null,
 };

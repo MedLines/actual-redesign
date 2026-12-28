@@ -1,3 +1,6 @@
+export { CreditLine } from './credit/CreditLine';
+export { DesignerLink } from './credit/DesignerLink';
+export { FeedbackMenu } from './credit/FeedbackMenu';
 export { DetailColumn } from './DetailColumn';
 export { keepFocus } from './keepFocus';
 export { LastTwelveMonths } from './LastTwelveMonths';

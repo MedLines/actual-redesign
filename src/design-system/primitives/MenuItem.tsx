@@ -20,6 +20,8 @@ type MenuItemProps = {
   isSelected?: boolean;
   isDisabled?: boolean;
   href?: string;
+  /** Opens another site in its own tab. */
+  isExternal?: boolean;
   onPress?: () => void;
 };
 
@@ -57,6 +59,7 @@ export function MenuItem({
   isSelected = false,
   isDisabled,
   href,
+  isExternal = false,
   onPress,
 }: MenuItemProps) {
   return (
@@ -65,6 +68,7 @@ export function MenuItem({
       textValue={children}
       isDisabled={isDisabled}
       href={href}
+      {...(isExternal && { target: '_blank', rel: 'noreferrer' })}
       onAction={onPress}
     >
       {icon && <Icon name={icon} />}
