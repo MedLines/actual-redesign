@@ -125,6 +125,7 @@ export function ModalFrame({
     background: theme.color.card,
     boxShadow: theme.shadow.dialog,
     '&[data-beside]': { position: 'absolute', margin: 0 },
+    ...motion.steady,
     '&[data-entering]': motion.dialogIn,
     '&[data-exiting]': motion.dialogOut,
     ...(isSheet && { ...sheetShape, maxWidth: `${width}px` }),

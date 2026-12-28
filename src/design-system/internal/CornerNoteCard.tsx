@@ -46,6 +46,7 @@ const noteClass = css({
   borderRadius: corner.card,
   background: color.card,
   boxShadow: shadow.near,
+  ...motion.steady,
   ...motion.toastIn,
   [media.phone]: {
     right: space[12],

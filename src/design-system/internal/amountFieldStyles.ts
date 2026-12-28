@@ -33,13 +33,13 @@ export const amountInputClass = {
     height: '41px',
     '&::placeholder': { color: color.inkFaint, opacity: 1 },
   }),
-  // At rest it reads as an amount in the row. The fill reaches past the digits, which stay on their edge.
+  // At rest it reads as an amount in the row. The fill reaches past the digits, which stay on their edge, and has the arrow of the menu inside it.
   cell: css({
     ...bare,
-    width: `calc(100% + ${space[16]})`,
+    width: `calc(100% + ${space[20]})`,
     height: space[28],
-    marginInline: `-${space[8]}`,
-    padding: `0 ${space[8]}`,
+    marginRight: `-${space[20]}`,
+    padding: `0 ${space[20]} 0 ${space[4]}`,
     borderRadius: corner.small,
     fontSize: text.body,
     fontWeight: weight.medium,
@@ -94,12 +94,7 @@ export const barAmountLabelClass = css({
 
 /** For several months beside each other, where every amount you can change shows its box. */
 export const filledCellClass = css({
-  '&&': {
-    width: '100%',
-    marginInline: 0,
-    paddingLeft: space[4],
-    background: color.fill,
-  },
+  '&&': { background: color.fill },
 });
 
 export const toEndClass = css({ '&&': { textAlign: 'right' } });

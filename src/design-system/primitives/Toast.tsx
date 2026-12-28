@@ -80,6 +80,7 @@ const toastClass = css({
   fontSize: text.body,
   fontWeight: weight.medium,
   outline: 'none',
+  ...motion.steady,
   ...motion.toastIn,
 });
 const contentClass = css({ flex: 1, minWidth: 0, textWrap: 'pretty' });

@@ -22,6 +22,7 @@ const tooltipClass = css({
   whiteSpace: 'pre-line',
   fontVariantNumeric: 'tabular-nums',
   pointerEvents: 'none',
+  ...motion.steady,
   '&[data-entering]': motion.fadeIn,
   '&[data-exiting]': motion.fadeOut,
 });

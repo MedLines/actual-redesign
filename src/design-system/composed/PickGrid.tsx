@@ -42,7 +42,7 @@ const itemClass = css({
 const wordsClass = css({
   display: 'flex',
   flex: 1,
-  alignItems: 'center',
+  alignItems: 'baseline',
   justifyContent: 'space-between',
   gap: space[8],
   minWidth: 0,

@@ -41,6 +41,14 @@ const itemClass = css({
   '&[data-focused], &[data-hovered]': { background: color.popoverHover },
   '&[data-disabled]': { opacity: 0.4, cursor: 'default' },
 });
+/** The small text stands on the same line as the label. */
+const wordsClass = css({
+  display: 'flex',
+  flex: 1,
+  alignItems: 'baseline',
+  gap: space[12],
+  minWidth: 0,
+});
 const labelClass = css({ ...truncate, flex: 1 });
 const detailClass = css({
   fontSize: text.small,
@@ -72,11 +80,13 @@ export function MenuItem({
       onAction={onPress}
     >
       {icon && <Icon name={icon} />}
-      <span className={labelClass}>{children}</span>
-      {detail !== undefined && <span className={detailClass}>{detail}</span>}
-      {keys !== undefined && (
-        <span className={`${detailClass} ${keysClass}`}>{keys}</span>
-      )}
+      <span className={wordsClass}>
+        <span className={labelClass}>{children}</span>
+        {detail !== undefined && <span className={detailClass}>{detail}</span>}
+        {keys !== undefined && (
+          <span className={`${detailClass} ${keysClass}`}>{keys}</span>
+        )}
+      </span>
       {isSelected && <Icon name="check" size={16} />}
     </AriaMenuItem>
   );
