@@ -441,17 +441,43 @@ test('the button that leads on is the last and the widest', async ({
   }
 });
 
-test('says that it is loading until the app can draw', async ({ page }) => {
-  let start = () => undefined as void;
-  const canStart = new Promise<void>(resolve => (start = resolve));
-  await page.route('**/assets/index-*.js', async route => {
-    await canStart;
-    await route.continue();
-  });
+test('says that it is loading until the first page is there', async ({
+  page,
+}) => {
+  const holdBack = async (files: RegExp) => {
+    let letGo = () => undefined as void;
+    const isLetGo = new Promise<void>(resolve => (letGo = resolve));
+    await page.route(files, async route => {
+      await isLetGo;
+      await route.continue();
+    });
+    return letGo;
+  };
+  // The first page comes in a file of its own, after the app has started.
+  const startPage = await holdBack(/\/assets\/(?!index-).*\.js/);
+  const startApp = await holdBack(/\/assets\/index-.*\.js/);
   await page.goto('/budget', { waitUntil: 'commit' });
-  const loading = page.getByText('Loading the app…');
+  const loading = page.locator('.loading');
+  await expect(loading).toHaveCSS('opacity', '1');
+  await expect(loading).toContainText('Loading the app…');
+
+  const pageFile = page.waitForRequest(/\/assets\/(?!index-).*\.js/);
+  startApp();
+  await pageFile;
+  await expect(loading).toHaveCSS('opacity', '1');
   await expect(loading).toBeVisible();
-  start();
+
+  startPage();
   await expect(page.getByText('To Budget').first()).toBeVisible();
-  await expect(loading).toHaveCount(0);
+  await expect(loading).toBeHidden();
+});
+
+test('says so when the code of the app does not arrive', async ({ page }) => {
+  await page.route(/\/assets\/index-.*\.js/, route => route.abort());
+  await page.goto('/budget');
+  await expect(page.getByRole('alert')).toContainText('The app did not load.');
+  await expect(page.getByText('Loading the app…')).toBeHidden();
+  await page.unrouteAll();
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByText('To Budget').first()).toBeVisible();
 });

@@ -61,7 +61,7 @@ describe('BudgetPage', () => {
     await waitFor(() => expect(field).toHaveProperty('value', '545'));
     expect(document.activeElement).toBe(await budgetedFor('Eating out'));
 
-    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+    await user.click(await screen.findByText('Undo'));
     await waitFor(() => expect(field).toHaveProperty('value', '520'));
   });
 
