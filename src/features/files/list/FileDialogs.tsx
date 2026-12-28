@@ -24,6 +24,9 @@ export function FileDialogs() {
   const password = useFormDialog('budget-password');
   const remove = useFormDialog('delete-file');
   const freeName = useFreeName();
+  /** An address can also name one that is only to look at. */
+  const canChange = (fileId: string | null) =>
+    files.some(file => fileIdOf(file) === fileId && file.state !== 'read-only');
   const nameOf = (fileId: string | null) =>
     files.find(file => fileIdOf(file) === fileId)?.name ?? '';
   const oldName = nameOf(rename.itemId);
@@ -36,7 +39,7 @@ export function FileDialogs() {
         title={t('Rename budget')}
         savedName={oldName}
         submitLabel={t('Rename')}
-        isOpen={rename.isOpen}
+        isOpen={rename.isOpen && canChange(rename.itemId)}
         onClose={rename.close}
         onSave={async name => {
           if (rename.itemId) await renameBudget(rename.itemId, name);
@@ -50,7 +53,7 @@ export function FileDialogs() {
           t('{{name}} copy', { name: nameOf(duplicate.itemId) }),
         )}
         submitLabel={t('Duplicate')}
-        isOpen={duplicate.isOpen}
+        isOpen={duplicate.isOpen && canChange(duplicate.itemId)}
         onClose={duplicate.close}
         onSave={async name => {
           if (duplicate.itemId) await duplicateBudget(duplicate.itemId, name);

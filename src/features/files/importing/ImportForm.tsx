@@ -73,10 +73,13 @@ export function ImportForm({
       title={isFromActual ? t('Open your Actual budget') : t('Import a budget')}
       size="medium"
       isOpen={isOpen}
-      onOpenChange={onClose}
+      onOpenChange={() => {
+        // It cannot be stopped half way.
+        if (!bringIn.isPending) onClose();
+      }}
       actions={
         <>
-          <Button size="large" onPress={onClose}>
+          <Button size="large" isDisabled={bringIn.isPending} onPress={onClose}>
             {t('Cancel')}
           </Button>
           {bringIn.isPending ? (

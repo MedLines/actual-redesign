@@ -6,9 +6,9 @@ import { DocumentStore } from '../sample/DocumentStore';
 import { countContents } from '../sample/files/archive';
 import type { SampleStorage } from '../sample/storage';
 import type { BudgetFile } from '../types';
-import { readZip } from '../zip';
 
 import type { Engine } from './engine';
+import { readBudgetId } from './reading/budgetId';
 import { readBudgetMonth } from './reading/budgetMonth';
 import { type ActualBudget, readActualBudget } from './reading/document';
 
@@ -44,13 +44,19 @@ const documentReads = [
 /** Changes numbers, so it is not only how the budget looks. */
 const BUDGET_TYPE = 'budgetType';
 
+/** `fileId` is what Actual itself calls the budget. */
+type KnownBudget = { id: string; name: string; fileId?: string };
+
 type KnownBudgets = {
+  /** The one to open when a page starts. */
   openId: string | null;
-  /** `fileId` is what Actual itself calls the budget. */
-  budgets: { id: string; name: string; fileId?: string }[];
+  budgets: KnownBudget[];
+  /** The browser may hold budgets that are not in the list. */
+  hasLeftovers?: boolean;
 };
 
 const STATE = 'budgets';
+const LOCK = 'actual-budgets/import';
 const none: KnownBudgets = { openId: null, budgets: [] };
 
 type ActualBudgetSourceOptions = {
@@ -58,30 +64,10 @@ type ActualBudgetSourceOptions = {
   storage: SampleStorage;
   loadEngine: () => Promise<Engine>;
   today: string;
+  locks: LockManager | undefined;
 };
 
-/** Another tab can have it open, and then it stays. */
-function isDeleted(engine: Engine, id: string): Promise<boolean> {
-  return engine.deleteBudget(id).then(
-    () => true,
-    () => false,
-  );
-}
-
-/** What Actual itself calls the budget in a file. */
-async function readBudgetId(bytes: Uint8Array): Promise<string | undefined> {
-  const entries = await readZip(bytes);
-  const metadata = entries.find(
-    ({ name }) => name.split('/').at(-1) === 'metadata.json',
-  );
-  if (!metadata) return undefined;
-  const { id }: { id?: unknown } = JSON.parse(
-    new TextDecoder().decode(metadata.bytes),
-  );
-  return typeof id === 'string' ? id : undefined;
-}
-
-function toBudgetFile({ id, name }: KnownBudgets['budgets'][number]) {
+function toBudgetFile({ id, name }: KnownBudget) {
   return {
     ...{ id, name },
     cloudFileId: null,
@@ -103,6 +89,7 @@ export function createActualBudgetSource({
   storage,
   loadEngine,
   today,
+  locks,
 }: ActualBudgetSourceOptions) {
   const store = new DocumentStore(emptyDocument, { today });
   const documentSource = createDocumentSource(store);
@@ -116,15 +103,41 @@ export function createActualBudgetSource({
     open = budget;
     store.replace(budget?.document ?? emptyDocument);
   };
+  // Every tab has its own, so what one opens does not change under another.
+  let openFile = known().budgets.find(({ id }) => id === known().openId);
+
+  /** Takes budgets out of the browser. Another tab can have one open, and then it stays. */
+  const drop = async (engine: Engine, ids: readonly string[]) => {
+    // The engine closes whatever is open when it deletes.
+    await engine.closeBudget();
+    try {
+      for (const id of ids) await engine.deleteBudget(id);
+    } finally {
+      if (open && openFile && !ids.includes(openFile.id)) {
+        await engine.loadBudget(openFile.id);
+      }
+    }
+  };
+  const dropLeftovers = async (engine: Engine) => {
+    const listed = new Set(known().budgets.map(({ id }) => id));
+    const names = await engine.getBudgetNames();
+    const ids = [...names.keys()].filter(id => !listed.has(id));
+    if (ids.length > 0) await drop(engine, ids);
+    remember({ hasLeftovers: false });
+  };
+  /** One tab at a time, or the budget that another one brings in would look left over. */
+  const alone = async <Result>(run: () => Promise<Result>): Promise<Result> =>
+    locks ? await locks.request(LOCK, run) : run();
+
   const requireOpen = (): ActualBudget => {
     if (!open) throw new BudgetSourceError('no-budget-open', 'None is open');
     return open;
   };
 
   return {
-    /** The one that is open, or was when the page was closed. */
+    /** The one that is open in this tab, or was when the page was closed. */
     get openId() {
-      return known().openId;
+      return openFile?.id ?? null;
     },
 
     has: (id: string | null) => known().budgets.some(file => file.id === id),
@@ -138,6 +151,7 @@ export function createActualBudgetSource({
         const engine = await loadEngine();
         await engine.loadBudget(id);
         show(await readActualBudget(engine));
+        openFile = known().budgets.find(file => file.id === id);
         remember({ openId: id });
         problem = null;
       } catch (error) {
@@ -153,42 +167,53 @@ export function createActualBudgetSource({
     },
 
     async close(): Promise<void> {
+      openFile = undefined;
       remember({ openId: null });
       const wasOpen = open !== null;
       show(null);
       if (wasOpen) await (await loadEngine()).closeBudget();
     },
 
-    async import(bytes: Uint8Array, filename: string) {
+    /** Removes what a page that closed too early left in the browser. */
+    async tidy(): Promise<void> {
+      if (!known().hasLeftovers) return;
       const engine = await loadEngine();
-      const id = await engine.importBudget(bytes, filename);
-      const name = (await engine.getBudgetNames()).get(id) ?? filename;
-      const budget = await readActualBudget(engine);
-      const fileId = await readBudgetId(bytes);
-      // Two copies of one budget would look the same, and one could stay behind unseen.
-      const budgets: KnownBudgets['budgets'] = [];
-      for (const file of known().budgets) {
-        const isOlderCopy = fileId !== undefined && file.fileId === fileId;
-        if (!isOlderCopy || !(await isDeleted(engine, file.id))) {
-          budgets.push(file);
-        }
-      }
-      remember({ openId: id, budgets: [...budgets, { id, name, fileId }] });
-      show(budget);
-      return {
-        ...{ id, name },
-        counts: countContents(budget.document),
-        leftOut: budget.leftOut,
-      };
+      await alone(() => dropLeftovers(engine));
     },
+
+    import: (bytes: Uint8Array, filename: string) =>
+      alone(async () => {
+        const engine = await loadEngine();
+        const fileId = await readBudgetId(bytes);
+        remember({ hasLeftovers: true });
+        try {
+          const id = await engine.importBudget(bytes, filename);
+          const name = (await engine.getBudgetNames()).get(id) ?? filename;
+          const budget = await readActualBudget(engine);
+          // Two copies of one budget would look the same.
+          const others = known().budgets.filter(
+            file => fileId === undefined || file.fileId !== fileId,
+          );
+          const hasReplaced = others.length < known().budgets.length;
+          openFile = { id, name, fileId };
+          remember({ openId: id, budgets: [...others, openFile] });
+          show(budget);
+          return {
+            ...{ id, name, hasReplaced },
+            counts: countContents(budget.document),
+            leftOut: budget.leftOut,
+          };
+        } finally {
+          // What stays now goes when the next page starts.
+          await dropLeftovers(engine).catch(() => undefined);
+        }
+      }),
 
     async remove(id: string): Promise<void> {
       const engine = await loadEngine();
-      if (known().openId === id) {
-        show(null);
-        await engine.closeBudget();
-      }
-      await engine.deleteBudget(id);
+      if (openFile?.id === id) show(null);
+      await drop(engine, [id]);
+      if (openFile?.id === id) openFile = undefined;
       const { openId, budgets } = known();
       remember({
         openId: openId === id ? null : openId,
@@ -244,16 +269,14 @@ export function createActualBudgetSource({
       },
 
       async getCurrentBudget() {
-        const { openId, budgets } = known();
-        const file = budgets.find(({ id }) => id === openId);
-        if (!file) return null;
+        if (!openFile) return null;
         if (!open) {
           throw (
             problem ??
-            new BudgetSourceError('not-found', `${file.name} is not here`)
+            new BudgetSourceError('not-found', `${openFile.name} is not here`)
           );
         }
-        return toBudgetFile(file);
+        return toBudgetFile(openFile);
       },
 
       isSaved: async () => true,

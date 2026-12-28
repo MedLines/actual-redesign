@@ -93,6 +93,8 @@ export type ImportedBudget = {
   counts: ImportedCounts;
   /** What the file had and the budget does not. */
   leftOut: LeftOut[];
+  /** An earlier copy of the same budget made room for it. */
+  hasReplaced?: boolean;
 };
 
 export type Backup = {

@@ -108,3 +108,40 @@ test('another file than a budget changes nothing', async ({ page }) => {
   await page.goto('/budget');
   await expect(page.getByText('$148.00').first()).toBeVisible();
 });
+
+test('the same file twice stays one budget that still works', async ({
+  page,
+}) => {
+  for (const isAgain of [false, true]) {
+    await page.goto('/files?dialog=import-budget&item=actual');
+    await page
+      .locator('input[type=file]')
+      .setInputFiles('e2e/budgets/envelope.zip');
+    await expect(page.getByText('is ready to look at')).toBeVisible();
+    await expect(page.getByText('It takes the place of')).toHaveCount(
+      isAgain ? 1 : 0,
+    );
+  }
+  await page.getByRole('link', { name: 'Open budget' }).click();
+  await expect(page.getByText(/8\.305/).first()).toBeVisible();
+  await page.goto('/files');
+  await expect(page.getByText('Olive Street')).toHaveCount(1);
+});
+
+test('two tabs can each have their own budget open', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/budget');
+  await expect(page.getByText('$148.00').first()).toBeVisible();
+  const other = await context.newPage();
+  await other.goto('/files?dialog=import-budget&item=actual');
+  await other
+    .locator('input[type=file]')
+    .setInputFiles('e2e/budgets/envelope.zip');
+  await expect(other.getByText('is ready to look at')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Reports' }).first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByText('is read only here')).toHaveCount(0);
+});

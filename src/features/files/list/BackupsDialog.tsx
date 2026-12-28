@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { useBackups, useFileActions, usePending } from '@/data';
+import { useBackups, useFileActions, useIsReadOnly, usePending } from '@/data';
 import {
   Button,
   Dialog,
@@ -15,6 +15,7 @@ import { useFormDialog } from '@/navigation';
 export function BackupsDialog() {
   const { t, i18n } = useTranslation();
   const { isOpen, itemId, close } = useFormDialog('backups');
+  const isReadOnly = useIsReadOnly();
   const { data: backups = [] } = useBackups(itemId ?? '');
   const { createBackup, loadBackup } = useFileActions();
   const create = usePending(createBackup);
@@ -32,7 +33,7 @@ export function BackupsDialog() {
   return (
     <Dialog
       title={t('Backups')}
-      isOpen={isOpen}
+      isOpen={isOpen && !isReadOnly}
       onOpenChange={close}
       actions={
         <Button
