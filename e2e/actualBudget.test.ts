@@ -20,6 +20,13 @@ async function openBudget(page: Page, name: 'envelope' | 'tracking') {
   await expect(page.getByText('You are in a copy of')).toBeVisible();
 }
 
+/** Until the app no longer asks someone who closes the page to wait. */
+async function waitUntilSaved(page: Page) {
+  const canLeave = () =>
+    window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+  await expect.poll(() => page.evaluate(canLeave)).toBe(true);
+}
+
 test('a budget from Actual opens with its own numbers and formats', async ({
   page,
   isMobile,
@@ -169,8 +176,10 @@ test('a change is saved, taken back, and comes along in the export', async ({
     await dialog.getByLabel('Amount').fill(amount);
     await dialog.getByRole('button', { name: 'Add transaction' }).click();
     await expect(dialog).toBeHidden();
+    if (amount === '8712.34') await waitUntilSaved(page);
   }
   await page.getByRole('button', { name: 'Undo' }).click();
+  await waitUntilSaved(page);
 
   await page.goto('/settings?dialog=export-budget');
   const download = page.waitForEvent('download');
@@ -191,6 +200,34 @@ test('a change is saved, taken back, and comes along in the export', async ({
   await page.goto('/accounts/all');
   await expect(page.getByText(/8\.712,34/).first()).toBeVisible();
   await expect(page.getByText(/9\.123,45/)).toHaveCount(0);
+});
+
+test('a change that is saved outlasts a reload in every kind of storage', async ({
+  page,
+}) => {
+  // Private windows of Safari have no such files, and are written later.
+  await page.addInitScript(() => {
+    const OwnWorker = window.Worker;
+    window.Worker = class extends OwnWorker {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        const code = `
+          if (self.FileSystemFileHandle)
+            delete FileSystemFileHandle.prototype.createSyncAccessHandle;
+          importScripts(${JSON.stringify(String(url))});`;
+        const blob = new Blob([code], { type: 'text/javascript' });
+        super(URL.createObjectURL(blob), options);
+      }
+    };
+  });
+  await openBudget(page, 'envelope');
+  await page.goto('/budget?dialog=transaction');
+  const dialog = page.getByRole('dialog', { name: 'Add transaction' });
+  await dialog.getByLabel('Amount').fill('8712.34');
+  await dialog.getByRole('button', { name: 'Add transaction' }).click();
+  await expect(dialog).toBeHidden();
+  await waitUntilSaved(page);
+  await page.goto('/accounts/all');
+  await expect(page.getByText(/8\.712,34/).first()).toBeVisible();
 });
 
 test('a budget moves to the tab where someone wants it', async ({

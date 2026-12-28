@@ -122,7 +122,7 @@ describe('A budget in several tabs', () => {
     await second.source.getCurrentBudget().catch(() => undefined);
     void first.source.updateNote('groceries', 'For four');
     await second.source.takeOverBudget?.();
-    expect(order).toEqual(['notes-save-undoable', 'closed']);
+    expect(order).toEqual(['notes-save-undoable', 'storage-flush', 'closed']);
   });
 
   it('opens at once after the other tab went to the sample', async () => {
