@@ -131,6 +131,33 @@ describe('budget files', () => {
     expect(after.today()).toBe('2026-12-26');
   });
 
+  it('takes back a budget that an earlier version left on the server', async () => {
+    const storage = createMemoryStorage();
+    const before = open({ storage });
+    const id = await before.createBudget({ name: 'Ours' });
+    await before.createAccount({ name: 'Joint' }, 500);
+    const state = storage.read<{ files: { id: string }[] }>('device-state');
+    storage.write('server-ours', storage.read(`budget-${id}`));
+    storage.remove(`budget-${id}`);
+    storage.write('device-state', {
+      ...state,
+      openFileId: null,
+      files: state?.files.map(file =>
+        file.id === id ? { ...file, id: null, cloudFileId: 'ours' } : file,
+      ),
+    });
+    const after = open({ storage });
+    const isOurs = ({ name }: { name: string }) => name === 'Ours';
+    const file = (await after.getBudgets()).find(isOurs);
+    expect(file?.state).toBe('local');
+    await after.resetSample?.();
+    const again = open({ storage });
+    await again.loadBudget((await again.getBudgets()).find(isOurs)?.id ?? '');
+    expect((await again.getAccounts()).map(({ name }) => name)).toEqual([
+      'Joint',
+    ]);
+  });
+
   it('works in memory when the browser refuses to store', async () => {
     const storage = createBrowserStorage('test', () => {
       throw new DOMException('Full', 'QuotaExceededError');

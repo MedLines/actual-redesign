@@ -7,6 +7,7 @@ import { settleSchedules } from '../schedules/settleSchedules';
 import type { SampleStorage } from '../storage';
 
 import { readStoredDocument, writeStoredDocument } from './storedDocument';
+import { onDevice, onServer, takeBack } from './takeBack';
 
 export type DeviceFile = Omit<BudgetFile, 'state' | 'isSample'> & {
   /** The server the file was put on. */
@@ -43,20 +44,7 @@ export type DeviceSeed = {
   documentOf: (id: string) => BudgetDocument | null;
 };
 
-/** What a file has that is only on this device. */
-export const notOnServer = {
-  cloudFileId: null,
-  groupId: null,
-  encryptKeyId: null,
-  hasKey: false,
-  serverUrl: null,
-  lastSyncedAt: null,
-  syncProblem: null,
-} satisfies Partial<DeviceFile>;
-
 const STATE = 'device-state';
-const onDevice = (id: string) => `budget-${id}`;
-const onServer = (cloudFileId: string) => `server-${cloudFileId}`;
 export const backupList = (id: string) => `backups-${id}`;
 export const backupContents = (backupId: string) => `backup-${backupId}`;
 
@@ -281,7 +269,7 @@ export class Device {
         const seedFile = this.#seedFileOf(file);
         return seedFile
           ? { ...file, readOn: seedFile.readOn }
-          : { ...file, ...notOnServer };
+          : takeBack(this.storage, file);
       }),
       server: server && { ...server, url: this.#seed.serverUrl },
     };

@@ -4,7 +4,7 @@ import { useOpenSample } from '../readOnly/useReadOnlyExits';
 
 import { StatusPage } from './StatusPage';
 
-import { BudgetSourceError, useIsReadOnly } from '@/data';
+import { BudgetSourceError, useDemoServer, useIsReadOnly } from '@/data';
 import { Button } from '@/design-system';
 import { paths } from '@/navigation';
 
@@ -13,6 +13,7 @@ export function BudgetProblemPage({ error }: { error: unknown }) {
   const { t } = useTranslation();
   const isFromActual = useIsReadOnly();
   const openSample = useOpenSample();
+  const isDemo = useDemoServer() !== null;
   const tryAgain = (
     <Button onPress={() => window.location.reload()}>{t('Try again')}</Button>
   );
@@ -61,9 +62,13 @@ export function BudgetProblemPage({ error }: { error: unknown }) {
         </>
       }
     >
-      {t(
-        'The copy on this device could not be read. If it is on a server or has a backup, you can open that one.',
-      )}
+      {isDemo
+        ? t(
+            'The copy in this browser could not be read. If it has a backup, you can open that one.',
+          )
+        : t(
+            'The copy on this device could not be read. If it is on a server or has a backup, you can open that one.',
+          )}
     </StatusPage>
   );
 }

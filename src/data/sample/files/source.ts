@@ -12,10 +12,10 @@ import {
   backupList,
   type Device,
   type DeviceFile,
-  notOnServer,
 } from './Device';
 import { readBudgetFile } from './readBudgetFile';
 import { readStoredDocument, writeStoredDocument } from './storedDocument';
+import { notOnServer } from './takeBack';
 
 const MOST_BACKUPS = 5;
 

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 
 import { ActionRow } from './ActionRow';
 import { ImportDialog } from './importing/ImportDialog';
@@ -8,7 +9,12 @@ import { FileRow } from './list/FileRow';
 import { ServerLine } from './list/ServerLine';
 import { OutsidePage } from './OutsidePage';
 
-import { useBudgetFiles, useCurrentBudget, useIsReadOnly } from '@/data';
+import {
+  useBudgetFiles,
+  useCurrentBudget,
+  useIsReadOnly,
+  useSampleReset,
+} from '@/data';
 import {
   Button,
   Card,
@@ -16,6 +22,7 @@ import {
   type Hue,
   ItemList,
   SkeletonRows,
+  TextLink,
 } from '@/design-system';
 import { paths, useDialog } from '@/navigation';
 
@@ -29,6 +36,10 @@ export function FilesPage() {
   const importBudget = useDialog('import-budget');
   // The budgets of Actual that are open here have no server.
   const isReadOnly = useIsReadOnly();
+  const navigate = useNavigate();
+  const resetSample = useSampleReset();
+  // Settings can do the same, but only while a budget is open.
+  const isWithoutSample = files?.every(file => !file.isSample) ?? false;
   return (
     <OutsidePage title={t('Budgets')}>
       <Card inset="rows">
@@ -62,6 +73,16 @@ export function FilesPage() {
           {t('Import from YNAB')}
         </Button>
       </ActionRow>
+      {resetSample && isWithoutSample && (
+        <TextLink
+          onPress={async () => {
+            await resetSample();
+            void navigate(paths.budget());
+          }}
+        >
+          {t('Get the sample budgets back')}
+        </TextLink>
+      )}
       {!isReadOnly && <ServerLine />}
       <FileDialogs />
       <ImportDialog />
