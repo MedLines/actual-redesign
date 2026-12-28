@@ -76,7 +76,16 @@
       // which has loaded when the body starts.
       showTheme();
     </script>
-    <div id="root"></div>
+    <div id="root">
+      <div class="loading" role="status">
+        <div class="loading-bars" aria-hidden="true">
+          <span data-hue="leaf"></span>
+          <span data-hue="sky"></span>
+          <span data-hue="amber"></span>
+        </div>
+        Loading the app…
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

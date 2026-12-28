@@ -440,3 +440,18 @@ test('the button that leads on is the last and the widest', async ({
     );
   }
 });
+
+test('says that it is loading until the app can draw', async ({ page }) => {
+  let start = () => undefined as void;
+  const canStart = new Promise<void>(resolve => (start = resolve));
+  await page.route('**/assets/index-*.js', async route => {
+    await canStart;
+    await route.continue();
+  });
+  await page.goto('/budget', { waitUntil: 'commit' });
+  const loading = page.getByText('Loading the app…');
+  await expect(loading).toBeVisible();
+  start();
+  await expect(page.getByText('To Budget').first()).toBeVisible();
+  await expect(loading).toHaveCount(0);
+});
