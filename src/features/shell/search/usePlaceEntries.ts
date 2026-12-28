@@ -3,10 +3,16 @@ import { useNavigate } from 'react-router';
 
 import { pageLinks, sidebarPageIds } from '../sidebar/sidebarPages';
 import { usePageNames } from '../sidebar/usePageNames';
+import { onlyWithBanks } from '../sidebar/useSidebarPages';
 
 import type { SearchEntry } from './searchTypes';
 
-import { useCustomReports, useDashboardPages, useIsReadOnly } from '@/data';
+import {
+  useCustomReports,
+  useDashboardPages,
+  useHasBanks,
+  useIsReadOnly,
+} from '@/data';
 import { paths } from '@/navigation';
 
 /** Every page, dashboard and saved report. */
@@ -15,6 +21,7 @@ export function usePlaceEntries() {
   const navigate = useNavigate();
   const names = usePageNames();
   const isReadOnly = useIsReadOnly();
+  const hasBanks = useHasBanks();
   const { data: dashboards = [] } = useDashboardPages();
   const { data: reports = [] } = useCustomReports();
   const place = (
@@ -28,9 +35,9 @@ export function usePlaceEntries() {
     open: () => void navigate(href),
   });
 
-  const pages = [...sidebarPageIds, 'settings' as const].map(id =>
-    place(pageLinks[id].href, names[id], pageLinks[id].icon),
-  );
+  const pages = [...sidebarPageIds, 'settings' as const]
+    .filter(id => hasBanks || !onlyWithBanks.has(id))
+    .map(id => place(pageLinks[id].href, names[id], pageLinks[id].icon));
   const lists = [
     place(paths.allTransactions(), t('All accounts'), 'bank-columns'),
     place(paths.account('onbudget'), t('On budget'), 'bank-columns'),

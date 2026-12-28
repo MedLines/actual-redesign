@@ -1,6 +1,10 @@
 import { fileURLToPath } from 'node:url';
 
-import { expect, type Page, test } from '@playwright/test';
+import { expect as baseExpect, type Page, test } from '@playwright/test';
+
+// Each test starts Actual's own code and reads a whole budget, which takes a slow computer more than the usual five seconds.
+const expect = baseExpect.configure({ timeout: 20_000 });
+test.slow();
 
 /** Made with Actual's own code. The people and amounts in them are invented. */
 const budgetFile = (name: 'envelope' | 'tracking') =>

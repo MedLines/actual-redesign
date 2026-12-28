@@ -4,6 +4,7 @@ export { SyncDialogs } from './SyncDialogs';
 export { SyncIcon } from './SyncIcon';
 export { SyncState } from './SyncState';
 export { useSyncBanks } from './useSyncBanks';
+export { useIsOnlyHere } from './useIsOnlyHere';
 export { useSyncNow } from './useSyncNow';
 export { useSyncOnOpen } from './useSyncOnOpen';
 export { useTimeAgo } from './useTimeAgo';

@@ -7,7 +7,7 @@ import {
   useAccounts,
   useCurrentBudget,
   useDevicePreferences,
-  useIsReadOnly,
+  useHasBanks,
   usePayees,
   useRules,
   useSchedules,
@@ -29,7 +29,7 @@ type MoreRow = {
 /** The pages without a tab on a phone. */
 export function useMoreRows(): MoreRow[] {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
+  const hasBanks = useHasBanks();
   const names = usePageNames();
   const { data: schedules = [] } = useSchedules();
   const { data: payees = [] } = usePayees();
@@ -52,6 +52,19 @@ export function useMoreRows(): MoreRow[] {
     light: t('Light'),
     dark: t('Dark'),
     midnight: t('Midnight'),
+  };
+
+  const banks: MoreRow = {
+    name: names['bank-sync'],
+    icon: 'bank',
+    hue: 'sky',
+    href: paths.banks(),
+    state: hasBankProblem
+      ? t('Needs attention')
+      : linked.length > 0
+        ? t('{{count}} linked', { count: linked.length })
+        : t('Not linked'),
+    stateTone: hasBankProblem ? 'due' : undefined,
   };
 
   return [
@@ -93,20 +106,7 @@ export function useMoreRows(): MoreRow[] {
       href: paths.tags(),
       state: tags.length > 0 ? String(tags.length) : t('None yet'),
     },
-    {
-      name: names['bank-sync'],
-      icon: 'bank',
-      hue: 'sky',
-      href: paths.banks(),
-      state: hasBankProblem
-        ? t('Needs attention')
-        : linked.length > 0
-          ? t('{{count}} linked', { count: linked.length })
-          : isReadOnly
-            ? t('Not shown here')
-            : t('Not linked'),
-      stateTone: hasBankProblem ? 'due' : undefined,
-    },
+    ...(hasBanks ? [banks] : []),
     {
       name: t('Budgets'),
       icon: 'folder',

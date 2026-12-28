@@ -13,10 +13,13 @@ import { emptyBudget } from './seeds/emptyBudget';
 import { homeBudget } from './seeds/homeBudget';
 import { createBrowserStorage, type SampleStorage } from './storage';
 
+import { fromDate } from '@/lib/dates';
+
 /** The sample is always read on this day, so its numbers stay the same. */
 const TODAY = '2026-12-26';
 const SERVER = 'https://budget.home.example';
 const OPEN_FILE = 'open-budget';
+const SYNCED_AT = new Date(`${TODAY}T07:40`).getTime();
 
 /**
  * `home`: a year of an ordinary household. `worst`: long names and huge
@@ -32,6 +35,8 @@ export const sampleBudgets: readonly SampleBudget[] = [
 
 export type SampleBudgetSourceOptions = {
   budget?: SampleBudget;
+  /** The real day unless given. Only budgets that are made here are read on it. */
+  today?: string;
   /** The browser's own storage unless given. */
   storage?: SampleStorage;
   /** `online` unless given. `none` stays until a server is set again. */
@@ -54,12 +59,6 @@ const budgets: Record<
   empty: { name: 'My Finances', build: () => emptyBudget(TODAY) },
 };
 
-function now(): number {
-  const clock = new Date();
-  const [hours, minutes] = [clock.getHours(), clock.getMinutes()];
-  return new Date(`${TODAY}T00:00`).setHours(hours, minutes);
-}
-
 function syncedFile(
   id: string | null,
   name: string,
@@ -76,8 +75,9 @@ function syncedFile(
     owner: null,
     usersWithAccess: [],
     serverUrl: SERVER,
-    lastSyncedAt: now(),
+    lastSyncedAt: SYNCED_AT,
     syncProblem: null,
+    readOn: TODAY,
     ...fields,
   };
 }
@@ -99,6 +99,7 @@ function seedFor(budget: SampleBudget): DeviceSeed {
     }),
   ];
   return {
+    serverUrl: SERVER,
     state: {
       openFileId: OPEN_FILE,
       files,
@@ -124,6 +125,7 @@ function seedFor(budget: SampleBudget): DeviceSeed {
 /** Sample budgets that work like real ones and are kept in the browser. */
 export function createSampleBudgetSource({
   budget = 'home',
+  today = fromDate(new Date()),
   storage = createBrowserStorage(`sample-budget/${budget}`),
   server,
   syncProblem,
@@ -132,8 +134,7 @@ export function createSampleBudgetSource({
   return createLocalBudgetSource({
     seed: seedFor(budget),
     storage,
-    today: TODAY,
-    now,
+    today,
     server,
     syncProblem,
     bankProblem: bankProblem && {

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import {
+  useDemoServer,
   usePending,
   useServerActions,
   useServerStatus,
@@ -16,7 +17,9 @@ export function SyncRow() {
   const { data: server } = useServerStatus();
   const { uploadBudget } = useServerActions();
   const upload = usePending(uploadBudget);
-  if (sync?.state !== 'local' || !server) return null;
+  // A made-up server would only look as if it kept the budget.
+  const isDemo = useDemoServer() !== null;
+  if (sync?.state !== 'local' || !server || isDemo) return null;
 
   const start = async () => {
     try {
@@ -32,7 +35,7 @@ export function SyncRow() {
   return (
     <SettingRow
       label={t('Sync')}
-      description={t('This budget is on this device only')}
+      description={t('This budget is only in this browser')}
     >
       {server.state === 'online' && server.signedIn ? (
         <Button

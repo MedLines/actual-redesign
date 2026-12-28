@@ -11,6 +11,7 @@ import {
   TextField,
   TextLink,
 } from '@/design-system';
+import { useSampleValue } from '@/features/shared';
 
 type ProviderKeyFieldsProps = {
   guide: ProviderGuide;
@@ -27,6 +28,7 @@ export function ProviderKeyFields({
   onChange,
 }: ProviderKeyFieldsProps) {
   const { t } = useTranslation();
+  const isLocked = useSampleValue('key') !== null;
   const redirectAddress = new URL(
     '/enablebanking/auth_callback',
     window.location.origin,
@@ -48,6 +50,7 @@ export function ProviderKeyFields({
               <FileButton
                 accepts={['.pem', '.key']}
                 size="small"
+                isDisabled={isLocked}
                 onChoose={async file => change(await file.text())}
               >
                 {value ? t('Choose another file') : t('Choose a .pem file')}
@@ -61,6 +64,7 @@ export function ProviderKeyFields({
             label={label}
             purpose="new"
             value={value}
+            isDisabled={isLocked}
             onChange={change}
             autoFocus={index === 0}
           />
@@ -69,6 +73,7 @@ export function ProviderKeyFields({
             key={id}
             label={label}
             value={value}
+            isDisabled={isLocked}
             onChange={change}
             autoFocus={index === 0}
           />

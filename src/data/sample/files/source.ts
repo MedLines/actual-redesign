@@ -7,20 +7,22 @@ import type { DocumentStore } from '../DocumentStore';
 import { newBudget } from '../newBudget';
 
 import { writeArchive } from './archive';
-import type { Device, DeviceFile } from './Device';
+import {
+  backupContents,
+  backupList,
+  type Device,
+  type DeviceFile,
+  notOnServer,
+} from './Device';
 import { readBudgetFile } from './readBudgetFile';
 import { readStoredDocument, writeStoredDocument } from './storedDocument';
 
 const MOST_BACKUPS = 5;
-const backupList = (budgetId: string) => `backups-${budgetId}`;
-const backupContents = (backupId: string) => `backup-${backupId}`;
 
 type FileSourceOptions = {
   store: DocumentStore;
   device: Device;
   now: () => number;
-  /** Refused with `wrong-password` when the key has another password. */
-  checkKeyPassword: (keyId: string, password: string) => void;
 };
 
 function stateOf(device: Device, file: DeviceFile): BudgetFileState {
@@ -36,7 +38,6 @@ export function createFileSource({
   store,
   device,
   now,
-  checkKeyPassword,
 }: FileSourceOptions): FileSource {
   const changed = () => store.notify(new Set(['files', 'server']));
   const findFile = (id: string): DeviceFile => {
@@ -54,6 +55,7 @@ export function createFileSource({
     owner: file.owner,
     usersWithAccess: file.usersWithAccess,
     state: stateOf(device, file),
+    isSample: device.isSample(file),
   });
   const freeName = (name: string, id?: string) =>
     requireFreeName(
@@ -65,32 +67,22 @@ export function createFileSource({
     device.open(file, store);
     changed();
   };
-  const addLocal = (name: string, document: BudgetDocument): DeviceFile => {
+  /** Never on the server, which would only look as if it kept the budget. */
+  const addLocal = (
+    name: string,
+    document: BudgetDocument,
+    readOn?: string,
+  ): DeviceFile => {
     const file: DeviceFile = {
+      ...notOnServer,
       id: createId(),
-      cloudFileId: null,
-      groupId: null,
       name,
-      encryptKeyId: null,
-      hasKey: false,
       owner: null,
       usersWithAccess: [],
-      serverUrl: null,
-      lastSyncedAt: null,
-      syncProblem: null,
+      readOn,
     };
     device.addFile(file, document);
     return file;
-  };
-  const upload = (file: DeviceFile): DeviceFile => {
-    const { server } = device;
-    if (!server?.isReachable || !server.signedIn) return file;
-    return device.updateFile(file, {
-      cloudFileId: createId(),
-      groupId: createId(),
-      serverUrl: server.url,
-      lastSyncedAt: now(),
-    });
   };
   const readBackups = (budgetId: string) =>
     device.storage.read<Backup[]>(backupList(budgetId)) ?? [];
@@ -151,7 +143,6 @@ export function createFileSource({
             'This budget needs its password',
           );
         }
-        checkKeyPassword(file.encryptKeyId, password);
       }
       const document = device.readServerCopy(file);
       const id = file.id ?? createId();
@@ -167,12 +158,12 @@ export function createFileSource({
       open(downloaded);
     },
 
-    async createBudget({ name, localOnly = false, budgetType = 'envelope' }) {
+    async createBudget({ name, budgetType = 'envelope' }) {
       const file = addLocal(
         freeName(name),
-        newBudget({ today: store.today, budgetType }),
+        newBudget({ today: device.today, budgetType }),
       );
-      open(localOnly ? file : upload(file));
+      open(file);
       return file.id ?? '';
     },
 
@@ -188,7 +179,8 @@ export function createFileSource({
     },
 
     async duplicateBudget(id, name) {
-      const copy = addLocal(freeName(name), device.readDocument(id));
+      const { readOn } = findFile(id);
+      const copy = addLocal(freeName(name), device.readDocument(id), readOn);
       changed();
       return copy.id ?? '';
     },
@@ -205,15 +197,7 @@ export function createFileSource({
       }
       if (from === 'device' && cloudFileId) device.leaveOnServer(file);
       else if (from === 'server' && id) {
-        device.updateFile(file, {
-          cloudFileId: null,
-          groupId: null,
-          encryptKeyId: null,
-          hasKey: false,
-          serverUrl: null,
-          lastSyncedAt: null,
-          syncProblem: null,
-        });
+        device.updateFile(file, notOnServer);
       } else device.removeFile(file);
       changed();
     },
@@ -222,7 +206,7 @@ export function createFileSource({
       const { name, document, counts, leftOut } = await readBudgetFile(input, {
         type,
         filename,
-        today: store.today,
+        today: device.today,
       });
       const isTaken = (candidate: string) =>
         device.files.some(file => file.name === candidate);

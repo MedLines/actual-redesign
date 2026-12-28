@@ -31,13 +31,19 @@ const bannerClass = css({
   background: theme.hue.wash,
   [media.phone]: { flexWrap: 'wrap' },
 });
-const textClass = css({ flex: '1 1 200px', minWidth: 0 });
+const textClass = css({
+  flex: '1 1 200px',
+  minWidth: 0,
+  [media.phone]: { flexBasis: 0 },
+});
 const actionsClass = css({
   display: 'flex',
   flexWrap: 'wrap',
   gap: space[8],
-  [media.phone]: { flex: 1 },
+  // Below the text, so the close button keeps the corner.
+  [media.phone]: { order: 1, flex: '1 0 100%' },
 });
+const closeClass = css({ [media.phone]: { alignSelf: 'flex-start' } });
 
 /** A message about the whole budget at the top of a page, such as a sync that stopped, with the button that puts it right. */
 export function Banner({
@@ -69,14 +75,16 @@ export function Banner({
       </div>
       {actions && <div className={actionsClass}>{actions}</div>}
       {onClose && (
-        <IconButton
-          icon="close"
-          label={t('Close')}
-          size="row"
-          look="quiet"
-          hasTooltip={false}
-          onPress={onClose}
-        />
+        <div className={closeClass}>
+          <IconButton
+            icon="close"
+            label={t('Close')}
+            size="row"
+            look="quiet"
+            hasTooltip={false}
+            onPress={onClose}
+          />
+        </div>
       )}
     </section>
   );

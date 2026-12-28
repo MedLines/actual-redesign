@@ -1,5 +1,6 @@
 import type { BudgetSource, ChangeListener, DataKind } from '../BudgetSource';
 import { BudgetSourceError } from '../BudgetSourceError';
+import { keepStorage as askToKeepStorage } from '../keepStorage';
 import { documentKinds } from '../sample/document';
 import { createBrowserStorage, type SampleStorage } from '../sample/storage';
 
@@ -23,6 +24,13 @@ const onDevice = new Set<PropertyKey>([
   'getAppVersion',
 ]);
 
+/** What a screen reads while it draws, so the answer cannot be on its way. */
+const askedAtOnce: ReadonlySet<PropertyKey> = new Set<keyof BudgetSource>([
+  'today',
+  'isReadOnly',
+  'hasBanks',
+]);
+
 /** What a sample budget still changes on screen while another budget is open. */
 const outsideBudget = ['device-preferences', 'files'] as const;
 
@@ -31,6 +39,8 @@ type ActualBudgetsOptions = {
   loadEngine?: () => Promise<Engine>;
   /** The real day, on which a real budget is read. */
   today?: string;
+  /** Asked when there is a budget that a person would miss. */
+  keepStorage?: () => Promise<void>;
   /** Missing in a browser that cannot let one tab wait for another. */
   locks?: LockManager;
 };
@@ -45,6 +55,7 @@ export function withActualBudgets(
     storage = createBrowserStorage('actual-budgets'),
     loadEngine = loadActualEngine,
     today = fromDate(new Date()),
+    keepStorage = askToKeepStorage,
     locks = navigator.locks,
   }: ActualBudgetsOptions = {},
 ): BudgetSource {
@@ -128,6 +139,7 @@ export function withActualBudgets(
       actual.has(id) ? refuse() : action(id, ...args);
 
   const own: Partial<BudgetSource> = {
+    demoServer: sample.demoServer,
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -139,12 +151,17 @@ export function withActualBudgets(
       if (actual.has(id)) {
         await whileOpening(() => orStay(actual.open(id)));
         await showBanner();
+        void keepStorage();
       } else {
         await inSample(sample.loadBudget)(id);
       }
     },
     downloadBudget: inSample(sample.downloadBudget),
-    createBudget: inSample(sample.createBudget),
+    async createBudget(file) {
+      const id = await inSample(sample.createBudget)(file);
+      void keepStorage();
+      return id;
+    },
     renameBudget: forSample(sample.renameBudget),
     duplicateBudget: forSample(sample.duplicateBudget),
     async closeBudget() {
@@ -158,7 +175,9 @@ export function withActualBudgets(
     },
     async importBudget(bytes, options) {
       try {
-        return await inSample(sample.importBudget)(bytes, options);
+        const imported = await inSample(sample.importBudget)(bytes, options);
+        void keepStorage();
+        return imported;
       } catch (error) {
         const isFromActual =
           error instanceof BudgetSourceError && error.code === 'not-supported';
@@ -167,6 +186,7 @@ export function withActualBudgets(
           orStay(actual.import(bytes, options.filename)),
         );
         await showBanner();
+        void keepStorage();
         return imported;
       }
     },
@@ -187,7 +207,7 @@ export function withActualBudgets(
   };
   return new Proxy(sample, {
     get(_, name) {
-      if (name === 'today' || name === 'isReadOnly') {
+      if (askedAtOnce.has(name)) {
         return () => (answer(name) as () => unknown)();
       }
       if (!Object.hasOwn(sample, name) && !Object.hasOwn(own, name)) {

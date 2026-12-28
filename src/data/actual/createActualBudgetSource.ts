@@ -292,6 +292,7 @@ export function createActualBudgetSource({
       redo: async () => undefined,
       today: () => today,
       isReadOnly: () => true,
+      hasBanks: () => false,
     } satisfies Partial<BudgetSource>,
   };
 }

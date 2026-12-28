@@ -7,7 +7,6 @@ import {
   useBackups,
   useCurrentBudget,
   useDates,
-  useEncryptionStatus,
   useFileActions,
   useIsReadOnly,
   usePending,
@@ -22,7 +21,6 @@ export function DataSection() {
   const { today } = useDates();
   const { data: budget } = useCurrentBudget();
   const { data: list } = useTransactions();
-  const { data: encryption } = useEncryptionStatus();
   const { data: backups = [] } = useBackups(budget?.id ?? '');
   const { exportBudget } = useFileActions();
   const fileExport = usePending(exportBudget);
@@ -40,23 +38,26 @@ export function DataSection() {
       });
     }
   };
+  const exportText = () => {
+    if (isReadOnly) {
+      return t('{{count}} transactions in one file, which Actual can open', {
+        count,
+        defaultValue_one:
+          '{{count}} transaction in one file, which Actual can open',
+      });
+    }
+    return t(
+      '{{count}} transactions in one file. It opens here, but not in Actual.',
+      {
+        count,
+        defaultValue_one:
+          '{{count}} transaction in one file. It opens here, but not in Actual.',
+      },
+    );
+  };
   return (
     <SettingsSection id="data" title={t('Your data')}>
-      <SettingRow
-        label={t('Whole budget')}
-        description={
-          encryption?.state === 'unlocked'
-            ? t('{{count}} transactions in one file, without encryption', {
-                count,
-                defaultValue_one:
-                  '{{count}} transaction in one file, without encryption',
-              })
-            : t('{{count}} transactions in one file', {
-                count,
-                defaultValue_one: '{{count}} transaction in one file',
-              })
-        }
-      >
+      <SettingRow label={t('Whole budget')} description={exportText()}>
         <Button
           size="small"
           isDisabled={fileExport.isPending}
@@ -81,7 +82,7 @@ export function DataSection() {
           label={t('Backups')}
           description={
             backups.length > 0
-              ? t('{{count}} on this device', { count: backups.length })
+              ? t('{{count}} in this browser', { count: backups.length })
               : t('None yet')
           }
         >

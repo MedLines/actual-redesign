@@ -6,7 +6,7 @@ import { useHiddenAmounts } from '../sidebar/useHiddenAmounts';
 
 import type { SearchEntry } from './searchTypes';
 
-import { useIsReadOnly } from '@/data';
+import { useHasBanks, useIsReadOnly } from '@/data';
 import { useIsPhone } from '@/design-system';
 import { useSyncBanks } from '@/features/sync';
 import { useAddTransaction } from '@/features/transactions';
@@ -34,6 +34,7 @@ export function useDoEntries(): DoEntry[] {
 
   const isPhone = useIsPhone();
   const isReadOnly = useIsReadOnly();
+  const hasBanks = useHasBanks();
 
   const entries: DoEntry[] = [
     {
@@ -86,13 +87,17 @@ export function useDoEntries(): DoEntry[] {
       isCommon: true,
       open: () => shortcuts.open(),
     },
-    {
-      id: 'do-sync-banks',
-      changesBudget: true,
-      label: t('Sync the banks'),
-      icon: 'sync',
-      open: () => void syncBanks(),
-    },
+    ...(hasBanks
+      ? [
+          {
+            id: 'do-sync-banks',
+            changesBudget: true,
+            label: t('Sync the banks'),
+            icon: 'sync',
+            open: () => void syncBanks(),
+          } as const,
+        ]
+      : []),
     {
       id: 'do-build-report',
       label: t('Build a report'),

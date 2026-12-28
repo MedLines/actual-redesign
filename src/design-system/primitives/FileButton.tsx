@@ -8,6 +8,7 @@ type FileButtonProps = {
   accepts: readonly string[];
   variant?: 'light' | 'main';
   size?: 'regular' | 'small' | 'large';
+  isDisabled?: boolean;
   onChoose: (file: File) => void;
 };
 
@@ -17,6 +18,7 @@ export function FileButton({
   accepts,
   variant,
   size,
+  isDisabled,
   onChoose,
 }: FileButtonProps) {
   return (
@@ -27,7 +29,7 @@ export function FileButton({
         if (file) onChoose(file);
       }}
     >
-      <Button variant={variant} size={size}>
+      <Button variant={variant} size={size} isDisabled={isDisabled}>
         {children}
       </Button>
     </FileTrigger>

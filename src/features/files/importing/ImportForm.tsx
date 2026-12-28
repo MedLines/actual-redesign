@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 
 import { css } from '@emotion/css';
 
+import { RealMoneyNotice } from '../RealMoneyNotice';
+
 import { useImportSources } from './useImportSources';
 
 import {
@@ -102,6 +104,7 @@ export function ImportForm({
         </>
       }
     >
+      {!isFromActual && <RealMoneyNotice />}
       {sources.length > 1 && (
         <Segmented
           isFullWidth

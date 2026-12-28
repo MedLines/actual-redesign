@@ -5,6 +5,7 @@ import { ActionRow } from '../ActionRow';
 
 import { usePending } from '@/data';
 import { Button, PasswordField, Stack, Text } from '@/design-system';
+import { useSampleValue } from '@/features/shared';
 
 type NewPasswordFormProps = {
   explanation: string;
@@ -19,8 +20,9 @@ export function NewPasswordForm({
   onSave,
 }: NewPasswordFormProps) {
   const { t } = useTranslation();
-  const [password, setPassword] = useState('');
-  const [repeated, setRepeated] = useState('');
+  const sample = useSampleValue('password');
+  const [password, setPassword] = useState(sample ?? '');
+  const [repeated, setRepeated] = useState(sample ?? '');
   const [isChecked, setIsChecked] = useState(false);
   const save = usePending(onSave);
   const isSame = password === repeated;
@@ -43,6 +45,7 @@ export function NewPasswordForm({
             label={t('New password')}
             purpose="new"
             value={password}
+            isDisabled={sample !== null}
             onChange={setPassword}
             error={
               save.error
@@ -55,6 +58,7 @@ export function NewPasswordForm({
             label={t('The same password again')}
             purpose="new"
             value={repeated}
+            isDisabled={sample !== null}
             onChange={setRepeated}
             error={
               isChecked && !isSame

@@ -20,7 +20,7 @@ void translations.use(initReactI18next).init({
 
 /** The same data in a budget that cannot be changed. */
 export function asReadOnly(source: BudgetSource): BudgetSource {
-  return { ...source, isReadOnly: () => true };
+  return { ...source, isReadOnly: () => true, hasBanks: () => false };
 }
 
 /** Shows a page on this data, with what the app puts around it. */

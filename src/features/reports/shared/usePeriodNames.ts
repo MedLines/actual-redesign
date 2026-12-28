@@ -5,7 +5,12 @@ import type { TFunction } from 'i18next';
 
 import { useMonthName } from './useMonthName';
 
-import type { TimeFrame, TimeFrameMode } from '@/data';
+import {
+  resolveTimeFrame,
+  type TimeFrame,
+  type TimeFrameMode,
+  useDates,
+} from '@/data';
 import { formatDay } from '@/lib/dates';
 import { isMonth, monthsBetween } from '@/lib/months';
 
@@ -97,6 +102,7 @@ export function useRangeName(): (start: string, end: string) => string {
 export function usePeriodNames() {
   const { t } = useTranslation();
   const rangeName = useRangeName();
+  const { today } = useDates();
   return useMemo(() => {
     const names = periodNames(t);
     const describe = (
@@ -112,8 +118,11 @@ export function usePeriodNames() {
           defaultValue_one: '{{count}} month',
         });
       }
-      return timeFrame ? rangeName(timeFrame.start, timeFrame.end) : '';
+      if (!timeFrame) return '';
+      // A window of days slides with today, so its saved days are old.
+      const { start, end } = resolveTimeFrame(timeFrame, { today });
+      return rangeName(start, end);
     };
     return { choices: names, describe };
-  }, [t, rangeName]);
+  }, [t, rangeName, today]);
 }

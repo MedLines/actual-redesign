@@ -33,6 +33,8 @@ export type BudgetFile = {
   hasKey: boolean;
   owner: string | null;
   usersWithAccess: BudgetFileUser[];
+  /** One that came with the app, and not with the person who uses it. */
+  isSample?: boolean;
 };
 
 export type NewBudgetFile = {

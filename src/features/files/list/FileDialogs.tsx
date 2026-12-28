@@ -7,7 +7,7 @@ import { BackupsDialog } from './BackupsDialog';
 import { DeleteFileDialog } from './DeleteFileDialog';
 import { fileIdOf } from './fileId';
 
-import { useBudgetFiles, useFileActions } from '@/data';
+import { useBudgetFiles, useDemoServer, useFileActions } from '@/data';
 import { toast } from '@/design-system';
 import { NameDialog } from '@/features/shared';
 import { PasswordDialog } from '@/features/sync';
@@ -16,6 +16,7 @@ import { paths, useFormDialog } from '@/navigation';
 /** What the menu of a budget opens. */
 export function FileDialogs() {
   const { t } = useTranslation();
+  const isDemo = useDemoServer() !== null;
   const navigate = useNavigate();
   const { data: files = [] } = useBudgetFiles();
   const { renameBudget, duplicateBudget, downloadBudget } = useFileActions();
@@ -57,7 +58,7 @@ export function FileDialogs() {
         onClose={duplicate.close}
         onSave={async name => {
           if (duplicate.itemId) await duplicateBudget(duplicate.itemId, name);
-          toast({ text: t('{{name}} is on this device', { name }) });
+          toast({ text: t('{{name}} is in this browser', { name }) });
         }}
       />
       <PasswordDialog
@@ -73,7 +74,9 @@ export function FileDialogs() {
           void navigate(paths.budget());
         }}
       >
-        {t('Enter the password that was set on another device.')}
+        {isDemo
+          ? t('Enter its password to open it.')
+          : t('Enter the password that was set on another device.')}
       </PasswordDialog>
       {removed && (
         <DeleteFileDialog

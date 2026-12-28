@@ -32,6 +32,18 @@ export function useIsReadOnly(): boolean {
   return useSyncExternalStore(source.subscribe, source.isReadOnly);
 }
 
+/** Whether an account of the open budget can be linked to a bank. */
+export function useHasBanks(): boolean {
+  const { source } = useBudgetSource();
+  return useSyncExternalStore(source.subscribe, source.hasBanks);
+}
+
+/** The address of a server that is made up. `null` when it is real. */
+export function useDemoServer(): string | null {
+  const { source } = useBudgetSource();
+  return useSyncExternalStore(source.subscribe, source.demoServer);
+}
+
 /**
  * Asks a question and asks again when the answer may have changed. While the
  * answer to a new question is on its way, `data` is still the previous one and

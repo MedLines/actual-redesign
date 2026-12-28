@@ -19,12 +19,14 @@ const asActual = { type: 'actual', filename: 'olive.zip' } as const;
 function openSource(names?: Map<string, string>) {
   const fake = createFakeEngine(names);
   const loadEngine = vi.fn(async () => fake.engine);
+  const keepStorage = vi.fn(async () => undefined);
   const source = withActualBudgets(createSampleBudgetSource(), {
+    keepStorage,
     storage: createBrowserStorage('actual-budgets'),
     loadEngine,
     today: '2026-12-31',
   });
-  return { ...fake, source, loadEngine };
+  return { ...fake, source, loadEngine, keepStorage };
 }
 
 describe('withActualBudgets', () => {
@@ -36,8 +38,19 @@ describe('withActualBudgets', () => {
     expect(await source.getAccounts()).toEqual(await sample.getAccounts());
     expect(source.today()).toBe(sample.today());
     expect(source.isReadOnly()).toBe(false);
+    expect(source.hasBanks()).toBe(true);
     expect(source.resetSample).toBeDefined();
     expect(loadEngine).not.toHaveBeenCalled();
+  });
+
+  it('asks the browser to keep what a person brings or makes', async () => {
+    const { source, keepStorage } = openSource();
+    await source.loadBudget('trial');
+    expect(keepStorage).not.toHaveBeenCalled();
+    await source.createBudget({ name: 'Ours' });
+    expect(keepStorage).toHaveBeenCalledTimes(1);
+    await source.importBudget(exported, asActual);
+    expect(keepStorage).toHaveBeenCalledTimes(2);
   });
 
   it('opens an exported budget on the real day', async () => {
@@ -49,6 +62,7 @@ describe('withActualBudgets', () => {
       leftOut: [{ what: 'bankLinks', reason: 'not-supported', count: 1 }],
     });
     expect(source.isReadOnly()).toBe(true);
+    expect(source.hasBanks()).toBe(false);
     expect(source.today()).toBe('2026-12-31');
     expect(await source.getCurrentBudget()).toMatchObject({
       name: 'Olive Street',

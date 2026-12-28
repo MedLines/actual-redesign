@@ -88,6 +88,17 @@ export interface BudgetSource
    * Actual is. Then every write to it is refused with `read-only`.
    */
   isReadOnly(): boolean;
+  /**
+   * The address of the server when it is made up, as the one of the sample is:
+   * nothing is sent to it, and no bank or key behind it is real. `null` when
+   * there is a real one.
+   */
+  demoServer(): string | null;
+  /**
+   * Whether an account of the open budget can be linked to a bank. A budget that
+   * someone made here cannot while the banks are made up.
+   */
+  hasBanks(): boolean;
   /** Tells which kinds of data changed. Returns how to stop listening. */
   subscribe(listener: ChangeListener): () => void;
   /** Starts the sample again. Only a source with sample budgets has it. */

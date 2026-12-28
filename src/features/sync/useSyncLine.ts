@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { useIsOnlyHere } from './useIsOnlyHere';
 import { useSyncNow } from './useSyncNow';
 import { useTimeAgo } from './useTimeAgo';
 
@@ -37,9 +38,11 @@ export function useSyncLine(): SyncLine | null {
   const { syncNow, isPending } = useSyncNow();
   const timeAgo = useTimeAgo();
   const isReadOnly = useIsReadOnly();
+  const isOnlyHere = useIsOnlyHere();
   if (!status) return null;
 
-  const state = isPending ? 'syncing' : status.state;
+  const settled = isOnlyHere ? 'local' : status.state;
+  const state = isPending ? 'syncing' : settled;
   const words = () => {
     switch (state) {
       case 'syncing':
@@ -47,7 +50,7 @@ export function useSyncLine(): SyncLine | null {
       case 'local':
         return isReadOnly
           ? t('Read only, in this browser')
-          : t('Saved on this device only');
+          : t('Saved only in this browser');
       case 'offline':
         return t('Offline, saved here');
       case 'error':

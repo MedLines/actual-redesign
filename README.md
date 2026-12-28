@@ -25,15 +25,36 @@ yarn start
 
 Then open <http://localhost:4220>. `yarn storybook` shows every interface part at <http://localhost:6008>.
 
+## Host it yourself
+
+The app builds into plain files. There is no server to run and no database.
+
+```bash
+yarn build
+```
+
+Then copy everything in `dist` to any web server. Two things matter:
+
+- **It needs an address of its own,** such as `budget.example.com`, and not a folder under another site.
+- **An address with no file behind it must answer with `index.html`.** Otherwise reloading a page gives a 404. In nginx and Caddy the setting is called `try_files`.
+
+`yarn vite preview` serves the same folder at <http://localhost:4173>, to look at it first.
+
+Each browser keeps its own budgets. Hosting it yourself does not sync them, and it does not connect to your Actual server.
+
+## Try other budgets
+
 Two more budgets help when you check a change: add `?data=worst` to the address for long names and large amounts, or `?data=empty` for a new budget. The sample budget lives on one fixed day, December 26, 2026.
 
 ## What is real and what is not
 
-Everything you do works on the sample budget and is kept in your browser: budgeting, transactions, splits, transfers, rules, schedules, reconciling, imports, reports and undo. The rules for money follow Actual's.
+Everything you do works on the sample budget, or on a new one you make here: budgeting, transactions, splits, transfers, rules, schedules, reconciling, imports, reports and undo. The rules for money follow Actual's.
+
+It is all kept in one place: the browser you use. Clearing the data of that browser clears your budgets too, and the app cannot promise that the browser keeps them. A budget you make here exports to a file that opens here again, but not in Actual.
 
 These parts only act as if:
 
-- **Banks, the server, sync, encryption and sign-in.** The screens and their steps are there, with nothing behind them.
+- **Banks, the server, sync, encryption and sign-in.** The sample budgets have the screens and their steps are there, with nothing behind them. Addresses, passwords and keys are filled in and locked, so nobody can type a real one.
 - **Import from YNAB** was only tested on made-up files. Files from a bank (CSV, QIF, OFX, CAMT and Excel) are read for real.
 
 ## Open your own budget from Actual

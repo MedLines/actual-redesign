@@ -14,7 +14,7 @@ type DocumentStoreOptions = {
 
 /** Holds the open budget, its undo steps and who wants to hear about changes. */
 export class DocumentStore {
-  readonly today: string;
+  #today: string;
   /** The empty document stands for no open budget. */
   #document: BudgetDocument;
   #past: BudgetDocument[] = [];
@@ -26,8 +26,13 @@ export class DocumentStore {
 
   constructor(document: BudgetDocument, options: DocumentStoreOptions) {
     this.#document = document;
-    this.today = options.today;
+    this.#today = options.today;
     this.#onChange = options.onChange ?? (() => undefined);
+  }
+
+  /** The day the open budget is read on. */
+  get today(): string {
+    return this.#today;
   }
 
   get document(): BudgetDocument {
@@ -74,8 +79,9 @@ export class DocumentStore {
     this.#commit(before);
   }
 
-  /** Opens another document. Its history starts empty. */
-  replace(document: BudgetDocument): void {
+  /** Opens another document, to be read on `today`. Its history starts empty. */
+  replace(document: BudgetDocument, today = this.#today): void {
+    this.#today = today;
     const kinds = changedKinds(this.#document, document);
     this.#document = document;
     this.#past = [];

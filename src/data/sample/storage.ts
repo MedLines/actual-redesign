@@ -6,7 +6,8 @@ export interface SampleStorage {
   read<Value>(name: string): Value | null;
   write(name: string, value: unknown): void;
   remove(name: string): void;
-  clear(): void;
+  /** Takes everything away but what `isKept` names. */
+  clear(isKept?: (name: string) => boolean): void;
   /** `false` while something written here would be gone after a reload. */
   isSaved(): boolean;
   /** Tells which value another tab wrote or removed. Returns how to stop. */
@@ -19,7 +20,9 @@ export function createMemoryStorage(): SampleStorage {
     read: name => parse(values.get(name)),
     write: (name, value) => void values.set(name, JSON.stringify(value)),
     remove: name => void values.delete(name),
-    clear: () => values.clear(),
+    clear(isKept = () => false) {
+      for (const name of values.keys()) if (!isKept(name)) values.delete(name);
+    },
     isSaved: () => true,
     subscribe: () => () => undefined,
   };
@@ -65,12 +68,18 @@ export function createBrowserStorage(
       // What did not fit before may have room now.
       for (const [other, text] of unsaved) save(other, text);
     },
-    clear() {
-      unsaved.clear();
+    clear(isKept = () => false) {
+      for (const name of unsaved.keys()) {
+        if (!isKept(name)) unsaved.delete(name);
+      }
+      const isKeptKey = (key: string) =>
+        key.startsWith(keyStart) && isKept(key.slice(keyStart.length));
       try {
         const storage = browserStorage();
         for (const key of Object.keys(storage)) {
-          if (key.startsWith(`${prefix}/`)) storage.removeItem(key);
+          if (key.startsWith(`${prefix}/`) && !isKeptKey(key)) {
+            storage.removeItem(key);
+          }
         }
       } catch {
         // The same as for one value.
