@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useWrite } from './useWrite';
@@ -20,6 +21,7 @@ export function useMoneyMoves(month: string) {
   const actions = useBudgetActions();
   const { batchBudgetUpdates } = useBatch();
   const write = useWrite();
+  const covering = useRef<ExpenseCategoryMonth>(undefined);
 
   /** Where an amount stands on the page. Only one that is in sight can be seen to move. */
   const send = (from: string, to: string, amount: number) =>
@@ -64,27 +66,34 @@ export function useMoneyMoves(month: string) {
       ),
 
     /** Covers all of them with money that has no job yet. There has to be enough. */
-    coverAll: (overspent: readonly ExpenseCategoryMonth[]) =>
-      write(
-        () =>
-          batchBudgetUpdates(async () => {
-            for (const { id, balance } of overspent) {
-              send(TO_BUDGET, id, 0 - balance);
-              await actions.coverOverspending(
-                month,
-                id,
-                TO_BUDGET,
-                0 - balance,
-              );
-            }
-          }),
-        overspent.length === 1 && overspent[0]
+    coverAll: async (overspent: readonly ExpenseCategoryMonth[]) => {
+      const [first] = overspent;
+      // A second quick press still has the amounts from before the first one.
+      if (!first || covering.current === first) return;
+      covering.current = first;
+      await write(
+        async () => {
+          try {
+            await batchBudgetUpdates(async () => {
+              for (const { id, balance } of overspent) {
+                const missing = 0 - balance;
+                send(TO_BUDGET, id, missing);
+                await actions.coverOverspending(month, id, TO_BUDGET, missing);
+              }
+            });
+          } catch (error) {
+            covering.current = undefined;
+            throw error;
+          }
+        },
+        overspent.length === 1
           ? t('{{name}} is covered with {{amount}}', {
-              name: overspent[0].name,
-              amount: formatAmount(0 - overspent[0].balance),
+              name: first.name,
+              amount: formatAmount(0 - first.balance),
             })
           : t('{{count}} categories are covered', { count: overspent.length }),
-      ),
+      );
+    },
 
     takeBack: (from: Place, amount: number) =>
       write(
