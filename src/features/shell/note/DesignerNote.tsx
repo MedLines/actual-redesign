@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useSearchParams } from 'react-router';
 
@@ -21,9 +21,21 @@ export function DesignerNote() {
   if (first === '' && page !== '') setFirst(page);
   else if (!hasMoved && page !== first) setHasMoved(true);
 
-  if (!hasMoved || preferences?.['ui.designerNoteSeen'] !== false) return null;
-  // Settings says the same at the top.
-  if (pathname === paths.settings() || params.has(DIALOG)) return null;
+  const isShown =
+    hasMoved &&
+    preferences?.['ui.designerNoteSeen'] === false &&
+    // Settings says the same at the top.
+    pathname !== paths.settings() &&
+    !params.has(DIALOG);
+  const [wasShown, setWasShown] = useState(false);
+  if (isShown && !wasShown) setWasShown(true);
+  const hasLeft = wasShown && !isShown;
+  // Whatever took it away, it does not come back.
+  useEffect(() => {
+    if (hasLeft) void setDevicePreferences({ 'ui.designerNoteSeen': true });
+  }, [hasLeft, setDevicePreferences]);
+
+  if (!isShown) return null;
   return (
     <CornerNote
       label={t('About this redesign')}

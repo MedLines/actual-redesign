@@ -13,7 +13,7 @@ export function DesignerLink({ size = 'small' }: { size?: 'small' | 'body' }) {
         values={{ name: designer.name }}
         components={{
           site: (
-            <TextLink href={designer.site} isExternal size={size}>
+            <TextLink href={designer.site} isExternal isAlone size={size}>
               {designer.name}
             </TextLink>
           ),

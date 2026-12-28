@@ -3,6 +3,7 @@ import type { Backup, BudgetFile, SyncProblemType } from '../../types';
 import { withoutBanks } from '../banks/withoutBanks';
 import type { BudgetDocument } from '../document';
 import type { DocumentStore } from '../DocumentStore';
+import { keepWhatWasSeen } from '../preferences';
 import { settleSchedules } from '../schedules/settleSchedules';
 import type { SampleStorage } from '../storage';
 
@@ -80,7 +81,9 @@ export class Device {
         ];
       }),
     );
-    this.storage.clear(name => kept.has(name));
+    keepWhatWasSeen(this.storage, () =>
+      this.storage.clear(name => kept.has(name)),
+    );
     const { state } = this.#seed;
     this.#state = state;
     if (own.length > 0) {

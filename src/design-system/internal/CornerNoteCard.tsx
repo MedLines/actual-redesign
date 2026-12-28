@@ -1,4 +1,11 @@
-import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { css } from '@emotion/css';
@@ -7,6 +14,7 @@ import { motion } from '../motion';
 import { IconButton } from '../primitives/IconButton';
 import { media, theme } from '../theme';
 
+import { announce } from './announce';
 import { sinkAway } from './movement/leave';
 
 const { color, corner, shadow, space } = theme;
@@ -55,10 +63,10 @@ const contentClass = css({
   display: 'grid',
   flex: 1,
   justifyItems: 'start',
-  gap: space[4],
+  gap: space[12],
   minWidth: 0,
 });
-const actionClass = css({ marginTop: space[8] });
+const wordsClass = css({ display: 'grid', gap: space[4] });
 
 /** The card of a `CornerNote`, with the time it stays. */
 export function CornerNoteCard({
@@ -71,7 +79,22 @@ export function CornerNoteCard({
   const [isPointedAt, setIsPointedAt] = useState(false);
   const [hasFocus, setHasFocus] = useState(false);
   const isWaiting = isPointedAt || hasFocus;
+  const content = useRef<HTMLDivElement>(null);
+  const cameFrom = useRef<HTMLElement>(null);
   const leaveNow = useEffectEvent(onClose);
+  // It comes by itself, away from where a screen reader is reading.
+  useEffect(() => announce(content.current?.innerText ?? ''), []);
+  // The keyboard goes back to where it was, not to the top of the page.
+  useLayoutEffect(() => {
+    const card = content.current?.closest('section');
+    return () => {
+      if (!card?.contains(document.activeElement)) return;
+      const back = cameFrom.current?.isConnected
+        ? cameFrom.current
+        : document.querySelector<HTMLElement>('main button, main a');
+      back?.focus({ preventScroll: true });
+    };
+  }, []);
   useEffect(() => {
     if (isWaiting) return;
     const timer = window.setTimeout(() => leaveNow(), STAYS_FOR);
@@ -83,16 +106,28 @@ export function CornerNoteCard({
       ref={sinkAway}
       className={noteClass}
       data-surface="raised"
-      role="status"
       aria-label={label}
-      onPointerEnter={() => setIsPointedAt(true)}
+      // Its menu lies outside it and tells it about the pointer too, but not
+      // when it closes under one. The focus in that menu does count.
+      onPointerOver={({ currentTarget, target }) =>
+        setIsPointedAt(currentTarget.contains(target as Node))
+      }
       onPointerLeave={() => setIsPointedAt(false)}
-      onFocus={() => setHasFocus(true)}
+      onFocus={({ currentTarget, relatedTarget }) => {
+        const isFromPage =
+          relatedTarget instanceof HTMLElement &&
+          !currentTarget.contains(relatedTarget) &&
+          !relatedTarget.closest('[role="menu"]');
+        if (isFromPage) cameFrom.current = relatedTarget;
+        setHasFocus(true);
+      }}
       onBlur={() => setHasFocus(false)}
     >
       <div className={contentClass}>
-        {children}
-        {action && <div className={actionClass}>{action}</div>}
+        <div ref={content} className={wordsClass}>
+          {children}
+        </div>
+        {action}
       </div>
       <IconButton
         icon="close"
