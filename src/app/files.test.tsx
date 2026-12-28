@@ -47,6 +47,22 @@ describe('the list of budgets', () => {
       expect(await source.getBudgets()).toHaveLength(3);
     });
   });
+
+  it('gives the sample budgets back once all of them are deleted', async () => {
+    const { user, source } = openApp(paths.files());
+    await screen.findByRole('button', { name: 'Options for Home' });
+    const link = () =>
+      screen.queryByRole('button', { name: 'Get the sample budgets back' });
+    expect(link()).toBeNull();
+    for (const file of await source.getBudgets()) {
+      await source.deleteBudget(file, 'both');
+    }
+    await waitFor(() => expect(link()).not.toBeNull());
+    await user.click(link() as HTMLElement);
+    await waitFor(async () => {
+      expect(await source.getBudgets()).toHaveLength(4);
+    });
+  });
 });
 
 describe('a new budget', () => {
@@ -133,6 +149,15 @@ describe('the made-up server', () => {
   });
 });
 
+describe('signed out of the made-up server', () => {
+  it('has no sync to reset', async () => {
+    const { source } = openApp(paths.settings());
+    await source.signOut();
+    await screen.findByRole('button', { name: 'Reset cache' });
+    expect(screen.queryByRole('button', { name: 'Reset sync' })).toBeNull();
+  });
+});
+
 describe('signing in', () => {
   it('works with OpenID where the server offers it', async () => {
     const { user, source, router } = openApp(paths.login());
@@ -154,5 +179,6 @@ describe('signing in', () => {
     expect(
       screen.queryByRole('button', { name: 'Sign in with OpenID' }),
     ).toBeNull();
+    expect(screen.queryByText(/Everyone who uses it/)).toBeNull();
   });
 });

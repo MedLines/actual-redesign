@@ -3,7 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { SettingsSection } from './SettingsSection';
 import { useRepairText } from './useRepairText';
 
-import { useBudgetActions, usePending, useTransactionActions } from '@/data';
+import {
+  useBudgetActions,
+  useDemoServer,
+  usePending,
+  useTransactionActions,
+} from '@/data';
 import { Button, SettingRow, toast } from '@/design-system';
 import { useIsOnlyHere } from '@/features/sync';
 import { useDialog } from '@/navigation';
@@ -14,6 +19,7 @@ export function ResetSection() {
   const { resetBudgetCache } = useBudgetActions();
   const { repairTransactions } = useTransactionActions();
   const isOnlyHere = useIsOnlyHere();
+  const isDemo = useDemoServer() !== null;
   const repairText = useRepairText();
   const resetSync = useDialog('reset-sync');
   const cache = usePending(resetBudgetCache);
@@ -54,7 +60,7 @@ export function ResetSection() {
           {repair.isPending ? t('Repairing…') : t('Repair')}
         </Button>
       </SettingRow>
-      {!isOnlyHere && (
+      {!isOnlyHere && !isDemo && (
         <SettingRow
           label={t('Reset sync')}
           description={t('Starts sync over for all your devices')}

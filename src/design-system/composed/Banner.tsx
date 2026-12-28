@@ -8,6 +8,7 @@ import type { IconName } from '../primitives/Icon';
 import { IconButton } from '../primitives/IconButton';
 import { Text } from '../primitives/Text';
 import { media, theme, type Hue } from '../theme';
+import { useIsPhone } from '../useMedia';
 
 const { corner, space } = theme;
 
@@ -40,8 +41,7 @@ const actionsClass = css({
   display: 'flex',
   flexWrap: 'wrap',
   gap: space[8],
-  // Below the text, so the close button keeps the corner.
-  [media.phone]: { order: 1, flex: '1 0 100%' },
+  [media.phone]: { flex: '1 0 100%' },
 });
 const closeClass = css({ [media.phone]: { alignSelf: 'flex-start' } });
 
@@ -55,6 +55,24 @@ export function Banner({
   onClose,
 }: BannerProps) {
   const { t } = useTranslation();
+  const isPhone = useIsPhone();
+  const buttons = actions && (
+    <div key="actions" className={actionsClass}>
+      {actions}
+    </div>
+  );
+  const close = onClose && (
+    <div key="close" className={closeClass}>
+      <IconButton
+        icon="close"
+        label={t('Close')}
+        size="row"
+        look="quiet"
+        hasTooltip={false}
+        onPress={onClose}
+      />
+    </div>
+  );
   return (
     <section
       className={bannerClass}
@@ -73,19 +91,8 @@ export function Banner({
           </Text>
         )}
       </div>
-      {actions && <div className={actionsClass}>{actions}</div>}
-      {onClose && (
-        <div className={closeClass}>
-          <IconButton
-            icon="close"
-            label={t('Close')}
-            size="row"
-            look="quiet"
-            hasTooltip={false}
-            onPress={onClose}
-          />
-        </div>
-      )}
+      {/* On a phone the buttons are below the text, and the corner comes first. */}
+      {isPhone ? [close, buttons] : [buttons, close]}
     </section>
   );
 }

@@ -39,7 +39,7 @@ export function SettingsPage() {
       <DataSection />
       {!isReadOnly && <ResetSection />}
       <AboutSection />
-      {!isReadOnly && <SampleReset />}
+      <SampleReset />
     </PageLayout>
   );
 }

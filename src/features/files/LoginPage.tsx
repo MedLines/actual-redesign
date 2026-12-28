@@ -2,10 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
 
 import { OutsidePage } from './OutsidePage';
+import { hostOf } from './server/hostOf';
 import { NewPasswordForm } from './server/NewPasswordForm';
 import { SignInForm } from './server/SignInForm';
 
-import { useServerActions, useServerStatus } from '@/data';
+import { useDemoServer, useServerActions, useServerStatus } from '@/data';
 import { Card, TextLink } from '@/design-system';
 import { paths } from '@/navigation';
 
@@ -15,6 +16,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const { data: server } = useServerStatus();
   const { signIn, signInWithOpenId, createPassword } = useServerActions();
+  const isDemo = useDemoServer() !== null;
   if (!server) return null;
   if (server.state !== 'online')
     return <Navigate to={paths.server()} replace />;
@@ -45,9 +47,13 @@ export function LoginPage() {
           />
         ) : (
           <NewPasswordForm
-            explanation={t(
-              'This server is new. Everyone who uses it signs in with this password.',
-            )}
+            explanation={
+              isDemo
+                ? t('The password for {{host}}.', { host: hostOf(server.url) })
+                : t(
+                    'This server is new. Everyone who uses it signs in with this password.',
+                  )
+            }
             submitLabel={t('Set password')}
             onSave={enter(createPassword)}
           />
