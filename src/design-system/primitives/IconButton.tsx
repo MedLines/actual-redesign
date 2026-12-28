@@ -74,6 +74,8 @@ type IconButtonProps = {
   /** Gives a button inside a React Aria part its job, such as `close`. */
   slot?: 'close' | 'previous' | 'next';
   href?: string;
+  /** Opens another site in its own tab. */
+  isExternal?: boolean;
   onPress?: () => void;
 };
 
@@ -90,6 +92,7 @@ export function IconButton({
   hasTooltip = true,
   slot,
   href,
+  isExternal = false,
   onPress,
 }: IconButtonProps) {
   const isInRow = buttonSize !== 'alone' && buttonSize !== 'field';
@@ -129,7 +132,11 @@ export function IconButton({
         {picture}
       </AriaButton>
     ) : (
-      <AriaLink {...shared} href={href}>
+      <AriaLink
+        {...shared}
+        href={href}
+        {...(isExternal && { target: '_blank', rel: 'noreferrer' })}
+      >
         {picture}
       </AriaLink>
     );

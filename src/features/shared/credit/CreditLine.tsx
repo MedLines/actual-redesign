@@ -28,7 +28,11 @@ export function CreditLine({ look = 'links' }: CreditLineProps) {
     <Inline gap={16} justify="center" layout="wrap">
       <DesignerLink />
       <FeedbackMenu
-        trigger={<TextLink size="small">{t('Send feedback')}</TextLink>}
+        trigger={
+          <TextLink size="small" isAlone>
+            {t('Send feedback')}
+          </TextLink>
+        }
       />
     </Inline>
   );

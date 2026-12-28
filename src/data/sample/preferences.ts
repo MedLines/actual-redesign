@@ -31,13 +31,22 @@ const defaultDevicePreferences: DevicePreferences = {
   'flags.updateNotificationShownForVersion': null,
 };
 
+const CHOSEN = 'chosen-on-device';
+
+/** What was said once is not said again after the sample starts again. */
+export function keepWhatWasSeen(storage: SampleStorage, reset: () => void) {
+  const seen =
+    storage.read<Partial<DevicePreferences>>(CHOSEN)?.['ui.designerNoteSeen'];
+  reset();
+  if (seen) storage.write(CHOSEN, { 'ui.designerNoteSeen': true });
+}
+
 export function createPreferenceSource(
   store: DocumentStore,
   storage: SampleStorage,
 ): PreferenceSource {
   // Only what was chosen is kept, so a default can still change for everyone else.
-  const readChosen = () =>
-    storage.read<Partial<DevicePreferences>>('chosen-on-device');
+  const readChosen = () => storage.read<Partial<DevicePreferences>>(CHOSEN);
 
   return {
     async getPreferences() {
@@ -58,7 +67,7 @@ export function createPreferenceSource(
     },
 
     async setDevicePreferences(fields) {
-      storage.write('chosen-on-device', { ...readChosen(), ...fields });
+      storage.write(CHOSEN, { ...readChosen(), ...fields });
       store.notify(new Set(['device-preferences']));
     },
   };

@@ -13,14 +13,19 @@ import { createMemoryStorage, createSampleBudgetSource } from '@/data/sample';
 
 const MONTH = '2026-12';
 
+async function overspentOf(source: BudgetSource) {
+  const { categoryGroups } = await source.getBudgetMonth(MONTH);
+  return categoryGroups
+    .flatMap(group => (group.is_income ? [] : group.categories))
+    .filter(({ balance }: ExpenseCategoryMonth) => balance < 0);
+}
+
 /** The sample budget with its overspent categories, and the hook on top of it. */
 async function setUp(prepare?: (source: BudgetSource) => Promise<unknown>) {
   const source = createSampleBudgetSource({ storage: createMemoryStorage() });
   await prepare?.(source);
   const { categoryGroups } = await source.getBudgetMonth(MONTH);
-  const overspent = categoryGroups
-    .flatMap(group => (group.is_income ? [] : group.categories))
-    .filter(({ balance }: ExpenseCategoryMonth) => balance < 0);
+  const overspent = await overspentOf(source);
   const cover = vi.spyOn(source, 'coverOverspending');
   const { result } = renderHook(() => useMoneyMoves(MONTH), {
     wrapper: ({ children }) => (
@@ -66,5 +71,17 @@ describe('useMoneyMoves', () => {
     await result.current.coverAll(overspent);
 
     expect(cover.mock.calls.length).toBeGreaterThan(1);
+  });
+
+  it('covers again after an undo', async () => {
+    const { source, overspent, cover, result } = await setUp();
+
+    await result.current.coverAll(overspent);
+    await source.undo();
+    const again = await overspentOf(source);
+    await result.current.coverAll(again);
+
+    expect(again).toHaveLength(overspent.length);
+    expect(cover).toHaveBeenCalledTimes(2 * overspent.length);
   });
 });

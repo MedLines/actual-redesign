@@ -135,7 +135,7 @@ Screens write none. `src/design-system/internal/movement` compares the page befo
 - Money that goes from one amount to another: give both `Amount`s a `place` and call `sendMoney`.
 - Nothing moves on the first load or after a key: figures, bars, pop-ups and menus are there at once. People who ask their computer for less movement get a short fade and no movement. Nothing waits for a movement to end.
 - One entrance at a time: a page or a pop-up comes in with its bars at full length. Bars grow only when a switch brings another chart, and move when their value changes.
-- What someone can press takes touches on 44 by 44 on a phone. `Button`, `IconButton`, `PlainButton` and `TextLink` do; a new small control uses `touchTarget` or `fingerTarget`.
+- What someone can press takes touches on 44 by 44 on a phone. `Button`, `IconButton`, `PlainButton` and a `TextLink` with `look="plain"` or `isAlone` do; a new small control uses `touchTarget` or `fingerTarget`.
 - A pop-up comes from the side of the press. Its size follows its content by itself: the title stays and the lower edge moves. Give what comes late its place from the start, or wait for it before you open the pop-up.
 - Steps go in `Switched` with `axis="z"`. Details beside a list change in place: give a field that holds typed text the id of its thing as `key`.
 - What a page shows until its data is there carries `data-waiting` (`Skeleton` does). The old page stays until that is gone, so the middle is never empty.

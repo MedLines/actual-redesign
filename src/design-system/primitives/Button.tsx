@@ -69,6 +69,7 @@ export function Button({
         look="raised"
         isDisabled={isDisabled}
         href={href}
+        isExternal={isExternal}
         onPress={onPress}
       />
     );

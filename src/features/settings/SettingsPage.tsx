@@ -38,7 +38,13 @@ export function SettingsPage() {
           actions={
             <Inline gap={16}>
               {!isPhone && <DesignerLink />}
-              <FeedbackMenu trigger={<Button>{t('Send feedback')}</Button>} />
+              <FeedbackMenu
+                trigger={
+                  <Button>
+                    {isPhone ? t('Feedback') : t('Send feedback')}
+                  </Button>
+                }
+              />
             </Inline>
           }
         />
