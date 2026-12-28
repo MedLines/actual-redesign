@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import {
   Text,
   UNSTABLE_Toast as AriaToast,
@@ -41,6 +42,14 @@ export function toast({ kind = 'done', ...message }: ToastOptions): () => void {
     kind === 'done' ? { timeout: 6000 } : undefined,
   );
   return () => queue.close(key);
+}
+
+/** Whether a toast is in sight, so that a `CornerNote` can wait. */
+export function useHasToast(): boolean {
+  return useSyncExternalStore(
+    onChange => queue.subscribe(onChange),
+    () => queue.visibleToasts.length > 0,
+  );
 }
 
 const regionClass = css({

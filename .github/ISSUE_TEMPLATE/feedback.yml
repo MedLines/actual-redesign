@@ -1,0 +1,32 @@
+name: Feedback
+description: Say what was confusing, or what you liked, in this redesign.
+title: 'Feedback: '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everyone can read this.** Please don't add your real budget file or real amounts. In a screenshot, use the sample budget or hide the amounts with the eye button.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What were you trying to do?
+      placeholder: Cover an overspent category
+    validations:
+      required: true
+  - type: textarea
+    id: confusing
+    attributes:
+      label: What was confusing?
+      description: Say what you expected, and what happened.
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Phone or computer?
+      options:
+        - Computer
+        - Phone
+        - Both
+    validations:
+      required: true

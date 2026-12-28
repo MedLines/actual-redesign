@@ -18,6 +18,7 @@ import { SpendingPreview } from './SpendingPreview';
 
 import { type BudgetMonth, useIsReadOnly } from '@/data';
 import { PageLayout, PullToRefresh } from '@/design-system';
+import { CreditLine } from '@/features/shared';
 import { useIsOnlyHere, useSyncNow } from '@/features/sync';
 
 /** The budget of one month on a phone: cards, and sheets for everything else. */
@@ -48,6 +49,7 @@ export function PhoneBudget({ budget }: { budget: BudgetMonth }) {
           type={budget.type}
         />
       ))}
+      <CreditLine />
       <PhoneSheets budget={budget} />
     </PageLayout>
   );
