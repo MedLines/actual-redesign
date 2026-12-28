@@ -235,6 +235,22 @@ export function createCategorySource(store: DocumentStore): CategorySource {
       return ids.some(id => isUsed(store.document, id));
     },
 
+    async sortCategories(groupId, direction) {
+      store.update(document => {
+        const others = document.categories.filter(
+          category => category.group_id !== groupId,
+        );
+        const sorted = document.categories
+          .filter(category => category.group_id === groupId)
+          .toSorted((a, b) =>
+            direction === 'asc'
+              ? a.name.localeCompare(b.name)
+              : b.name.localeCompare(a.name),
+          );
+        return { ...document, categories: [...others, ...sorted] };
+      });
+    },
+
     async moveCategory(id, groupId, targetId) {
       store.update(document => {
         const moved = updateCategory(document, id, { group_id: groupId });

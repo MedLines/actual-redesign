@@ -29,14 +29,14 @@ describe('the storage of the browser', () => {
 
   it('says so when a change does not fit, and keeps it while the page is open', async () => {
     const source = openTab();
-    expect(await source.isSaved()).toBe(true);
+    expect(await source.getSaveState()).toBe('saved');
     await source.updateNote('groceries', 'x'.repeat(2 * HALF));
-    expect(await source.isSaved()).toBe(false);
+    expect(await source.getSaveState()).toBe('no-room');
     await source.closeBudget();
     await source.loadBudget('open-budget');
     expect((await source.getNote('groceries'))?.note).toHaveLength(2 * HALF);
     await source.updateNote('groceries', 'Shorter');
-    expect(await source.isSaved()).toBe(true);
+    expect(await source.getSaveState()).toBe('saved');
     expect((await openTab().getNote('groceries'))?.note).toBe('Shorter');
   });
 
@@ -45,12 +45,12 @@ describe('the storage of the browser', () => {
     await source.updateNote('groceries', 'x'.repeat(HALF));
     const other = await source.createBudget({ name: 'Other', localOnly: true });
     await source.updateNote('budget-2026-12', 'y'.repeat(HALF));
-    expect(await source.isSaved()).toBe(false);
+    expect(await source.getSaveState()).toBe('no-room');
     await source.deleteBudget(
       { id: 'open-budget', cloudFileId: 'open-budget-on-server' },
       'both',
     );
-    expect(await source.isSaved()).toBe(true);
+    expect(await source.getSaveState()).toBe('saved');
     const later = openTab();
     expect((await later.getCurrentBudget())?.id).toBe(other);
     expect((await later.getNote('budget-2026-12'))?.note).toHaveLength(HALF);
@@ -61,7 +61,7 @@ describe('the storage of the browser', () => {
     await source.updateNote('groceries', 'x'.repeat(HALF));
     const file = await source.exportBudget();
     await source.importBudget(file, { type: 'actual', filename: 'big.zip' });
-    expect(await source.isSaved()).toBe(false);
+    expect(await source.getSaveState()).toBe('no-room');
 
     const later = openTab();
     const refused = { code: 'not-found' };

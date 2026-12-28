@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import { CategoryPlace } from '../form/CategoryPlace';
 import type { CategoryKind } from '../shared/useTransactionNames';
 
@@ -9,21 +11,16 @@ type CategoryCellProps = {
   kind: CategoryKind;
   category: Category | undefined;
   picture: CategoryPicture;
-  missingText: string;
 };
 
 /** The category with its picture, or why there is none. */
-export function CategoryCell({
-  kind,
-  category,
-  picture,
-  missingText,
-}: CategoryCellProps) {
+export function CategoryCell({ kind, category, picture }: CategoryCellProps) {
+  const { t } = useTranslation();
   if (kind !== 'category') return <CategoryPlace kind={kind} />;
   return (
     <>
       <CategoryIcon {...picture} name={category?.name} size={24} />
-      <Text tone="mid">{category?.name ?? missingText}</Text>
+      <Text tone="mid">{category?.name ?? t('Categorize')}</Text>
     </>
   );
 }

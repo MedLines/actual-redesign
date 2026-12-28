@@ -19,7 +19,7 @@ import { RegisterTable } from './RegisterTable';
 import type { useSplits } from './useSplits';
 import type { UpcomingRows } from './useUpcomingRows';
 
-import { type Transaction, useIsReadOnly, useRunningBalances } from '@/data';
+import { type Transaction, useRunningBalances } from '@/data';
 import {
   Card,
   ContextMenu,
@@ -56,7 +56,6 @@ export function Register({
   onAddingEnd,
 }: RegisterProps) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const { transactions } = found;
   const { setFilters, filters } = list;
   const { data: balances } = useRunningBalances(view.accountId ?? '');
@@ -78,9 +77,7 @@ export function Register({
     onClear: selection.clear,
   };
   useSelectionShortcuts(forPicked);
-  useShortcuts({
-    'mod+a': isReadOnly ? undefined : () => selection.toggleAll(true),
-  });
+  useShortcuts({ 'mod+a': () => selection.toggleAll(true) });
 
   return (
     <Card isStretched inset="rows" label={title}>
@@ -119,7 +116,7 @@ export function Register({
         upcoming={list.isNarrowed ? undefined : upcoming}
         sort={list.sort}
         onSortChange={list.setSort}
-        selection={isReadOnly ? undefined : selection}
+        selection={selection}
         currentId={currentId}
         adding={
           isAdding
@@ -136,28 +133,24 @@ export function Register({
             ],
           })
         }
-        wrapRow={
-          isReadOnly
-            ? undefined
-            : (row, content) => {
-                const rows = selection.ids.has(row.id) ? picked : [row];
-                return (
-                  <ContextMenu
-                    label={t('What to do with it')}
-                    items={
-                      <TransactionMenuItems
-                        transactions={rows}
-                        actions={actions}
-                        onChangeField={field => changeField(field, rows)}
-                        onShowOnly={showOnly}
-                      />
-                    }
-                  >
-                    {content}
-                  </ContextMenu>
-                );
+        wrapRow={(row, content) => {
+          const rows = selection.ids.has(row.id) ? picked : [row];
+          return (
+            <ContextMenu
+              label={t('What to do with it')}
+              items={
+                <TransactionMenuItems
+                  transactions={rows}
+                  actions={actions}
+                  onChangeField={field => changeField(field, rows)}
+                  onShowOnly={showOnly}
+                />
               }
-        }
+            >
+              {content}
+            </ContextMenu>
+          );
+        }}
       />
       {transactions.length === 0 && (
         <RegisterEmpty

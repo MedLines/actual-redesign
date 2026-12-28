@@ -8,7 +8,7 @@ import { ScheduleTableGroup } from './ScheduleTableGroup';
 import type { PaidPayment } from './usePaidPayments';
 import type { ScheduleGroup } from './useScheduleList';
 
-import { useDates, useIsReadOnly } from '@/data';
+import { useDates } from '@/data';
 import { Table, type TableColumn, TableHeader } from '@/design-system';
 
 type ScheduleTableProps = {
@@ -19,22 +19,16 @@ type ScheduleTableProps = {
 
 export function ScheduleTable({ groups, paid, completed }: ScheduleTableProps) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const { today, format } = useDates();
   const columns: TableColumn[] = [
     { id: 'picture', label: '', width: 'picture' },
     { id: 'name', label: '', width: 'nameNarrow' },
-    {
-      id: 'date',
-      label: t('Date'),
-      // An exported budget can be years old, and then its dates have a year.
-      width: isReadOnly ? 'label' : 'date',
-    },
+    { id: 'date', label: t('Date'), width: 'date' },
     { id: 'repeats', label: t('Repeats'), width: 'labelNarrow' },
     { id: 'amount', label: t('Amount'), width: 'amountNarrow', align: 'end' },
     { id: 'bar', label: t('Left after'), width: 'barOrButton' },
     { id: 'left', label: '', width: 'amountNarrow', align: 'end' },
-    ...(isReadOnly ? [] : [{ id: 'menu', label: '', width: 'menu' } as const]),
+    { id: 'menu', label: '', width: 'menu' },
   ];
   const fullBalance = Math.max(
     1,

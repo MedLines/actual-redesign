@@ -15,8 +15,8 @@ export function useFileState(): (state: BudgetFileState) => {
     switch (state) {
       case 'local':
         return { icon: 'copy', words: t('Only in this browser') };
-      case 'read-only':
-        return { icon: 'eye', words: t('Read only') };
+      case 'from-actual':
+        return { icon: 'copy', words: t('From Actual') };
       case 'remote':
         return { icon: 'cloud-download', words: t('Available for download') };
       case 'synced':

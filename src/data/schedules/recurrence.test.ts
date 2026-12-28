@@ -32,16 +32,16 @@ describe('recurrence', () => {
     );
   });
 
-  it('uses the last day of months that are too short', () => {
+  it('leaves out months that are too short, as Actual does', () => {
     expect(firstDates(monthly('2026-01-31'), '2026-01-31', 4)).toEqual([
       '2026-01-31',
-      '2026-02-28',
       '2026-03-31',
-      '2026-04-30',
+      '2026-05-31',
+      '2026-07-31',
     ]);
     expect(
       firstDates({ frequency: 'yearly', start: '2028-02-29' }, '2028-03-01', 1),
-    ).toEqual(['2029-02-28']);
+    ).toEqual(['2032-02-29']);
   });
 
   it('follows days of the month and weekdays', () => {

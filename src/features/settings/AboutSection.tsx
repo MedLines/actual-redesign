@@ -6,7 +6,7 @@ import {
   useAppVersion,
   useCurrentBudget,
   useDevicePreferences,
-  useIsReadOnly,
+  useIsFromActual,
   usePreferenceActions,
 } from '@/data';
 import { SettingRow, Switch, Text, TextLink } from '@/design-system';
@@ -15,7 +15,7 @@ import { actualLink, releasesLink } from '@/features/shell';
 /** The version, and the names under which support finds this budget. */
 export function AboutSection() {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
+  const isFromActual = useIsFromActual();
   const { data: version } = useAppVersion();
   const { data: budget } = useCurrentBudget();
   const { data: preferences } = useDevicePreferences();
@@ -34,8 +34,10 @@ export function AboutSection() {
       <SettingRow
         label={t('An unofficial redesign of Actual')}
         description={
-          isReadOnly
-            ? t('It shows your budget from Actual, and never changes it.')
+          isFromActual
+            ? t(
+                'You are in a copy of your budget. The one in Actual stays as it is.',
+              )
             : t(
                 'Saved only in this browser. Keep using Actual for your real money.',
               )
@@ -45,7 +47,7 @@ export function AboutSection() {
           {t('The real Actual')}
         </TextLink>
       </SettingRow>
-      {!isReadOnly && (
+      {!isFromActual && (
         <>
           <SettingRow
             label={t('Version {{version}}', { version: current })}

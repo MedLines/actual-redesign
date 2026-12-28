@@ -64,9 +64,11 @@ These parts only act as if:
 1. In Actual, open Settings and press Export data. That saves a zip.
 2. Here, choose Open your Actual budget from the menu under the name of the budget, and choose the zip.
 
-Actual's own code, [`@actual-app/api`](https://www.npmjs.com/package/@actual-app/api), reads the file in your browser and works out the numbers of each month in the budget. Account balances and reports are worked out by this app from the same transactions. The file is never uploaded: the app has no server, and a browser test checks that no request leaves the page. You look at a copy, so your budget in Actual stays as it is. Back to the sample and Remove it are one press each.
+Actual's own code, [`@actual-app/api`](https://www.npmjs.com/package/@actual-app/api), reads the file in your browser and works out the numbers of each month in the budget. Account balances and reports are worked out by this app from the same transactions. The file is never uploaded: the app has no server, and a browser test checks that no request leaves the page. You work in a copy, so your budget in Actual stays as it is.
 
-It is read only for now. Links to banks, goal templates other than an amount to save up to, and report cards that this app has no page for do not come along. The dialog says what was left out.
+You can change it here, with undo. Actual's own code saves each change, in this browser only. To take the changes back, choose Export to Actual and open that zip in Actual under Import file. Actual adds it as a new budget next to the one you have, so check that one before you delete anything.
+
+Payments that are due are added when Actual opens the budget, not here. Banks, sync, encryption, backups, the budget's name and its type can only be changed in Actual. Links to banks, goal templates other than an amount to save up to, and report cards that this app has no page for do not come along. The dialog says what was left out.
 
 ## How it is built
 

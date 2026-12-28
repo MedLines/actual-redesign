@@ -18,7 +18,7 @@ export function MonthMenu({
   return (
     <ActionMenu
       label={t('Actions for {{month}}', { month: formatMonth(month, 'MMMM') })}
-      groups={[fill, view, note]}
+      groups={[fill, view, [note]]}
       size={size}
       align="end"
     />

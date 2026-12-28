@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { css } from '@emotion/css';
@@ -8,13 +7,7 @@ import { useAddInMonth } from '../shared/useAddInMonth';
 
 import { amountIn, categoryQuery } from './categoryQuery';
 
-import {
-  type Transaction,
-  useDates,
-  useIsReadOnly,
-  usePayees,
-  useTransactions,
-} from '@/data';
+import { useDates, usePayees, useTransactions } from '@/data';
 import {
   Amount,
   Button,
@@ -37,7 +30,7 @@ const rowClass = css({
   minHeight: '40px',
 });
 
-/** What the category was spent on, each one to open where it can change. */
+/** What the category was spent on, each one to open. */
 export function CategoryTransactions({
   category,
   month,
@@ -46,7 +39,6 @@ export function CategoryTransactions({
   month: string;
 }) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const { format } = useDates();
   const ref = { month, categoryId: category.id };
   const { data: list } = useTransactions({
@@ -57,20 +49,6 @@ export function CategoryTransactions({
   const { open } = useDialog('transaction');
   const addTransaction = useAddInMonth();
   const transactions = list?.transactions ?? [];
-  const row = (transaction: Transaction) => (
-    <div className={rowClass}>
-      <Text wrap="truncate">
-        {payees.find(({ id }) => id === transaction.payee)?.name ??
-          t('No payee')}
-      </Text>
-      <Inline gap={12}>
-        <Text size="small" tone="mid" wrap="none">
-          {format(transaction.date, 'EEE, MMM d')}
-        </Text>
-        <Amount value={amountIn(transaction, category.id)} />
-      </Inline>
-    </div>
-  );
 
   return (
     <Stack gap={4}>
@@ -85,30 +63,35 @@ export function CategoryTransactions({
                 month: formatMonth(month, 'MMMM'),
               })}
         </Text>
-        {!isReadOnly && (
-          <Button
-            variant="quiet"
-            size="small"
-            icon="plus"
-            onPress={() => addTransaction(ref)}
-          >
-            {t('Add')}
-          </Button>
-        )}
+        <Button
+          variant="quiet"
+          size="small"
+          icon="plus"
+          onPress={() => addTransaction(ref)}
+        >
+          {t('Add')}
+        </Button>
       </Inline>
-      {transactions.map(transaction =>
-        isReadOnly ? (
-          <Fragment key={transaction.id}>{row(transaction)}</Fragment>
-        ) : (
-          <PlainButton
-            key={transaction.id}
-            isFullWidth
-            onPress={() => open(transaction.id)}
-          >
-            {row(transaction)}
-          </PlainButton>
-        ),
-      )}
+      {transactions.map(transaction => (
+        <PlainButton
+          key={transaction.id}
+          isFullWidth
+          onPress={() => open(transaction.id)}
+        >
+          <div className={rowClass}>
+            <Text wrap="truncate">
+              {payees.find(({ id }) => id === transaction.payee)?.name ??
+                t('No payee')}
+            </Text>
+            <Inline gap={12}>
+              <Text size="small" tone="mid" wrap="none">
+                {format(transaction.date, 'EEE, MMM d')}
+              </Text>
+              <Amount value={amountIn(transaction, category.id)} />
+            </Inline>
+          </div>
+        </PlainButton>
+      ))}
     </Stack>
   );
 }

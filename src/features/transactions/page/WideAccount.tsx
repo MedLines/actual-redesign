@@ -19,7 +19,6 @@ import { ListSettingItems } from './ListSettingItems';
 import { OutlookCard } from './OutlookCard';
 import { useChartShown } from './useChartShown';
 
-import { useIsReadOnly } from '@/data';
 import {
   Button,
   IconButton,
@@ -61,7 +60,6 @@ export function WideAccount({
   currentId,
 }: AccountPageProps) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const [isAdding, setIsAdding] = useState(false);
   const splits = useSplits();
   const upcoming = useUpcomingRows(view);
@@ -69,12 +67,12 @@ export function WideAccount({
   const columns = useRegisterColumns({
     viewId: view.id,
     without: account ? inOneAccount : inSeveralAccounts,
-    hasSelection: !isReadOnly,
+    hasSelection: true,
   });
   const { open: openReconcile } = useDialog('reconcile');
   const { ref: cardRef, isInView } = useIsInView();
-  const canReconcile = !isReadOnly && account?.closed === false;
-  const canAdd = !isReadOnly && !account?.closed;
+  const isOpenAccount = account !== undefined && !account.closed;
+  const canAdd = isOpenAccount || account === undefined;
   useShortcuts({ t: canAdd ? () => setIsAdding(true) : undefined });
 
   return (
@@ -105,18 +103,14 @@ export function WideAccount({
                   <IconButton icon="more" label={t('Options')} look="quiet" />
                 }
               >
-                {!isReadOnly && (
-                  <>
-                    {account ? (
-                      <AccountActionItems account={account} />
-                    ) : (
-                      <MenuItem href={paths.importTransactions()}>
-                        {t('Import a file')}
-                      </MenuItem>
-                    )}
-                    <MenuDivider />
-                  </>
+                {account ? (
+                  <AccountActionItems account={account} />
+                ) : (
+                  <MenuItem href={paths.importTransactions()}>
+                    {t('Import a file')}
+                  </MenuItem>
                 )}
+                <MenuDivider />
                 <ListSettingItems
                   title={title}
                   view={view}
@@ -139,7 +133,7 @@ export function WideAccount({
           ) : (
             <BalanceCard
               view={view}
-              onReconcile={canReconcile ? () => openReconcile() : undefined}
+              onReconcile={isOpenAccount ? () => openReconcile() : undefined}
             />
           )}
         </div>

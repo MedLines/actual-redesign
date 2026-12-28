@@ -37,7 +37,7 @@ describe('withActualBudgets', () => {
     const sample = createSampleBudgetSource();
     expect(await source.getAccounts()).toEqual(await sample.getAccounts());
     expect(source.today()).toBe(sample.today());
-    expect(source.isReadOnly()).toBe(false);
+    expect(source.isFromActual()).toBe(false);
     expect(source.hasBanks()).toBe(true);
     expect(source.resetSample).toBeDefined();
     expect(loadEngine).not.toHaveBeenCalled();
@@ -61,12 +61,12 @@ describe('withActualBudgets', () => {
       counts: { accounts: 1, transactions: 1, categories: 1 },
       leftOut: [{ what: 'bankLinks', reason: 'not-supported', count: 1 }],
     });
-    expect(source.isReadOnly()).toBe(true);
+    expect(source.isFromActual()).toBe(true);
     expect(source.hasBanks()).toBe(false);
     expect(source.today()).toBe('2026-12-31');
     expect(await source.getCurrentBudget()).toMatchObject({
       name: 'Olive Street',
-      state: 'read-only',
+      state: 'from-actual',
     });
     expect(await source.getPreferences()).toEqual({
       budgetType: 'envelope',
@@ -98,32 +98,76 @@ describe('withActualBudgets', () => {
     });
   });
 
-  it('refuses every change but how the budget looks', async () => {
+  it('gives a change to Actual, and leaves it what needs a server', async () => {
     const { source, calls } = openSource();
     await source.importBudget(exported, asActual);
-    const refused = { code: 'read-only' };
-    await expect(
-      source.setBudgetAmount('2026-12', 'groceries', 1),
-    ).rejects.toMatchObject(refused);
-    await expect(source.deleteAccount('everyday')).rejects.toMatchObject(
-      refused,
-    );
-    await expect(
-      source.setPreference('budgetType', 'tracking'),
-    ).rejects.toMatchObject(refused);
-
+    await source.updateNote('groceries', 'For four');
     await source.setPreference('dateFormat', 'yyyy-MM-dd');
-    expect(calls).toContain('setPreference dateFormat yyyy-MM-dd');
+    // The export waits until Actual has them all.
+    await source.exportBudget();
+    expect(calls).toContain('notes-save-undoable');
+    expect(calls).toContain('preferences/save');
     expect(await source.getPreferences()).toMatchObject({
       dateFormat: 'yyyy-MM-dd',
     });
+
+    const refused = { code: 'not-supported' };
+    await expect(source.uploadBudget()).rejects.toMatchObject(refused);
+    await expect(
+      source.setPreference('budgetType', 'tracking'),
+    ).rejects.toMatchObject(refused);
+  });
+
+  it('asks before the page closes on a change that is not saved', async () => {
+    const { source } = openSource();
+    await source.importBudget(exported, asActual);
+    const asks = () =>
+      !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    expect(asks()).toBe(false);
+    await source.setPreference('dateFormat', 'yyyy-MM-dd');
+    expect(asks()).toBe(true);
+    await source.exportBudget();
+    expect(asks()).toBe(false);
+  });
+
+  it('takes a change back that did not go through', async () => {
+    const { source, engine } = openSource();
+    await source.importBudget(exported, asActual);
+    engine.send = (async (name: string) => {
+      if (name === 'notes-save-undoable') throw new Error('No room');
+    }) as typeof engine.send;
+    await source.updateNote('groceries', 'For four');
+    expect(await source.getSaveState()).toBe('saved');
+    await vi.waitFor(async () =>
+      expect(await source.getSaveState()).toBe('taken-back'),
+    );
+    await source.exportBudget();
+    expect(await source.getNote('groceries')).toBeNull();
+    expect((await source.getUndoState()).canUndo).toBe(false);
+
+    engine.send = (async () => undefined) as typeof engine.send;
+    await source.updateNote('groceries', 'For five');
+    await source.exportBudget();
+    expect(await source.getSaveState()).toBe('saved');
+  });
+
+  it('keeps a copy with changes next to a newer file of it', async () => {
+    const { source, names } = openSource();
+    await source.importBudget(exported, asActual);
+    await source.updateNote('groceries', 'For four');
+    await source.exportBudget();
+    const newer = await source.importBudget(exported, asActual);
+    expect(newer).toMatchObject({
+      ...{ name: 'Olive Street 2', hasReplaced: false, hasKept: true },
+    });
+    expect(names.size).toBe(2);
   });
 
   it('opens the same budget again after a reload', async () => {
     const first = openSource();
     await first.source.importBudget(exported, asActual);
     const second = openSource(first.names);
-    expect(second.source.isReadOnly()).toBe(true);
+    expect(second.source.isFromActual()).toBe(true);
     expect(await second.source.getAccounts()).toHaveLength(1);
   });
 
@@ -143,11 +187,11 @@ describe('withActualBudgets', () => {
     source.subscribe(listener);
     await source.returnToSample?.();
     expect(listener).toHaveBeenCalled();
-    expect(source.isReadOnly()).toBe(false);
+    expect(source.isFromActual()).toBe(false);
     expect((await source.getBudgets()).map(file => file.id)).toContain(id);
 
     await source.loadBudget(id);
-    expect(source.isReadOnly()).toBe(true);
+    expect(source.isFromActual()).toBe(true);
   });
 
   it('removes the budget from the browser', async () => {
@@ -157,7 +201,7 @@ describe('withActualBudgets', () => {
     if (!file) throw new Error('Nothing is open');
     await source.deleteBudget(file, 'device');
     expect(names.size).toBe(0);
-    expect(source.isReadOnly()).toBe(false);
+    expect(source.isFromActual()).toBe(false);
     expect((await source.getBudgets()).map(({ name }) => name)).not.toContain(
       'Olive Street',
     );
@@ -191,18 +235,18 @@ describe('withActualBudgets', () => {
     expect(names.size).toBe(1);
     await source.importBudget(exportedAs('another'), asActual);
     const own = (await source.getBudgets()).filter(
-      ({ state }) => state === 'read-only',
+      ({ state }) => state === 'from-actual',
     );
     expect(own).toHaveLength(2);
   });
 
-  it('says again that a budget is read only when the next one opens', async () => {
+  it('says again what a budget from Actual is when the next one opens', async () => {
     const { source } = openSource();
     await source.importBudget(exported, asActual);
-    await source.setDevicePreferences({ 'ui.readOnlyBannerClosed': true });
+    await source.setDevicePreferences({ 'ui.fromActualBannerClosed': true });
     await source.importBudget(exportedAs('another'), asActual);
     const preferences = await source.getDevicePreferences();
-    expect(preferences['ui.readOnlyBannerClosed']).toBe(false);
+    expect(preferences['ui.fromActualBannerClosed']).toBe(false);
   });
 
   it('still answers after an earlier copy made room', async () => {
@@ -239,14 +283,12 @@ describe('withActualBudgets', () => {
     const own = openSource();
     const other = openSource(own.names);
     await other.source.importBudget(exported, asActual);
-    expect(own.source.isReadOnly()).toBe(false);
+    expect(own.source.isFromActual()).toBe(false);
     expect(await own.source.getCurrentBudget()).toMatchObject({ name: 'Home' });
 
     await own.source.returnToSample?.();
-    expect(other.source.isReadOnly()).toBe(true);
-    await expect(other.source.deleteAccount('everyday')).rejects.toMatchObject({
-      code: 'read-only',
-    });
+    expect(other.source.isFromActual()).toBe(true);
+    expect(await other.source.getAccounts()).toHaveLength(1);
   });
 
   it('leaves nothing behind when a file cannot be read whole', async () => {
@@ -256,7 +298,7 @@ describe('withActualBudgets', () => {
     };
     await expect(source.importBudget(exported, asActual)).rejects.toThrow();
     expect(names.size).toBe(0);
-    expect(source.isReadOnly()).toBe(false);
+    expect(source.isFromActual()).toBe(false);
   });
 
   it('removes what a page that closed while opening left behind', async () => {
@@ -289,9 +331,9 @@ describe('withActualBudgets', () => {
     const names = (await source.getBudgets()).map(({ name }) => name);
     expect(names).toEqual(expect.arrayContaining(['Our house', 'A copy']));
     await expect(source.renameBudget(id, 'Mine')).rejects.toMatchObject({
-      code: 'read-only',
+      code: 'not-supported',
     });
-    expect(source.isReadOnly()).toBe(true);
+    expect(source.isFromActual()).toBe(true);
   });
 
   it('ends on what was chosen last', async () => {

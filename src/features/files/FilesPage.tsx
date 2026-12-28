@@ -12,7 +12,7 @@ import { OutsidePage } from './OutsidePage';
 import {
   useBudgetFiles,
   useCurrentBudget,
-  useIsReadOnly,
+  useIsFromActual,
   useSampleReset,
 } from '@/data';
 import {
@@ -35,7 +35,7 @@ export function FilesPage() {
   const { data: openBudget } = useCurrentBudget();
   const importBudget = useDialog('import-budget');
   // The budgets of Actual that are open here have no server.
-  const isReadOnly = useIsReadOnly();
+  const isFromActual = useIsFromActual();
   const navigate = useNavigate();
   const resetSample = useSampleReset();
   // Settings can do the same, but only while a budget is open.
@@ -83,7 +83,7 @@ export function FilesPage() {
           {t('Get the sample budgets back')}
         </TextLink>
       )}
-      {!isReadOnly && <ServerLine />}
+      {!isFromActual && <ServerLine />}
       <FileDialogs />
       <ImportDialog />
     </OutsidePage>

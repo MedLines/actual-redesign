@@ -1,133 +1,104 @@
+import { replaceEqualDeep } from '@tanstack/react-query';
+
 import type { BudgetSource } from '../BudgetSource';
 import { BudgetSourceError } from '../BudgetSourceError';
-import { createDocumentSource } from '../sample/createDocumentSource';
 import { emptyDocument } from '../sample/document';
 import { DocumentStore } from '../sample/DocumentStore';
 import { countContents } from '../sample/files/archive';
 import type { SampleStorage } from '../sample/storage';
-import type { BudgetFile } from '../types';
+import type { BudgetMonth } from '../types';
 
+import { answerFromDocument } from './answerFromDocument';
+import { askBeforeLeaving } from './askBeforeLeaving';
+import { createRemover } from './createRemover';
 import type { Engine } from './engine';
+import { keepSame } from './keepSame';
+import {
+  createKnownBudgets,
+  freeName,
+  type KnownBudget,
+  toBudgetFile,
+} from './knownBudgets';
+import { type OneTabOptions, openInOneTab } from './openInOneTab';
 import { readBudgetId } from './reading/budgetId';
-import { readBudgetMonth } from './reading/budgetMonth';
 import { type ActualBudget, readActualBudget } from './reading/document';
-
-/** What a budget from Actual can be asked. Everything else would change it. */
-const documentReads = [
-  'getAccounts',
-  'getAccountBalance',
-  'getAccountGroups',
-  'getBudgetSuggestions',
-  'getCategoryGroups',
-  'getCategories',
-  'getTransactions',
-  'runRules',
-  'testRules',
-  'getPayees',
-  'getCommonPayees',
-  'getTags',
-  'getNote',
-  'getNotes',
-  'getRules',
-  'getPayeeRules',
-  'getRuleMatches',
-  'previewRule',
-  'getSchedules',
-  'getScheduleDates',
-  'discoverSchedules',
-  'getCustomReports',
-  'getDashboardPages',
-  'getDashboardWidgets',
-  'getFilters',
-] as const satisfies (keyof BudgetSource)[];
-
-/** Changes numbers, so it is not only how the budget looks. */
-const BUDGET_TYPE = 'budgetType';
-
-/** `fileId` is what Actual itself calls the budget. */
-type KnownBudget = { id: string; name: string; fileId?: string };
-
-type KnownBudgets = {
-  /** The one to open when a page starts. */
-  openId: string | null;
-  budgets: KnownBudget[];
-  /** The browser may hold budgets that are not in the list. */
-  hasLeftovers?: boolean;
-};
-
-const STATE = 'budgets';
-const LOCK = 'actual-budgets/import';
-const none: KnownBudgets = { openId: null, budgets: [] };
+import { readEngineMonth, readOpenMonth } from './readMonth';
+import { withoutServer } from './withoutServer';
+import { answerWrites } from './writing/answerWrites';
+import { BudgetWriter } from './writing/BudgetWriter';
 
 type ActualBudgetSourceOptions = {
-  /** Remembers which budgets are here, so the engine only starts when one is opened. */
   storage: SampleStorage;
   loadEngine: () => Promise<Engine>;
   today: string;
-  locks: LockManager | undefined;
-};
-
-function toBudgetFile({ id, name }: KnownBudget) {
-  return {
-    ...{ id, name },
-    cloudFileId: null,
-    groupId: null,
-    encryptKeyId: null,
-    hasKey: false,
-    owner: null,
-    usersWithAccess: [],
-    state: 'read-only',
-  } satisfies BudgetFile;
-}
+} & OneTabOptions;
 
 /**
- * Budgets that came out of Actual, read with Actual's own code and kept in this
- * browser. They can be looked at and not changed, except for how they show
- * dates and amounts.
+ * Budgets that came out of Actual, read and changed with Actual's own code and
+ * kept in this browser. What needs a server is left to Actual.
  */
 export function createActualBudgetSource({
   storage,
   loadEngine,
   today,
   locks,
+  channel,
 }: ActualBudgetSourceOptions) {
   const store = new DocumentStore(emptyDocument, { today });
-  const documentSource = createDocumentSource(store);
   let open: ActualBudget | null = null;
   let problem: unknown = null;
+  const writer = new BudgetWriter({
+    ...{ store, loadEngine },
+    async read(known) {
+      const read = await readActualBudget(await loadEngine(), known);
+      const document = keepSame(store.document, read.document);
+      open = { ...read, document };
+      return document;
+    },
+    onWaiting: () => {
+      if (openFile) known.markChanged(openFile);
+      askBeforeLeaving(true);
+    },
+    onSettled: () => {
+      askBeforeLeaving(false);
+      void checkMonths();
+    },
+  });
+  /** Months that were shown before Actual had worked them out. */
+  const early = new Map<string, BudgetMonth>();
+  /** Shows them again if Actual made something else of one. */
+  const checkMonths = async () => {
+    const shown = [...early];
+    early.clear();
+    const engine = await loadEngine();
+    for (const [month, ours] of shown) {
+      if (!open || !writer.isSettled) return;
+      const actual = await readEngineMonth(engine, open, month);
+      if (replaceEqualDeep(ours, actual) === ours) continue;
+      store.notify(new Set(['budgets']));
+      return;
+    }
+  };
 
-  const known = () => storage.read<KnownBudgets>(STATE) ?? none;
-  const remember = (fields: Partial<KnownBudgets>) =>
-    storage.write(STATE, { ...known(), ...fields });
+  const known = createKnownBudgets(storage);
+  const oneTab = openInOneTab({ locks, channel });
   const show = (budget: ActualBudget | null) => {
     open = budget;
+    writer.reset();
     store.replace(budget?.document ?? emptyDocument);
   };
   // Every tab has its own, so what one opens does not change under another.
-  let openFile = known().budgets.find(({ id }) => id === known().openId);
+  let openFile = known.find(known.openId);
 
-  /** Takes budgets out of the browser. Another tab can have one open, and then it stays. */
-  const drop = async (engine: Engine, ids: readonly string[]) => {
-    // The engine closes whatever is open when it deletes.
-    await engine.closeBudget();
-    try {
-      for (const id of ids) await engine.deleteBudget(id);
-    } finally {
-      if (open && openFile && !ids.includes(openFile.id)) {
-        await engine.loadBudget(openFile.id);
-      }
-    }
-  };
-  const dropLeftovers = async (engine: Engine) => {
-    const listed = new Set(known().budgets.map(({ id }) => id));
-    const names = await engine.getBudgetNames();
-    const ids = [...names.keys()].filter(id => !listed.has(id));
-    if (ids.length > 0) await drop(engine, ids);
-    remember({ hasLeftovers: false });
-  };
-  /** One tab at a time, or the budget that another one brings in would look left over. */
-  const alone = async <Result>(run: () => Promise<Result>): Promise<Result> =>
-    locks ? await locks.request(LOCK, run) : run();
+  const { remove, removeLeftovers, alone } = createRemover({
+    ...{ known, locks },
+    async reopen(engine, removed) {
+      if (!open || !openFile || removed.includes(openFile.id)) return;
+      await engine.loadBudget(openFile.id);
+      // Actual has forgotten the steps of the budget by now.
+      writer.reset();
+    },
+  });
 
   const requireOpen = (): ActualBudget => {
     if (!open) throw new BudgetSourceError('no-budget-open', 'None is open');
@@ -140,21 +111,30 @@ export function createActualBudgetSource({
       return openFile?.id ?? null;
     },
 
-    has: (id: string | null) => known().budgets.some(file => file.id === id),
+    /** Whether Actual's own code has every change that the screens show. */
+    get isSettled() {
+      return writer.isSettled;
+    },
+    settle: () => writer.settle(),
+
+    has: (id: string | null) => known.find(id) !== undefined,
 
     subscribe: store.subscribe.bind(store),
 
     /** Reads the budget again from what this browser keeps. */
-    async open(id: string): Promise<void> {
+    async open(id: string, { isAsked = false } = {}): Promise<void> {
+      await writer.settle();
       show(null);
       try {
+        await oneTab.hold(id, isAsked);
         const engine = await loadEngine();
         await engine.loadBudget(id);
         show(await readActualBudget(engine));
-        openFile = known().budgets.find(file => file.id === id);
-        remember({ openId: id });
+        openFile = known.find(id);
+        known.remember({ openId: id });
         problem = null;
       } catch (error) {
+        oneTab.letGo();
         problem = error;
         throw error;
       }
@@ -166,106 +146,120 @@ export function createActualBudgetSource({
       else await this.close();
     },
 
+    onAsked: oneTab.onAsked,
+    /** Leaves it to another tab. This one keeps showing where it went. */
+    async handOver(): Promise<void> {
+      await writer.settle();
+      show(null);
+      problem = new BudgetSourceError('budget-moved', 'Another tab has it now');
+      await (await loadEngine()).closeBudget();
+      oneTab.letGo();
+    },
+
     async close(): Promise<void> {
+      await writer.settle();
       openFile = undefined;
-      remember({ openId: null });
+      known.remember({ openId: null });
       const wasOpen = open !== null;
       show(null);
       if (wasOpen) await (await loadEngine()).closeBudget();
+      oneTab.letGo();
     },
 
     /** Removes what a page that closed too early left in the browser. */
     async tidy(): Promise<void> {
-      if (!known().hasLeftovers) return;
+      if (!known.hasLeftovers) return;
       const engine = await loadEngine();
-      await alone(() => dropLeftovers(engine));
+      await alone(() => removeLeftovers(engine));
     },
 
     import: (bytes: Uint8Array, filename: string) =>
       alone(async () => {
+        await writer.settle();
         const engine = await loadEngine();
         const fileId = await readBudgetId(bytes);
-        remember({ hasLeftovers: true });
+        known.remember({ hasLeftovers: true });
         try {
           const id = await engine.importBudget(bytes, filename);
-          const name = (await engine.getBudgetNames()).get(id) ?? filename;
+          const ownName = (await engine.getBudgetNames()).get(id) ?? filename;
           const budget = await readActualBudget(engine);
-          // Two copies of one budget would look the same.
-          const others = known().budgets.filter(
-            file => fileId === undefined || file.fileId !== fileId,
-          );
-          const hasReplaced = others.length < known().budgets.length;
-          openFile = { id, name, fileId };
-          remember({ openId: id, budgets: [...others, openFile] });
+          const isSame = (file: KnownBudget) =>
+            fileId !== undefined && file.fileId === fileId;
+          // Two copies of one budget would look the same, but work done here stays.
+          const before = known.all;
+          const isLeft = (file: KnownBudget) => !isSame(file) || file.isChanged;
+          const others = before.filter(isLeft);
+          const hasReplaced = others.length < before.length;
+          const hasKept = others.some(isSame);
+          const name = freeName(ownName, others);
+          const file = { id, name, fileId };
+          known.remember({
+            openId: id,
+            budgets: [
+              ...before.map(old =>
+                isLeft(old) ? old : { ...old, isReplaced: true },
+              ),
+              file,
+            ],
+          });
+          if (!storage.isSaved()) {
+            // After a reload nobody would know that it is here.
+            known.remember({ openId: openFile?.id ?? null, budgets: before });
+            throw new BudgetSourceError('no-room', 'The list is not kept');
+          }
+          await oneTab.hold(id);
+          openFile = file;
           show(budget);
           return {
-            ...{ id, name, hasReplaced },
+            ...{ id, name, hasReplaced, hasKept },
             counts: countContents(budget.document),
             leftOut: budget.leftOut,
           };
         } finally {
           // What stays now goes when the next page starts.
-          await dropLeftovers(engine).catch(() => undefined);
+          await removeLeftovers(engine).catch(() => undefined);
         }
       }),
 
     async remove(id: string): Promise<void> {
+      await writer.settle();
       const engine = await loadEngine();
       if (openFile?.id === id) show(null);
-      await drop(engine, [id]);
+      const [problem] = await remove(engine, [id]);
+      if (problem) throw problem;
       if (openFile?.id === id) openFile = undefined;
-      const { openId, budgets } = known();
-      remember({
-        openId: openId === id ? null : openId,
-        budgets: budgets.filter(budget => budget.id !== id),
+      oneTab.letGo(id);
+      known.remember({
+        openId: known.openId === id ? null : known.openId,
+        budgets: known.all.filter(budget => budget.id !== id),
       });
     },
 
-    files: () => known().budgets.map(toBudgetFile),
+    files: () => known.all.map(toBudgetFile),
 
     /** Answers in the place of the sample while one of these budgets is open. */
     source: {
-      ...(Object.fromEntries(
-        documentReads.map(name => [name, documentSource[name]]),
-      ) as Pick<BudgetSource, (typeof documentReads)[number]>),
+      ...answerFromDocument(store),
+      ...answerWrites(writer),
+      ...withoutServer,
 
       async getBudgetMonths() {
         return requireOpen().months;
       },
 
       async getBudgetMonth(month) {
-        const { document, goals, months } = requireOpen();
-        if (!months.includes(month)) {
-          throw new BudgetSourceError('not-found', `${month} has no budget`);
-        }
-        const type = document.preferences.budgetType ?? 'envelope';
-        const budgets =
-          type === 'tracking'
-            ? document.trackingBudgets
-            : document.envelopeBudgets;
-        const engine = await loadEngine();
-        return readBudgetMonth(await engine.getBudgetMonth(month), {
-          type,
-          budgets: budgets[month] ?? {},
-          goals: goals.get(month) ?? new Map(),
-        });
+        const budget = requireOpen();
+        const { document } = store;
+        const ours =
+          writer.isSettled && document === budget.document
+            ? null
+            : readOpenMonth({ ...budget, document }, month, today);
+        if (ours) early.set(month, ours);
+        return ours ?? readEngineMonth(await loadEngine(), budget, month);
       },
 
       async getPreferences() {
         return store.document.preferences;
-      },
-
-      async setPreference(id, value) {
-        if (id === BUDGET_TYPE) {
-          throw new BudgetSourceError('read-only', 'This changes the numbers');
-        }
-        store.amend(document => {
-          const { [id]: _previous, ...others } = document.preferences;
-          const preferences =
-            value === undefined ? others : { ...others, [id]: value };
-          return { ...document, preferences };
-        });
-        await (await loadEngine()).setPreference(id, value);
       },
 
       async getCurrentBudget() {
@@ -279,20 +273,22 @@ export function createActualBudgetSource({
         return toBudgetFile(openFile);
       },
 
-      isSaved: async () => true,
-      exportBudget: async () => (await loadEngine()).exportBudget(),
-      getBackups: async () => [],
-      getServerVersion: async () => null,
-      getServerStatus: async () => ({ state: 'none' }),
-      getSyncStatus: async () => ({ state: 'local' }),
-      getEncryptionStatus: async () => ({ state: 'off' }),
-      getBankProviders: async () => [],
-      getUndoState: async () => ({ canUndo: false, canRedo: false }),
-      undo: async () => undefined,
-      redo: async () => undefined,
+      async getSaveState() {
+        if (!writer.isSaved) return 'taken-back';
+        return storage.isSaved() ? 'saved' : 'no-room';
+      },
+      /** There is no server, so this only waits until all is saved. */
+      async sync() {
+        await writer.settle();
+        if (!storage.isSaved()) {
+          throw new BudgetSourceError('no-room', 'The list is not kept');
+        }
+      },
+      async exportBudget() {
+        await writer.settle();
+        return (await loadEngine()).exportBudget();
+      },
       today: () => today,
-      isReadOnly: () => true,
-      hasBanks: () => false,
     } satisfies Partial<BudgetSource>,
   };
 }

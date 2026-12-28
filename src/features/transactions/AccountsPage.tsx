@@ -9,7 +9,6 @@ import {
   useAccountBalances,
   useAccounts,
   useHasBanks,
-  useIsReadOnly,
   useUncategorizedCount,
 } from '@/data';
 import {
@@ -25,12 +24,11 @@ import {
 } from '@/design-system';
 import { useSyncBanks } from '@/features/sync';
 import { sum } from '@/lib/money';
-import { paths, useDialog } from '@/navigation';
+import { useDialog } from '@/navigation';
 
 /** Every account with its balance. A wide window has them in the sidebar. */
 export function AccountsPage() {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const hasBanks = useHasBanks();
   const { data: accounts } = useAccounts();
   const { data: balances } = useAccountBalances();
@@ -50,25 +48,19 @@ export function AccountsPage() {
     return (
       <PageLayout header={header}>
         <Card>
-          {isReadOnly ? (
-            <EmptyState icon="bank-columns">
-              {t('No accounts in this budget')}
-            </EmptyState>
-          ) : (
-            <EmptyState
-              icon="bank-columns"
-              title={t('No accounts yet')}
-              action={
-                <Button variant="main" onPress={() => addAccount()}>
-                  {t('Add account')}
-                </Button>
-              }
-            >
-              {t(
-                'Add the accounts you spend from. Their transactions show here.',
-              )}
-            </EmptyState>
-          )}
+          <EmptyState
+            icon="bank-columns"
+            title={t('No accounts yet')}
+            action={
+              <Button variant="main" onPress={() => addAccount()}>
+                {t('Add account')}
+              </Button>
+            }
+          >
+            {t(
+              'Add the accounts you spend from. Their transactions show here.',
+            )}
+          </EmptyState>
         </Card>
       </PageLayout>
     );
@@ -83,8 +75,7 @@ export function AccountsPage() {
           <ListItem
             name={t('Uncategorized')}
             end={<Badge look="count">{uncategorized}</Badge>}
-            href={isReadOnly ? paths.account('uncategorized') : undefined}
-            onPress={isReadOnly ? undefined : () => categorize()}
+            onPress={() => categorize()}
           />
         </ItemList>
       )}
@@ -103,18 +94,16 @@ export function AccountsPage() {
         balanceOf={balanceOf}
       />
       {/* The page is as high as the window, and the button is not. */}
-      {!isReadOnly && (
-        <div>
-          <Button
-            icon="plus"
-            size="large"
-            isFullWidth
-            onPress={() => addAccount()}
-          >
-            {t('Add account')}
-          </Button>
-        </div>
-      )}
+      <div>
+        <Button
+          icon="plus"
+          size="large"
+          isFullWidth
+          onPress={() => addAccount()}
+        >
+          {t('Add account')}
+        </Button>
+      </div>
     </PageLayout>
   );
   if (!hasBanks) return page;

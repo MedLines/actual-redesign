@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 import { expect as baseExpect, type Page, test } from '@playwright/test';
@@ -16,11 +17,12 @@ async function openBudget(page: Page, name: 'envelope' | 'tracking') {
   await expect(dialog).toContainText('never uploaded');
   await dialog.locator('input[type=file]').setInputFiles(budgetFile(name));
   await dialog.getByText('Open budget').click({ timeout: 30_000 });
-  await expect(page.getByText('is read only here')).toBeVisible();
+  await expect(page.getByText('You are in a copy of')).toBeVisible();
 }
 
 test('a budget from Actual opens with its own numbers and formats', async ({
   page,
+  isMobile,
 }) => {
   await openBudget(page, 'envelope');
   await page.goto('/budget?month=2026-10');
@@ -30,7 +32,11 @@ test('a budget from Actual opens with its own numbers and formats', async ({
     .filter({ hasText: 'Groceries' })
     .first();
   // 320 given, 348.96 spent and 8.02 left from September.
-  await expect(groceries).toContainText(/320.*349/s);
+  if (isMobile) await expect(groceries).toContainText(/320.*349/s);
+  else {
+    await expect(groceries.getByRole('textbox')).toHaveValue(/320/);
+    await expect(groceries).toContainText('349');
+  }
   await expect(groceries).toContainText('−€21');
   await page.goto('/accounts');
   await expect(
@@ -67,7 +73,7 @@ test('nothing of a budget from Actual leaves the browser', async ({ page }) => {
   expect(sent).toEqual([]);
 });
 
-test('one press goes back to the sample, and one takes the budget away', async ({
+test('one press goes back to the sample, and deleting asks first', async ({
   page,
 }) => {
   await openBudget(page, 'envelope');
@@ -75,10 +81,12 @@ test('one press goes back to the sample, and one takes the budget away', async (
   await expect(page.getByText('$148.00').first()).toBeVisible();
 
   await page.goto('/files');
-  await page.getByText('Olive Street').first().click();
-  await page.getByRole('button', { name: 'Remove it' }).click();
-  await expect(page.getByText('$148.00').first()).toBeVisible();
-  await page.goto('/files');
+  await page.getByRole('button', { name: 'Options for Olive Street' }).click();
+  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog).toContainText('What you changed here goes with it');
+  await dialog.getByRole('button', { name: 'Delete' }).click();
+  await expect(dialog).toBeHidden();
   await expect(page.getByText('Home').first()).toBeVisible();
   await expect(page.getByText('Olive Street')).toHaveCount(0);
 });
@@ -121,7 +129,7 @@ test('the same file twice stays one budget that still works', async ({
     await page
       .locator('input[type=file]')
       .setInputFiles('e2e/budgets/envelope.zip');
-    await expect(page.getByText('is ready to look at')).toBeVisible();
+    await expect(page.getByText('Olive Street is open')).toBeVisible();
     await expect(page.getByText('It takes the place of')).toHaveCount(
       isAgain ? 1 : 0,
     );
@@ -143,9 +151,74 @@ test('two tabs can each have their own budget open', async ({
   await other
     .locator('input[type=file]')
     .setInputFiles('e2e/budgets/envelope.zip');
-  await expect(other.getByText('is ready to look at')).toBeVisible();
+  await expect(other.getByText('Olive Street is open')).toBeVisible();
 
   await page.getByRole('link', { name: 'Reports' }).first().click();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByText('is read only here')).toHaveCount(0);
+  await expect(page.getByText('You are in a copy of')).toHaveCount(0);
+});
+
+test('a change is saved, taken back, and comes along in the export', async ({
+  page,
+}) => {
+  await openBudget(page, 'envelope');
+  await page.goto('/budget?dialog=transaction');
+  const dialog = page.getByRole('dialog', { name: 'Add transaction' });
+  for (const amount of ['8712.34', '9123.45']) {
+    await page.goto('/budget?dialog=transaction');
+    await dialog.getByLabel('Amount').fill(amount);
+    await dialog.getByRole('button', { name: 'Add transaction' }).click();
+    await expect(dialog).toBeHidden();
+  }
+  await page.getByRole('button', { name: 'Undo' }).click();
+
+  await page.goto('/settings?dialog=export-budget');
+  const download = page.waitForEvent('download');
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Export data' })
+    .click();
+  const exported = await (await download).path();
+
+  // The copy with the changes stays, and the export opens next to it.
+  await page.goto('/files?dialog=import-budget&item=actual');
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'export.zip',
+    mimeType: 'application/zip',
+    buffer: await readFile(exported),
+  });
+  await expect(page.getByText('Olive Street 2 is open')).toBeVisible();
+  await page.goto('/accounts/all');
+  await expect(page.getByText(/8\.712,34/).first()).toBeVisible();
+  await expect(page.getByText(/9\.123,45/)).toHaveCount(0);
+});
+
+test('a budget moves to the tab where someone wants it', async ({
+  page,
+  context,
+}) => {
+  await openBudget(page, 'envelope');
+  const other = await context.newPage();
+  await other.goto('/budget');
+  await expect(
+    other.getByText('This budget is open in another tab'),
+  ).toBeVisible();
+  await other.getByRole('button', { name: 'Use it here' }).click();
+  await expect(other.getByText('You are in a copy of')).toBeVisible();
+  await expect(
+    page.getByText('This budget moved to another tab'),
+  ).toBeVisible();
+
+  await page.getByRole('button', { name: 'Use it here' }).click();
+  await expect(page.getByText('You are in a copy of')).toBeVisible();
+  await expect(
+    other.getByText('This budget moved to another tab'),
+  ).toBeVisible();
+
+  // A reload keeps it, and so does a tab that comes after the last one closed.
+  await page.reload();
+  await expect(page.getByText('You are in a copy of')).toBeVisible();
+  await page.close();
+  await other.getByRole('button', { name: 'Use it here' }).click();
+  await expect(other.getByText('You are in a copy of')).toBeVisible();
 });

@@ -4,7 +4,7 @@ import { useIsOnlyHere } from './useIsOnlyHere';
 import { useSyncNow } from './useSyncNow';
 import { useTimeAgo } from './useTimeAgo';
 
-import { type SyncStatus, useIsReadOnly, useSyncStatus } from '@/data';
+import { type SyncStatus, useSyncStatus } from '@/data';
 import type { IconName } from '@/design-system';
 
 export type SyncLine = {
@@ -37,7 +37,6 @@ export function useSyncLine(): SyncLine | null {
   const { data: status } = useSyncStatus();
   const { syncNow, isPending } = useSyncNow();
   const timeAgo = useTimeAgo();
-  const isReadOnly = useIsReadOnly();
   const isOnlyHere = useIsOnlyHere();
   if (!status) return null;
 
@@ -48,9 +47,7 @@ export function useSyncLine(): SyncLine | null {
       case 'syncing':
         return t('Syncing…');
       case 'local':
-        return isReadOnly
-          ? t('Read only, in this browser')
-          : t('Saved only in this browser');
+        return t('Saved only in this browser');
       case 'offline':
         return t('Offline, saved here');
       case 'error':

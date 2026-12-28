@@ -11,8 +11,7 @@ type EditableCellProps = {
   /** Only as wide as its words, when more stands behind it in the same cell. */
   isShrunk?: boolean;
   children?: ReactNode;
-  /** Without it the cell only shows what it holds. */
-  onPress?: () => void;
+  onPress: () => void;
 };
 
 const boxClass = css({
@@ -23,7 +22,6 @@ const boxClass = css({
   minWidth: 0,
   height: theme.size.row,
 });
-const shrunkClass = css({ width: 'auto' });
 const endClass = css({ justifyContent: 'flex-end' });
 
 /** A cell of the register. A press anywhere in it starts the editing there. */
@@ -34,16 +32,6 @@ export function EditableCell({
   children,
   onPress,
 }: EditableCellProps) {
-  if (!onPress) {
-    return (
-      <span
-        data-cell-box
-        className={`${boxClass} ${align === 'end' ? endClass : ''} ${isShrunk ? shrunkClass : ''}`}
-      >
-        {children}
-      </span>
-    );
-  }
   return (
     <PlainButton
       isFullWidth={!isShrunk}

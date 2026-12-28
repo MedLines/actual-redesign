@@ -58,6 +58,7 @@ The type checker and lint check 1, 2, 4, 5, 7 and 10 as far as a program can, th
 2. `src/data/sample/`: the same method for the sample budget. `store.update` keeps the step for Undo.
 3. `src/data/hooks/actions.ts`: its name in the list, so screens get it from a hook.
 4. A test in `src/data/sample`.
-5. When it only reads, its name in `documentReads` in `src/data/actual/createActualBudgetSource.ts`. Everything else is refused there with `read-only`.
+5. When it only reads, its name in `documentReads` in `src/data/actual/createActualBudgetSource.ts`.
+6. When it changes something, how Actual saves it in `src/data/actual/writing/`. The screen shows the sample's answer at once and Actual's own code saves it after that. `openCheckedBudget` in the tests reads everything from Actual again after each change, after its undo and after its redo.
 
-A budget from Actual is read whole into the same document the sample uses, so the lists work without more code. The numbers of a month come from Actual's sheet and are not worked out again. A screen asks `useIsReadOnly()` and leaves out what would change the budget.
+A budget from Actual is read whole into the same document the sample uses, so the lists work without more code. The numbers of a month come from Actual's sheet and are not worked out again. What only Actual can do, such as linking a bank, is refused in `src/features/shell/fromActual`, and a screen asks `useIsFromActual()` when it has to leave something out. It is open in one tab at a time: `openInOneTab.ts` holds it with a lock, and another tab can ask for it.

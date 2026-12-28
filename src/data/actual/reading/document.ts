@@ -57,7 +57,9 @@ const budgetTypes: Record<string, SyncedPreferences['budgetType']> = {
 function readPreferences(
   rows: readonly EngineTables['preferences'][],
 ): SyncedPreferences {
-  const values = Object.fromEntries(rows.map(({ id, value }) => [id, value]));
+  const values = Object.fromEntries(
+    rows.flatMap(({ id, value }) => (value === null ? [] : [[id, value]])),
+  );
   const { budgetType, ...others } = values;
   return { ...others, budgetType: budgetTypes[budgetType ?? ''] ?? 'envelope' };
 }
@@ -84,8 +86,23 @@ function countLeftOut(
   return all.filter(({ count: left }) => left > 0);
 }
 
-/** Reads the budget that is open in the engine, whole. */
-export async function readActualBudget(engine: Engine): Promise<ActualBudget> {
+/** What is known already and need not be read again. */
+type Known = Pick<
+  BudgetDocument,
+  'transactions' | 'deletedImports' | 'heldForNextMonth'
+>;
+
+/** Actual leaves the id of what was deleted where it was used. */
+function onlyIn(rows: readonly { id: string }[]) {
+  const ids = new Set(rows.map(({ id }) => id));
+  return (id: string | null) => (id !== null && ids.has(id) ? id : null);
+}
+
+/** Reads the budget that is open in the engine, whole or without what is known. */
+export async function readActualBudget(
+  engine: Engine,
+  known?: Known,
+): Promise<ActualBudget> {
   const [
     accounts,
     accountGroups,
@@ -110,7 +127,7 @@ export async function readActualBudget(engine: Engine): Promise<ActualBudget> {
     engine.readTable('account_groups'),
     engine.readTable('category_groups'),
     engine.readTable('categories'),
-    engine.readTable('transactions'),
+    known ? [] : engine.readTable('transactions'),
     engine.readTable('payees'),
     engine.getRules(),
     engine.readTable('schedules'),
@@ -129,6 +146,17 @@ export async function readActualBudget(engine: Engine): Promise<ActualBudget> {
   const goals = readGoals(
     read.budgetType === 'tracking' ? trackingRows : envelopeRows,
   );
+  const [deletedImports, heldForNextMonth] = known
+    ? [known.deletedImports, known.heldForNextMonth]
+    : await Promise.all([
+        engine.readDeletedImports(),
+        read.budgetType === 'tracking' ? {} : engine.readHeld(months),
+      ]);
+  const [payeeIn, categoryIn, scheduleIn] = [
+    onlyIn(payees),
+    onlyIn(categories),
+    onlyIn(schedules),
+  ];
   const document: BudgetDocument = {
     accounts: accounts.map(account => ({
       id: account.id,
@@ -155,27 +183,29 @@ export async function readActualBudget(engine: Engine): Promise<ActualBudget> {
       group_id: group,
       goal: null,
     })),
-    transactions: transactions.map(row => ({
-      id: row.id,
-      account: row.account,
-      date: row.date,
-      amount: row.amount,
-      payee: row.payee,
-      category: row.category,
-      notes: row.notes,
-      cleared: row.cleared,
-      reconciled: row.reconciled,
-      imported_id: row.imported_id,
-      imported_payee: row.imported_payee,
-      transfer_id: row.transfer_id,
-      schedule: row.schedule,
-      starting_balance_flag: row.starting_balance_flag,
-      sort_order: row.sort_order,
-      is_parent: row.is_parent,
-      is_child: row.is_child,
-      parent_id: row.parent_id,
-    })),
-    deletedImports: [],
+    transactions:
+      known?.transactions ??
+      transactions.map(row => ({
+        id: row.id,
+        account: row.account,
+        date: row.date,
+        amount: row.amount,
+        payee: payeeIn(row.payee),
+        category: categoryIn(row.category),
+        notes: row.notes,
+        cleared: row.cleared,
+        reconciled: row.reconciled,
+        imported_id: row.imported_id,
+        imported_payee: row.imported_payee,
+        transfer_id: row.transfer_id,
+        schedule: scheduleIn(row.schedule),
+        starting_balance_flag: row.starting_balance_flag,
+        sort_order: row.sort_order,
+        is_parent: row.is_parent,
+        is_child: row.is_child,
+        parent_id: row.parent_id,
+      })),
+    deletedImports,
     payees: payees.map(payee => ({
       id: payee.id,
       name: payee.name,
@@ -201,7 +231,9 @@ export async function readActualBudget(engine: Engine): Promise<ActualBudget> {
       description: description ?? null,
       hidden: hidden ?? false,
     })),
-    notes: Object.fromEntries(notes.map(({ id, note }) => [id, note])),
+    notes: Object.fromEntries(
+      notes.filter(({ note }) => note).map(({ id, note }) => [id, note]),
+    ),
     filters: filters
       .map(({ id, name, conditions, conditions_op }) => ({
         id,
@@ -216,8 +248,7 @@ export async function readActualBudget(engine: Engine): Promise<ActualBudget> {
     preferences: read,
     envelopeBudgets: readBudgets(envelopeRows),
     trackingBudgets: readBudgets(trackingRows),
-    // The engine tells what is held month by month, in its own months.
-    heldForNextMonth: {},
+    heldForNextMonth,
   };
   return {
     document,

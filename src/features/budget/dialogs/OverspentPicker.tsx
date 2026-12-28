@@ -8,7 +8,7 @@ import { useOverspent } from '../summary/useOverspent';
 import { useOpener } from './useOpener';
 import { usePlacePicture } from './usePlacePicture';
 
-import { type BudgetMonth, useIsReadOnly } from '@/data';
+import type { BudgetMonth } from '@/data';
 import { Dialog, PickGrid } from '@/design-system';
 
 /** Every overspent category. Pressing one covers it, or opens it where there is nothing to cover with. */
@@ -22,7 +22,6 @@ export function OverspentPicker({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const { month } = budget;
   const overspent = useOverspent(budget);
   const opener = useOpener();
@@ -52,7 +51,7 @@ export function OverspentPicker({
         label={t('Overspent categories')}
         items={items.map(item => ({ ...item, picture: pictureOf(item) }))}
         onPick={categoryId => {
-          if (budget.type === 'envelope' && !isReadOnly) {
+          if (budget.type === 'envelope') {
             openCover({ month, categoryId });
             return;
           }

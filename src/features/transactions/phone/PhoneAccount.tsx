@@ -19,7 +19,7 @@ import { PickedBar } from './PickedBar';
 import { TransactionDays } from './TransactionDays';
 import { UpcomingList } from './UpcomingList';
 
-import { useHasBanks, useIsReadOnly, useRunningBalances } from '@/data';
+import { useHasBanks, useRunningBalances } from '@/data';
 import {
   Card,
   IconButton,
@@ -46,7 +46,6 @@ export function PhoneAccount({
   currentId,
 }: AccountPageProps) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const hasBanks = useHasBanks();
   const names = useRowNames();
   const upcoming = useUpcomingRows(view);
@@ -85,26 +84,22 @@ export function PhoneAccount({
                 <IconButton icon="more" label={t('Options')} look="raised" />
               }
             >
-              {!isReadOnly && (
-                <>
-                  {account && !account.closed && (
-                    <MenuItem onPress={() => openReconcile()}>
-                      {t('Reconcile')}
-                    </MenuItem>
-                  )}
-                  {account ? (
-                    <AccountActionItems account={account} />
-                  ) : (
-                    <MenuItem href={paths.importTransactions()}>
-                      {t('Import a file')}
-                    </MenuItem>
-                  )}
-                  <MenuItem onPress={() => setHasPickingStarted(true)}>
-                    {t('Pick transactions')}
-                  </MenuItem>
-                  <MenuDivider />
-                </>
+              {account && !account.closed && (
+                <MenuItem onPress={() => openReconcile()}>
+                  {t('Reconcile')}
+                </MenuItem>
               )}
+              {account ? (
+                <AccountActionItems account={account} />
+              ) : (
+                <MenuItem href={paths.importTransactions()}>
+                  {t('Import a file')}
+                </MenuItem>
+              )}
+              <MenuItem onPress={() => setHasPickingStarted(true)}>
+                {t('Pick transactions')}
+              </MenuItem>
+              <MenuDivider />
               <ListSettingItems
                 title={title}
                 view={view}

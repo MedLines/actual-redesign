@@ -10,7 +10,6 @@ import type { RowNames } from './transactionCells';
 import { UpcomingMenuItems } from './UpcomingMenuItems';
 import type { UpcomingRow } from './useUpcomingRows';
 
-import { useIsReadOnly } from '@/data';
 import {
   Amount,
   Icon,
@@ -38,7 +37,6 @@ type UpcomingTableRowProps = {
 /** A payment that a schedule will make, above the transactions. */
 export function UpcomingTableRow({ row, names }: UpcomingTableRowProps) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const statusOf = useUpcomingStatus();
   const { account, payee, amount, balance, category, date } = row;
   const status = statusOf(row);
@@ -99,7 +97,6 @@ export function UpcomingTableRow({ row, names }: UpcomingTableRowProps) {
             })}
             category={names.categoryOf(category)}
             picture={names.pictureOf(category)}
-            missingText={names.missingCategory}
           />
         ),
         payment: amountIn(amount <= 0),
@@ -112,7 +109,7 @@ export function UpcomingTableRow({ row, names }: UpcomingTableRowProps) {
             weight="regular"
           />
         ),
-        cleared: !isReadOnly && (
+        cleared: (
           <span className={menuClass}>
             <Menu
               label={payeeName}

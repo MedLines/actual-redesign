@@ -15,7 +15,7 @@ import { TransactionDialog } from './dialog/TransactionDialog';
 
 import type { BudgetSource } from '@/data';
 import { createMemoryStorage, createSampleBudgetSource } from '@/data/sample';
-import { asReadOnly, renderFeature } from '@/testing/renderFeature';
+import { renderFeature } from '@/testing/renderFeature';
 
 const homeBudget = () =>
   createSampleBudgetSource({ budget: 'home', storage: createMemoryStorage() });
@@ -58,21 +58,6 @@ async function choose(
 
 describe('AccountPage', () => {
   afterEach(cleanup);
-
-  it('only shows an account of a budget that cannot be changed', async () => {
-    const source = asReadOnly(homeBudget());
-    showSavings(source);
-    await waitFor(() =>
-      expect(screen.getAllByRole('row').length).toBeGreaterThan(2),
-    );
-    expect(screen.getByRole('button', { name: 'Filter' })).toBeDefined();
-    expect(screen.queryAllByRole('checkbox')).toEqual([]);
-    for (const action of ['Add transaction', 'Reconcile']) {
-      expect(screen.queryByRole('button', { name: action })).toBeNull();
-    }
-    fireEvent.keyDown(document.body, { key: 't' });
-    expect(screen.queryByRole('form')).toBeNull();
-  });
 
   it('adds a transfer to both accounts and changes both', async () => {
     const user = userEvent.setup();

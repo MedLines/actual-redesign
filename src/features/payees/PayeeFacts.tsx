@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { PayeeChanges } from './usePayeeChanges';
 import type { PayeeWithTotals } from './usePayeeTotals';
 
-import { useCategoryGroups, useIsReadOnly, usePreferences } from '@/data';
+import { useCategoryGroups, usePreferences } from '@/data';
 import { FavouriteButton, Facts, Stack, Switch, Text } from '@/design-system';
 
 type PayeeFactsProps = {
@@ -15,11 +15,9 @@ type PayeeFactsProps = {
 
 export function PayeeFacts({ payee, changes, isInPanel }: PayeeFactsProps) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const { data: groups = [] } = useCategoryGroups();
   const { data: preferences } = usePreferences();
   const isLearningOff = preferences?.['learn-categories'] === 'false';
-  const isLearning = payee.learn_categories && !isLearningOff;
   const category = groups
     .flatMap(group => group.categories)
     .find(({ id }) => id === payee.usualCategory);
@@ -50,12 +48,10 @@ export function PayeeFacts({ payee, changes, isInPanel }: PayeeFactsProps) {
           {
             id: 'learning',
             label: t('Remember its category'),
-            value: isReadOnly ? (
-              <Text weight="medium">{isLearning ? t('On') : t('Off')}</Text>
-            ) : (
+            value: (
               <Switch
                 label={t('Remember its category')}
-                isSelected={isLearning}
+                isSelected={payee.learn_categories && !isLearningOff}
                 isDisabled={isLearningOff}
                 onChange={isOn => void changes.setLearning([payee], isOn)}
               />
@@ -66,11 +62,7 @@ export function PayeeFacts({ payee, changes, isInPanel }: PayeeFactsProps) {
                 {
                   id: 'favorite',
                   label: t('Favorite'),
-                  value: isReadOnly ? (
-                    <Text weight="medium">
-                      {payee.favorite ? t('Yes') : t('No')}
-                    </Text>
-                  ) : (
+                  value: (
                     <FavouriteButton
                       name={payee.name}
                       isSelected={payee.favorite}

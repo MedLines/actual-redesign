@@ -94,13 +94,14 @@ const month: EngineBudgetMonth = {
 export function createFakeEngine(names = new Map<string, string>()) {
   const calls: string[] = [];
   let openId: string | null = null;
+  const preferences = [...(tables.preferences ?? [])];
   const engine: Engine = {
     async importBudget(bytes) {
       calls.push('importBudget');
       if (bytes.length === 0) {
         throw new BudgetSourceError('invalid-file', 'Empty');
       }
-      const id = `own-${calls.length}`;
+      const id = `own-${crypto.randomUUID()}`;
       names.set(id, 'Olive Street');
       openId = id;
       return id;
@@ -122,7 +123,10 @@ export function createFakeEngine(names = new Map<string, string>()) {
     },
     getBudgetNames: async () => new Map(names),
     exportBudget: async () => new Uint8Array([1, 2, 3]),
-    readTable: async name => tables[name] ?? [],
+    readTable: async <Name extends keyof EngineTables>(name: Name) => {
+      const rows = name === 'preferences' ? preferences : tables[name];
+      return [...(rows ?? [])] as EngineTables[Name][];
+    },
     getRules: async () => [],
     getTags: async () => [],
     getBudgetMonths: async () => ['2026-12'],
@@ -130,9 +134,17 @@ export function createFakeEngine(names = new Map<string, string>()) {
       if (!openId) throw new Error('DB has been closed');
       return month;
     },
-    async setPreference(id, value) {
-      calls.push(`setPreference ${id} ${value}`);
+    readHeld: async () => ({}),
+    readDeletedImports: async () => [],
+    async setBudgetAmounts(amounts) {
+      for (const { month: of, category: to, amount } of amounts) {
+        calls.push(`setBudgetAmount ${of} ${to} ${amount}`);
+      }
     },
+    send: (async (name: string, args?: object) => {
+      calls.push(name);
+      if (name === 'preferences/save') preferences.push(args as never);
+    }) as Engine['send'],
   };
   return { engine, calls, names };
 }

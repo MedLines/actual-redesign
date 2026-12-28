@@ -105,7 +105,7 @@ export function createLocalBudgetSource({
 
     batchBudgetUpdates: update => store.batch(update),
     today: () => store.today,
-    isReadOnly: () => false,
+    isFromActual: () => false,
     demoServer: () => device.demoServer,
     hasBanks: () =>
       device.openFile !== null && device.isSample(device.openFile),

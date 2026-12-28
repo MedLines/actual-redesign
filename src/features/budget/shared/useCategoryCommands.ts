@@ -2,18 +2,15 @@ import { useTranslation } from 'react-i18next';
 
 import { useWrite } from './useWrite';
 
-import { type CategoryGroup, useBatch, useCategoryActions } from '@/data';
+import { type CategoryGroup, useCategoryActions } from '@/data';
 
 type Named = { id: string; name: string; hidden: boolean };
-type Group = Pick<CategoryGroup, 'id' | 'name'> & {
-  categories: readonly { id: string; name: string }[];
-};
+type Group = Pick<CategoryGroup, 'id' | 'name'>;
 
 /** Hides, sorts and moves categories and groups. Each change can be undone. */
 export function useCategoryCommands() {
   const { t } = useTranslation();
   const actions = useCategoryActions();
-  const { batchBudgetUpdates } = useBatch();
   const write = useWrite();
 
   const visibilityText = ({ name, hidden }: Named) =>
@@ -35,24 +32,11 @@ export function useCategoryCommands() {
         visibilityText(group),
       ),
 
-    sort: (
-      { id, name, categories }: Group,
-      direction: 'ascending' | 'descending',
-    ) => {
-      const sorted = categories.toSorted((a, b) =>
-        a.name.localeCompare(b.name),
-      );
-      if (direction === 'descending') sorted.reverse();
-      return write(
-        () =>
-          batchBudgetUpdates(async () => {
-            for (const category of sorted) {
-              await actions.moveCategory(category.id, id, null);
-            }
-          }),
+    sort: ({ id, name }: Group, direction: 'asc' | 'desc') =>
+      write(
+        () => actions.sortCategories(id, direction),
         t('{{name}} is sorted', { name }),
-      );
-    },
+      ),
 
     /** Puts the category before another, or last when `targetId` is `null`. */
     moveCategory: (

@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
 
 import { SettingsSection } from './SettingsSection';
+import { UpcomingRow } from './UpcomingRow';
 
 import { useCurrentBudget, usePreferences } from '@/data';
 import { SettingRow, Text } from '@/design-system';
 
-/** What a budget is, when none of it can be changed. */
+/** For a budget from Actual, which keeps its name and its type. */
 export function BudgetFactsSection() {
   const { t } = useTranslation();
   const { data: budget } = useCurrentBudget();
@@ -24,6 +25,7 @@ export function BudgetFactsSection() {
             : t('Envelope')}
         </Text>
       </SettingRow>
+      <UpcomingRow />
     </SettingsSection>
   );
 }

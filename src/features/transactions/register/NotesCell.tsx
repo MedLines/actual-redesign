@@ -12,7 +12,7 @@ type NotesCellProps = {
   hueOfTag: (tag: string) => Hue;
   /** Under the payee, where it is less in sight. */
   isSmall?: boolean;
-  onEdit?: () => void;
+  onEdit: () => void;
   /** Shows everything with this tag. */
   onPickTag?: (tag: string) => void;
 };

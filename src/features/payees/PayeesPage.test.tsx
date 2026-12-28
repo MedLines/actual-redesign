@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { PayeesPage } from './PayeesPage';
 
 import { createMemoryStorage, createSampleBudgetSource } from '@/data/sample';
-import { asReadOnly, renderFeature } from '@/testing/renderFeature';
+import { renderFeature } from '@/testing/renderFeature';
 
 const homeBudget = () =>
   createSampleBudgetSource({
@@ -15,16 +15,6 @@ const homeBudget = () =>
 
 describe('PayeesPage', () => {
   afterEach(cleanup);
-
-  it('only shows the payees of a budget that cannot be changed', async () => {
-    renderFeature(<PayeesPage />, '/payees', asReadOnly(homeBudget()));
-    expect(await screen.findByRole('button', { name: 'Lidl' })).toBeDefined();
-    expect(screen.queryAllByRole('checkbox')).toEqual([]);
-    expect(screen.queryByRole('textbox', { name: 'Name' })).toBeNull();
-    for (const action of ['Merge', 'Add a rule', 'Delete']) {
-      expect(screen.queryByRole('button', { name: action })).toBeNull();
-    }
-  });
 
   it('merges two payees into the one that is kept, and takes it back', async () => {
     const user = userEvent.setup();

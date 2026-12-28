@@ -25,9 +25,11 @@ export function FileDialogs() {
   const password = useFormDialog('budget-password');
   const remove = useFormDialog('delete-file');
   const freeName = useFreeName();
-  /** An address can also name one that is only to look at. */
+  /** An address can also name one from Actual, which stays as it came. */
   const canChange = (fileId: string | null) =>
-    files.some(file => fileIdOf(file) === fileId && file.state !== 'read-only');
+    files.some(
+      file => fileIdOf(file) === fileId && file.state !== 'from-actual',
+    );
   const nameOf = (fileId: string | null) =>
     files.find(file => fileIdOf(file) === fileId)?.name ?? '';
   const oldName = nameOf(rename.itemId);

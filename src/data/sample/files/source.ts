@@ -120,8 +120,8 @@ export function createFileSource({
       return file && toBudgetFile(file);
     },
 
-    async isSaved() {
-      return device.storage.isSaved();
+    async getSaveState() {
+      return device.storage.isSaved() ? 'saved' : 'no-room';
     },
 
     async loadBudget(budgetId) {

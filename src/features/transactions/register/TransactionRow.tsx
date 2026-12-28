@@ -16,9 +16,8 @@ import {
 } from '@/design-system';
 
 export type RowActions = {
-  /** Without these the row is only there to read. */
-  onEdit?: (transaction: Transaction, columnId: RegisterColumnId) => void;
-  onToggleCleared?: (transaction: Transaction) => void;
+  onEdit: (transaction: Transaction, columnId: RegisterColumnId) => void;
+  onToggleCleared: (transaction: Transaction) => void;
   onToggleSplit: (id: string) => void;
   onSelect?: (id: string, isSelected: boolean, isRange: boolean) => void;
   onPickTag?: (tag: string) => void;
@@ -54,9 +53,9 @@ export const TransactionRow = memo(function TransactionRow({
 }: TransactionRowProps) {
   const { t } = useTranslation();
   const { id, date, account, is_parent: isSplit } = transaction;
-  const { labelOf, onEdit, onSelect, onPickTag, onToggleCleared } = actions;
-  const edit =
-    onEdit && ((columnId: RegisterColumnId) => onEdit(transaction, columnId));
+  const { labelOf, onSelect, onPickTag } = actions;
+  const edit = (columnId: RegisterColumnId) =>
+    actions.onEdit(transaction, columnId);
   const cells = transactionCells(transaction, {
     names,
     labelOf,
@@ -82,12 +81,12 @@ export const TransactionRow = memo(function TransactionRow({
       cells={{
         ...cells,
         date: (
-          <EditableCell label={dayText} onPress={edit && (() => edit('date'))}>
+          <EditableCell label={dayText} onPress={() => edit('date')}>
             {isDateShown && <Text tone="soft">{names.dayCellText(date)}</Text>}
           </EditableCell>
         ),
         account: (
-          <EditableCell onPress={edit && (() => edit('account'))}>
+          <EditableCell onPress={() => edit('account')}>
             <Text tone="soft">{names.accountOf(account)?.name}</Text>
           </EditableCell>
         ),
@@ -116,7 +115,7 @@ export const TransactionRow = memo(function TransactionRow({
         cleared: (
           <ClearedMark
             state={markOf(transaction)}
-            onPress={onToggleCleared && (() => onToggleCleared(transaction))}
+            onPress={() => actions.onToggleCleared(transaction)}
           />
         ),
       }}

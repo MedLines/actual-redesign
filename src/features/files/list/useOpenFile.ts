@@ -6,6 +6,7 @@ import {
   BudgetSourceError,
   useFileActions,
   usePending,
+  useTakeOver,
 } from '@/data';
 import { toast } from '@/design-system';
 import { paths, useDialog } from '@/navigation';
@@ -15,7 +16,28 @@ export function useOpenFile() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { loadBudget, downloadBudget } = useFileActions();
+  const takeOver = useTakeOver();
   const password = useDialog('budget-password');
+
+  const problem = (name: string) =>
+    toast({
+      kind: 'problem',
+      text: t('{{name}} would not open. Nothing has changed.', { name }),
+    });
+  const moveHere = async (id: string, name: string) => {
+    try {
+      await takeOver(id);
+      void navigate(paths.budget());
+    } catch {
+      toast({
+        kind: 'problem',
+        text: t(
+          'The tab with {{name}} did not answer. Close that tab, then open it here.',
+          { name },
+        ),
+      });
+    }
+  };
 
   return usePending(async ({ id, cloudFileId, name }: BudgetFile) => {
     try {
@@ -30,10 +52,20 @@ export function useOpenFile() {
         password.open(cloudFileId);
         return;
       }
-      toast({
-        kind: 'problem',
-        text: t('{{name}} would not open. Nothing has changed.', { name }),
-      });
+      const isElsewhere =
+        error instanceof BudgetSourceError && error.code === 'budget-in-use';
+      if (isElsewhere && id) {
+        toast({
+          kind: 'problem',
+          text: t('{{name}} is open in another tab.', { name }),
+          action: {
+            label: t('Use it here'),
+            onPress: () => void moveHere(id, name),
+          },
+        });
+        return;
+      }
+      problem(name);
     }
   });
 }

@@ -93,7 +93,7 @@ export type DevicePreferences = {
   'schedules.showCompleted': boolean;
   'schedules.sort': string | null;
   /** The words about a budget from Actual that cannot be changed here. */
-  'ui.readOnlyBannerClosed': boolean;
+  'ui.fromActualBannerClosed': boolean;
   'tour.introSeen': boolean;
   /** The note about who designed this app. Not in Actual. */
   'ui.designerNoteSeen': boolean;

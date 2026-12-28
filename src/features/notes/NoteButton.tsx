@@ -2,8 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useNoteTip } from './useNoteTip';
 
-import { useIsReadOnly } from '@/data';
-import { IconButton, Markdown, Popover } from '@/design-system';
+import { IconButton, Markdown } from '@/design-system';
 import { useDialog } from '@/navigation';
 
 type NoteButtonProps = {
@@ -14,26 +13,12 @@ type NoteButtonProps = {
   canAdd?: boolean;
 };
 
-/** Shows the note when you point at it, and opens it when you press it: to write, or only to read. */
+/** Shows the note when you point at it, and opens it when you press it. */
 export function NoteButton({ noteId, name, canAdd = false }: NoteButtonProps) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const note = useNoteTip(noteId);
   const { open } = useDialog('note');
-  if (!note && (!canAdd || isReadOnly)) return null;
-  if (note && isReadOnly) {
-    const title = t('Note for {{name}}', { name });
-    return (
-      <Popover
-        title={title}
-        trigger={
-          <IconButton icon="note" label={title} size="small" look="quiet" />
-        }
-      >
-        <Markdown>{note}</Markdown>
-      </Popover>
-    );
-  }
+  if (!note && !canAdd) return null;
   return (
     <IconButton
       icon="note"

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { useHasBanks, useIsReadOnly } from '@/data';
+import { useHasBanks } from '@/data';
 
 type ShortcutSection = {
   title: string;
@@ -11,7 +11,6 @@ type ShortcutSection = {
 /** Every shortcut, in the columns of the list. */
 export function useShortcutList(): ShortcutSection[][] {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const hasBanks = useHasBanks();
   const anywhere = {
     title: t('Anywhere'),
@@ -64,28 +63,5 @@ export function useShortcutList(): ShortcutSection[][] {
       [t('Delete'), 'D'],
     ],
   } as const;
-  if (isReadOnly) {
-    // The rest changes the budget.
-    return [
-      [
-        {
-          ...anywhere,
-          shortcuts: [
-            [t('Search everything'), 'Ctrl K'],
-            [t('Open another budget'), 'Ctrl O'],
-            [t('Hide or show amounts'), 'H'],
-            [t('Close'), 'Esc'],
-          ],
-        },
-      ],
-      [budget],
-      [
-        {
-          ...accounts,
-          shortcuts: [[t('Filter'), 'F']],
-        },
-      ],
-    ];
-  }
   return [[anywhere], [budget, accounts], [ticked]];
 }

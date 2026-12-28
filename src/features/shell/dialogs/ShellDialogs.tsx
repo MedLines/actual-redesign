@@ -1,5 +1,6 @@
+import { ExportDialog } from '../fromActual/ExportDialog';
+import { LeftToActual } from '../fromActual/LeftToActual';
 import { TourDialog } from '../help/TourDialog';
-import { ReadOnlyGuard } from '../readOnly/ReadOnlyGuard';
 import { SearchDialog } from '../search/SearchDialog';
 import { ShortcutsDialog } from '../shortcuts/ShortcutsDialog';
 
@@ -25,7 +26,7 @@ const loadScheduleDialog = async () =>
 export function ShellDialogs() {
   return (
     <>
-      <ReadOnlyGuard />
+      <LeftToActual />
       <TransactionDialog />
       <CategorizeDialog />
       <AccountDialogs />
@@ -35,6 +36,7 @@ export function ShellDialogs() {
       <AddAccountDialog />
       <AccountGroupNameDialog />
       <RenameBudgetDialog />
+      <ExportDialog />
       <SearchDialog />
       <ShortcutsDialog />
       <SyncDialogs />

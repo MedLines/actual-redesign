@@ -1,6 +1,7 @@
-import type { setPreference } from '@actual-app/api';
+import type * as ActualApi from '@actual-app/api';
 
 import { BudgetSourceError } from '../BudgetSourceError';
+import type { DeletedImport } from '../sample/document';
 
 import type {
   EngineBudgetMonth,
@@ -8,6 +9,15 @@ import type {
   EngineTables,
   EngineTag,
 } from './engineTypes';
+
+/** Asks Actual's own code by the name of what it can do. */
+export type Send = Awaited<ReturnType<typeof ActualApi.init>>['send'];
+
+export type BudgetedAmount = {
+  month: string;
+  category: string;
+  amount: number;
+};
 
 /** What is asked of Actual's own code, `@actual-app/api`. */
 export interface Engine {
@@ -28,7 +38,13 @@ export interface Engine {
   getTags(): Promise<EngineTag[]>;
   getBudgetMonths(): Promise<string[]>;
   getBudgetMonth(month: string): Promise<EngineBudgetMonth>;
-  setPreference(id: string, value: string | undefined): Promise<void>;
+  /** What is held by hand for the month after each of these. */
+  readHeld(months: readonly string[]): Promise<Record<string, number>>;
+  /** What was imported and then deleted, so it does not come in again. */
+  readDeletedImports(): Promise<DeletedImport[]>;
+  /** Sets many amounts at once. Actual keeps no step to undo for them. */
+  setBudgetAmounts(amounts: readonly BudgetedAmount[]): Promise<void>;
+  send: Send;
 }
 
 const refusedFiles = [
@@ -50,14 +66,14 @@ function importProblem(error: unknown): unknown {
     : error;
 }
 
-/** The engine only takes the names it knows, and our screens have a few of their own. */
-type SyncedId = Parameters<typeof setPreference>[0];
+type Api = typeof ActualApi;
 
-async function startEngine(): Promise<Engine> {
-  // Several megabytes, so only someone with a budget of their own gets them.
-  const api = await import('@actual-app/api');
-  const { send } = await api.init({ dataDir: '/documents' });
+/** Where a month keeps what is held for the next one. */
+const HELD_CELL = '!buffered';
+
+export function createEngine(api: Api, send: Send): Engine {
   return {
+    send,
     async importBudget(bytes, filename) {
       try {
         const options = { type: 'actual', filename } as const;
@@ -104,10 +120,39 @@ async function startEngine(): Promise<Engine> {
     async getBudgetMonth(month) {
       return (await api.getBudgetMonth(month)) as EngineBudgetMonth;
     },
-    async setPreference(id, value) {
-      await api.setPreference(id as SyncedId, value);
+    async readHeld(months) {
+      const held: Record<string, number> = {};
+      for (const month of months) {
+        const cells = await send('envelope-budget-month', { month });
+        const cell = cells.find(({ name }) => name.endsWith(HELD_CELL));
+        if (cell?.value) held[month] = Number(cell.value);
+      }
+      return held;
+    },
+    async readDeletedImports() {
+      const query = api
+        .q('transactions')
+        .filter({ tombstone: true, imported_id: { $ne: null } })
+        .withDead()
+        .options({ splits: 'all' })
+        .select(['account', 'imported_id']);
+      return ((await api.runQuery(query)) as { data: DeletedImport[] }).data;
+    },
+    async setBudgetAmounts(amounts) {
+      await api.batchBudgetUpdates(async () => {
+        for (const { month, category, amount } of amounts) {
+          await api.setBudgetAmount(month, category, amount);
+        }
+      });
     },
   };
+}
+
+async function startEngine(): Promise<Engine> {
+  // Several megabytes, so only someone with a budget of their own gets them.
+  const api = await import('@actual-app/api');
+  const { send } = await api.init({ dataDir: '/documents' });
+  return createEngine(api, send);
 }
 
 let running: Promise<Engine> | null = null;

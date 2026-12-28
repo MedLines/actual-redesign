@@ -23,6 +23,7 @@ export {
 } from './transactionsPath';
 export { type CategoryPicture, useCategoryPicture } from './useCategoryPicture';
 export { useDayCellText, useDayText } from './useDayText';
+export { useExportBudget } from './useExportBudget';
 export { useLastItem } from './useLastItem';
 export { useSampleValue } from './useSampleValue';
 export { useUndoToast } from './useUndoToast';

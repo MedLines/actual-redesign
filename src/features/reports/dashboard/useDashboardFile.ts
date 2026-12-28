@@ -64,22 +64,25 @@ export function useDashboardFile(
   };
 
   const replaceCards = async (cards: readonly ImportedWidget[]) => {
-    for (const { id } of widgets) await removeDashboardWidget(id);
+    // The reports come first, as one that is refused leaves the cards alone.
     const takenNames: string[] = [];
+    const added: NewDashboardWidget[] = [];
     for (const card of cards) {
       if (card.kind === 'card') {
-        await addDashboardWidget(card.widget);
+        added.push(card.widget);
         continue;
       }
       const { id, name } = await saveReport(card, takenNames);
       takenNames.push(name);
-      await addDashboardWidget({
+      added.push({
         ...card.place,
         type: 'custom-report',
         dashboard_page_id: page.id,
         meta: { id },
       } as NewDashboardWidget);
     }
+    for (const { id } of widgets) await removeDashboardWidget(id);
+    for (const widget of added) await addDashboardWidget(widget);
   };
 
   return {
@@ -109,7 +112,7 @@ export function useDashboardFile(
       } catch {
         toast({
           kind: 'problem',
-          text: t('The cards could not be imported. Nothing has changed.'),
+          text: t('The cards could not be imported. Try again.'),
         });
       }
     },

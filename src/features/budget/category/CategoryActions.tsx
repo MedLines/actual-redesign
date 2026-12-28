@@ -5,7 +5,7 @@ import { budgetDialogs } from '../shared/budgetDialogs';
 import type { CategoryMonth } from '../shared/budgetMonth';
 import { useCategoryCommands } from '../shared/useCategoryCommands';
 
-import { useCategoryGroups, useIsReadOnly } from '@/data';
+import { useCategoryGroups } from '@/data';
 import { useDialog } from '@/navigation';
 
 /** Renames, hides or deletes the category. */
@@ -17,7 +17,6 @@ export function CategoryActions({
   label: string;
 }) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const rename = useDialog(budgetDialogs.rename);
   const remove = useDialog(budgetDialogs.remove);
   const moveToGroup = useDialog(budgetDialogs.moveToGroup);
@@ -26,7 +25,6 @@ export function CategoryActions({
     groups.filter(({ is_income }) => is_income === category.is_income).length >
     1;
   const { toggleCategory } = useCategoryCommands();
-  if (isReadOnly) return null;
   return (
     <ActionMenu
       label={label}

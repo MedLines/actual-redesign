@@ -7,12 +7,7 @@ import { onlyWithBanks } from '../sidebar/useSidebarPages';
 
 import type { SearchEntry } from './searchTypes';
 
-import {
-  useCustomReports,
-  useDashboardPages,
-  useHasBanks,
-  useIsReadOnly,
-} from '@/data';
+import { useCustomReports, useDashboardPages, useHasBanks } from '@/data';
 import { paths } from '@/navigation';
 
 /** Every page, dashboard and saved report. */
@@ -20,7 +15,6 @@ export function usePlaceEntries() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const names = usePageNames();
-  const isReadOnly = useIsReadOnly();
   const hasBanks = useHasBanks();
   const { data: dashboards = [] } = useDashboardPages();
   const { data: reports = [] } = useCustomReports();
@@ -43,9 +37,7 @@ export function usePlaceEntries() {
     place(paths.account('onbudget'), t('On budget'), 'bank-columns'),
     place(paths.account('offbudget'), t('Off budget'), 'bank-columns'),
     place(paths.account('uncategorized'), t('Uncategorized'), 'bank-columns'),
-    ...(isReadOnly
-      ? []
-      : [place(paths.importTransactions(), t('Import'), 'file-up')]),
+    place(paths.importTransactions(), t('Import'), 'file-up'),
   ];
   const saved = [
     ...dashboards.map(({ id, name }) =>

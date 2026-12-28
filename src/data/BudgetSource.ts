@@ -84,10 +84,10 @@ export interface BudgetSource
   /** The day the budget is read on, which decides what is due or upcoming. */
   today(): string;
   /**
-   * Whether the open budget is only there to look at, as one that came out of
-   * Actual is. Then every write to it is refused with `read-only`.
+   * Whether the open budget came out of Actual. It is changed with Actual's own
+   * code, and what needs a server is refused with `not-supported`.
    */
-  isReadOnly(): boolean;
+  isFromActual(): boolean;
   /**
    * The address of the server when it is made up, as the one of the sample is:
    * nothing is sent to it, and no bank or key behind it is real. `null` when
@@ -105,6 +105,12 @@ export interface BudgetSource
   resetSample?(): Promise<void>;
   /** Leaves a budget from Actual for the sample as it was. Only where there is one. */
   returnToSample?(): Promise<void>;
+  /**
+   * Opens a budget from Actual here that another tab has open, or the one that
+   * this tab would show. The other tab saves its last change and lets go.
+   * Refused with `tab-not-answering` when it does not.
+   */
+  takeOverBudget?(budgetId?: string): Promise<void>;
   getUndoState(): Promise<UndoState>;
   undo(): Promise<void>;
   redo(): Promise<void>;

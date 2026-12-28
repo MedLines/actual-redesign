@@ -2,7 +2,12 @@ import { useTranslation } from 'react-i18next';
 
 import { useConditionText } from './useConditionText';
 
-import { type FilterConditions, useFilterActions, useFilters } from '@/data';
+import {
+  type FilterConditions,
+  type TransactionFilter,
+  useFilterActions,
+  useFilters,
+} from '@/data';
 import { Button, Menu, MenuDivider, MenuItem } from '@/design-system';
 import { NameDialog, useUndoToast } from '@/features/shared';
 import { useAfterClose, useFormDialog } from '@/navigation';
@@ -41,16 +46,28 @@ export function SavedFilterActions({
   const save = async (name: string) => {
     if (isRenaming) {
       await updateFilter(saved.id, { name });
-      showUndoToast(t('The filter is now called {{name}}', { name }));
+      showUndoToast(t('The filter is now called {{name}}', { name }), () =>
+        updateFilter(saved.id, { name: saved.name }),
+      );
       return;
     }
     const id = await createFilter({ name, ...value });
     afterClose(() => onSavedIdChange(id));
-    showUndoToast(t('{{name}} is saved under Filter', { name }));
+    showUndoToast(t('{{name}} is saved under Filter', { name }), async () => {
+      onSavedIdChange(null);
+      await deleteFilter(id);
+    });
   };
-  const update = async (id: string, name: string) => {
+  const update = async ({
+    id,
+    name,
+    conditions,
+    conditionsOp,
+  }: TransactionFilter) => {
     await updateFilter(id, value);
-    showUndoToast(t('{{name}} is updated', { name }));
+    showUndoToast(t('{{name}} is updated', { name }), () =>
+      updateFilter(id, { conditions, conditionsOp }),
+    );
   };
   const remove = async (id: string, name: string) => {
     onSavedIdChange(null);
@@ -76,7 +93,7 @@ export function SavedFilterActions({
         >
           {isChanged && (
             <>
-              <MenuItem onPress={() => void update(saved.id, saved.name)}>
+              <MenuItem onPress={() => void update(saved)}>
                 {t('Update')}
               </MenuItem>
               <MenuItem onPress={() => onChange(saved)}>

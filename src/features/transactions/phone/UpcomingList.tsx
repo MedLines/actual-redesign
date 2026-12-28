@@ -8,7 +8,6 @@ import { useUpcomingStatus } from '../shared/useUpcomingStatus';
 
 import { UpcomingSheet } from './UpcomingSheet';
 
-import { useIsReadOnly } from '@/data';
 import { Badge, CategoryIcon, Icon, ItemList, ListItem } from '@/design-system';
 
 type UpcomingListProps = {
@@ -19,7 +18,6 @@ type UpcomingListProps = {
 /** What the schedules still bring. What waits is in sight, the rest opens with a press. */
 export function UpcomingList({ rows, names }: UpcomingListProps) {
   const { t } = useTranslation();
-  const isReadOnly = useIsReadOnly();
   const statusOf = useUpcomingStatus();
   const [areAllShown, setAreAllShown] = useState(false);
   const [sheet, setSheet] = useState<{ row: UpcomingRow; isOpen: boolean }>();
@@ -49,9 +47,7 @@ export function UpcomingList({ rows, names }: UpcomingListProps) {
               state={
                 row.status !== 'upcoming' && <Badge hue={hue}>{text}</Badge>
               }
-              onPress={
-                isReadOnly ? undefined : () => setSheet({ row, isOpen: true })
-              }
+              onPress={() => setSheet({ row, isOpen: true })}
             />
           );
         })}

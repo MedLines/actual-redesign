@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 
+import { useOpenSample } from '../fromActual/useOpenSample';
 import { communityLink, documentationLink } from '../help/helpLinks';
-import { useReadOnlyExits } from '../readOnly/useReadOnlyExits';
 
 import {
   useDevicePreferences,
-  useIsReadOnly,
+  useIsFromActual,
   usePreferenceActions,
 } from '@/data';
 import { MenuDivider, MenuItem, MenuSection } from '@/design-system';
@@ -21,18 +21,19 @@ export function BudgetMenuItems() {
   const tour = useDialog('tour');
   const { data: preferences } = useDevicePreferences();
   const { setDevicePreferences } = usePreferenceActions();
-  const isReadOnly = useIsReadOnly();
-  const { openSample, removeBudget } = useReadOnlyExits();
+  const isFromActual = useIsFromActual();
+  const openSample = useOpenSample();
+  const exporting = useDialog('export-budget');
   const isNarrow = preferences?.sidebarCollapsed ?? false;
   return (
     <>
-      {isReadOnly ? (
+      {isFromActual ? (
         <>
+          <MenuItem icon="file-up" onPress={() => exporting.open()}>
+            {t('Export to Actual')}
+          </MenuItem>
           <MenuItem icon="undo" onPress={() => void openSample()}>
             {t('Back to the sample')}
-          </MenuItem>
-          <MenuItem icon="trash" onPress={() => void removeBudget()}>
-            {t('Remove from this browser')}
           </MenuItem>
         </>
       ) : (
@@ -69,12 +70,9 @@ export function BudgetMenuItems() {
         <MenuItem icon="keyboard" keys="?" onPress={() => shortcuts.open()}>
           {t('Keyboard shortcuts')}
         </MenuItem>
-        {/* Its steps are about changing the budget. */}
-        {!isReadOnly && (
-          <MenuItem icon="help" onPress={() => tour.open()}>
-            {t('Take a tour')}
-          </MenuItem>
-        )}
+        <MenuItem icon="help" onPress={() => tour.open()}>
+          {t('Take a tour')}
+        </MenuItem>
         <MenuItem icon="note" href={documentationLink(pathname)} isExternal>
           {t('Documentation')}
         </MenuItem>

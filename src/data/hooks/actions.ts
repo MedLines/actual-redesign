@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 
 import { useMutation } from '@tanstack/react-query';
 
@@ -7,7 +7,7 @@ import type { ImportFile, UndoState } from '../types';
 
 import {
   useBudgetSource,
-  useIsReadOnly,
+  useIsFromActual,
   useSourceQuery,
 } from './BudgetSourceContext';
 
@@ -77,6 +77,7 @@ export const useCategoryActions = createActionsHook([
   'deleteCategory',
   'mustTransferCategories',
   'moveCategory',
+  'sortCategories',
 ]);
 
 export const useTransactionActions = createActionsHook([
@@ -208,8 +209,14 @@ export function useSampleReset(): (() => Promise<void>) | null {
 /** Goes back to the sample, `null` unless a budget from Actual is open. */
 export function useReturnToSample(): (() => Promise<void>) | null {
   const { source } = useBudgetSource();
-  const isReadOnly = useIsReadOnly();
-  return isReadOnly ? (source.returnToSample ?? null) : null;
+  const isFromActual = useIsFromActual();
+  return isFromActual ? (source.returnToSample ?? null) : null;
+}
+
+/** Moves a budget here from the tab that has it open. */
+export function useTakeOver(): (budgetId?: string) => Promise<void> {
+  const { source } = useBudgetSource();
+  return async budgetId => source.takeOverBudget?.(budgetId);
 }
 
 /** Gives a file to try the import with, `null` when the budgets are real. */
@@ -217,8 +224,8 @@ export function useSampleImportFile():
   | ((accountId: string | null) => Promise<ImportFile>)
   | null {
   const { source } = useBudgetSource();
-  const isReadOnly = useIsReadOnly();
-  return isReadOnly ? null : (source.getSampleImportFile ?? null);
+  const isFromActual = useIsFromActual();
+  return isFromActual ? null : (source.getSampleImportFile ?? null);
 }
 
 /** Runs several writes as one change, with one step to undo them all. */
@@ -245,10 +252,16 @@ export function usePending<Args extends unknown[], Result>(
 
 const nothingToUndo: UndoState = { canUndo: false, canRedo: false };
 
-/** Takes back the last change. For a part that does not show whether there is one. */
-export function useUndoAction(): () => Promise<void> {
+/** Takes back the last change. For a part that asks only once whether there is one. */
+export function useUndoAction() {
   const { source } = useBudgetSource();
-  return useCallback(() => source.undo(), [source]);
+  return useMemo(
+    () => ({
+      undo: () => source.undo(),
+      canUndo: async () => (await source.getUndoState()).canUndo,
+    }),
+    [source],
+  );
 }
 
 export function useUndo() {
