@@ -4,7 +4,7 @@ import { FileMenu } from './FileMenu';
 import { useFileState } from './useFileState';
 import { useOpenFile } from './useOpenFile';
 
-import { type BudgetFile, useBudgetFiles } from '@/data';
+import type { BudgetFile } from '@/data';
 import {
   CategoryIcon,
   type Hue,
@@ -23,11 +23,6 @@ type FileRowProps = {
 export function FileRow({ file, hue, isOpen }: FileRowProps) {
   const { t } = useTranslation();
   const { icon, words } = useFileState()(file.state);
-  const { data: files = [] } = useBudgetFiles();
-  // Beside a budget of your own it has to be clear which ones are not.
-  const isMarkedSample =
-    file.state !== 'read-only' &&
-    files.some(({ state }) => state === 'read-only');
   const { run: open, isPending } = useOpenFile();
   const openLabel = isPending ? t('Opening…') : isOpen ? t('Open now') : null;
   return (
@@ -40,7 +35,7 @@ export function FileRow({ file, hue, isOpen }: FileRowProps) {
         </Text>
       }
       detail={
-        isMarkedSample ? (
+        file.isSample ? (
           t('Sample')
         ) : (
           <Inline gap={16}>

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { BudgetSourceError, usePending } from '@/data';
 import { Button, Dialog, PasswordField } from '@/design-system';
+import { useSampleValue } from '@/features/shared';
 
 type PasswordDialogProps = {
   title: string;
@@ -26,7 +27,8 @@ export function PasswordDialog({
   onClose,
 }: PasswordDialogProps) {
   const { t } = useTranslation();
-  const [password, setPassword] = useState('');
+  const sample = useSampleValue('password');
+  const [password, setPassword] = useState(sample ?? '');
   const send = usePending(onSubmit);
 
   const submit = async () => {
@@ -73,6 +75,7 @@ export function PasswordDialog({
       <PasswordField
         label={t('Password')}
         value={password}
+        isDisabled={sample !== null}
         onChange={value => {
           send.reset();
           setPassword(value);

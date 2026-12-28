@@ -1,5 +1,6 @@
 import { BudgetSourceError } from '../../BudgetSourceError';
-import type { BudgetFile, SyncProblemType } from '../../types';
+import type { Backup, BudgetFile, SyncProblemType } from '../../types';
+import { withoutBanks } from '../banks/withoutBanks';
 import type { BudgetDocument } from '../document';
 import type { DocumentStore } from '../DocumentStore';
 import { settleSchedules } from '../schedules/settleSchedules';
@@ -7,11 +8,13 @@ import type { SampleStorage } from '../storage';
 
 import { readStoredDocument, writeStoredDocument } from './storedDocument';
 
-export type DeviceFile = Omit<BudgetFile, 'state'> & {
+export type DeviceFile = Omit<BudgetFile, 'state' | 'isSample'> & {
   /** The server the file was put on. */
   serverUrl: string | null;
   lastSyncedAt: number | null;
   syncProblem: SyncProblemType | null;
+  /** The day the budget is always read on. Missing for the real one. */
+  readOn?: string;
 };
 
 type DeviceServer = {
@@ -31,6 +34,8 @@ type DeviceState = {
 
 export type DeviceSeed = {
   state: DeviceState;
+  /** The only server there is, and it is made up. */
+  serverUrl: string;
   /**
    * What a file of the seed holds until it is changed, by id or by id on the
    * server. `null` for any other file.
@@ -38,9 +43,22 @@ export type DeviceSeed = {
   documentOf: (id: string) => BudgetDocument | null;
 };
 
+/** What a file has that is only on this device. */
+export const notOnServer = {
+  cloudFileId: null,
+  groupId: null,
+  encryptKeyId: null,
+  hasKey: false,
+  serverUrl: null,
+  lastSyncedAt: null,
+  syncProblem: null,
+} satisfies Partial<DeviceFile>;
+
 const STATE = 'device-state';
 const onDevice = (id: string) => `budget-${id}`;
 const onServer = (cloudFileId: string) => `server-${cloudFileId}`;
+export const backupList = (id: string) => `backups-${id}`;
+export const backupContents = (backupId: string) => `backup-${backupId}`;
 
 /**
  * The budget files on this device and on a pretend server. The server's copy is
@@ -49,18 +67,51 @@ const onServer = (cloudFileId: string) => `server-${cloudFileId}`;
 export class Device {
   readonly storage: SampleStorage;
   readonly #seed: DeviceSeed;
+  readonly #today: string;
   #state: DeviceState;
 
-  constructor(storage: SampleStorage, seed: DeviceSeed) {
+  /** `today` is the real day. */
+  constructor(storage: SampleStorage, seed: DeviceSeed, today: string) {
     this.storage = storage;
     this.#seed = seed;
+    this.#today = today;
     this.#state = this.#readState();
   }
 
-  /** Goes back to how the device was before anything changed. */
+  /** Goes back to how the sample was. Budgets that someone made here stay. */
   reset(): void {
-    this.storage.clear();
-    this.#state = this.#seed.state;
+    const own = this.files.filter(file => !this.isSample(file));
+    const kept = new Set(
+      own.flatMap(({ id }) => {
+        if (!id) return [];
+        const backups = this.storage.read<Backup[]>(backupList(id)) ?? [];
+        return [
+          onDevice(id),
+          backupList(id),
+          ...backups.map(backup => backupContents(backup.id)),
+        ];
+      }),
+    );
+    this.storage.clear(name => kept.has(name));
+    const { state } = this.#seed;
+    this.#state = state;
+    if (own.length > 0) {
+      this.#save({ ...state, files: [...state.files, ...own] });
+    }
+  }
+
+  /** A copy of the sample is not one. It belongs to who made it. */
+  isSample(file: DeviceFile): boolean {
+    return this.#seedFileOf(file) !== undefined;
+  }
+
+  get demoServer(): string {
+    return this.#seed.serverUrl;
+  }
+
+  /** The real day, on which a budget that someone made here is read. */
+  get today(): string {
+    return this.#today;
   }
 
   get server(): DeviceServer | null {
@@ -198,8 +249,11 @@ export class Device {
     if (!file.id) return;
     const document = this.readDocument(file.id);
     this.setOpenFile(file.id);
+    const today = file.readOn ?? this.#today;
     // Schedules may have come due since the budget was last open.
-    store.replace(settleSchedules(document, store.today));
+    const settled = settleSchedules(document, today);
+    // A copy of the sample came with its banks, and they are made up.
+    store.replace(this.isSample(file) ? settled : withoutBanks(settled), today);
   }
 
   /**
@@ -217,7 +271,29 @@ export class Device {
   }
 
   #readState(): DeviceState {
-    return this.storage.read<DeviceState>(STATE) ?? this.#seed.state;
+    const stored = this.storage.read<DeviceState>(STATE);
+    if (!stored) return this.#seed.state;
+    const { server } = stored;
+    // An earlier version kept the address someone typed, and put budgets made here on the made-up server.
+    return {
+      ...stored,
+      files: stored.files.map(file => {
+        const seedFile = this.#seedFileOf(file);
+        return seedFile
+          ? { ...file, readOn: seedFile.readOn }
+          : { ...file, ...notOnServer };
+      }),
+      server: server && { ...server, url: this.#seed.serverUrl },
+    };
+  }
+
+  /** The file of the sample that this one was. A budget made here was none. */
+  #seedFileOf({ id, cloudFileId }: DeviceFile): DeviceFile | undefined {
+    return this.#seed.state.files.find(
+      file =>
+        (id !== null && file.id === id) ||
+        (cloudFileId !== null && file.cloudFileId === cloudFileId),
+    );
   }
 
   #seedOf(id: string): BudgetDocument {

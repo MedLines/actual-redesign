@@ -7,6 +7,7 @@ import { ActionRow } from '../ActionRow';
 import {
   BudgetSourceError,
   type ServerStatus,
+  useDemoServer,
   usePending,
   useServerActions,
 } from '@/data';
@@ -19,7 +20,8 @@ export function ServerForm({ server }: { server: ServerStatus }) {
   const navigate = useNavigate();
   const { setServer } = useServerActions();
   const hasServer = server.state !== 'none';
-  const [url, setUrl] = useState(hasServer ? server.url : '');
+  const demoServer = useDemoServer();
+  const [url, setUrl] = useState(hasServer ? server.url : (demoServer ?? ''));
   const connect = usePending(async (address: string) => {
     await setServer(address);
     void navigate(paths.login());
@@ -49,18 +51,21 @@ export function ServerForm({ server }: { server: ServerStatus }) {
     >
       <Stack gap={40}>
         <Stack gap={16}>
-          <Text as="p" tone="mid">
-            {hasServer
-              ? t('Connecting to another server signs you out of this one.')
-              : t(
-                  'A server keeps your budgets in sync between devices. You run it yourself.',
-                )}
-          </Text>
+          {!(hasServer && demoServer !== null) && (
+            <Text as="p" tone="mid">
+              {hasServer
+                ? t('Connecting to another server signs you out of this one.')
+                : t(
+                    'A server keeps your budgets in sync between devices. You run it yourself.',
+                  )}
+            </Text>
+          )}
           <TextField
             type="url"
             label={t('Server address')}
             placeholder={t('https://example.com')}
             value={url}
+            isDisabled={demoServer !== null}
             onChange={value => {
               connect.reset();
               setUrl(value);
@@ -85,9 +90,11 @@ export function ServerForm({ server }: { server: ServerStatus }) {
             </Button>
           ) : (
             <>
-              <Button onPress={() => setUrl(window.location.origin)}>
-                {t('Use the current domain')}
-              </Button>
+              {demoServer === null && (
+                <Button onPress={() => setUrl(window.location.origin)}>
+                  {t('Use the current domain')}
+                </Button>
+              )}
               <Button href={paths.files()}>{t('Use without a server')}</Button>
             </>
           )}

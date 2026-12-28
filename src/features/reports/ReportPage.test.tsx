@@ -75,6 +75,22 @@ describe('ReportPage', () => {
     expect(await screen.findByText('Net, 3 months')).toBeTruthy();
   });
 
+  it('names the days that a sliding window covers now', async () => {
+    const settings = JSON.stringify({
+      timeFrame: {
+        start: '2024-01-01',
+        end: '2024-01-31',
+        mode: 'sliding-window',
+      },
+    });
+    renderFeature(
+      testReports().page,
+      `/reports/view/cash-flow?settings=${encodeURIComponent(settings)}`,
+      homeBudget(),
+    );
+    await screen.findByText('Net, Nov 26 to Dec 26');
+  });
+
   it('changes the card when it is opened from a dashboard', async () => {
     const user = userEvent.setup();
     const source = homeBudget();

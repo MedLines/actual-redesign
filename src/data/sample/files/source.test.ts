@@ -50,6 +50,87 @@ describe('budget files', () => {
     expect((await source.getUndoState()).canUndo).toBe(false);
   });
 
+  it('keeps the budgets that someone made when the sample starts again', async () => {
+    const source = open();
+    const id = await source.createBudget({ name: 'Ours' });
+    await source.setPreference('numberFormat', 'space-comma');
+    await source.createBackup();
+    await source.resetSample?.();
+    expect((await source.getCurrentBudget())?.name).toBe('Home');
+    expect(await source.getBackups(id)).toHaveLength(1);
+    await source.loadBudget(id);
+    expect((await source.getPreferences()).numberFormat).toBe('space-comma');
+  });
+
+  it('never puts a budget that someone made on the made-up server', async () => {
+    const source = open();
+    await source.createBudget({ name: 'Ours' });
+    expect(await source.getCurrentBudget()).toMatchObject({
+      state: 'local',
+      isSample: false,
+    });
+    expect((await source.getSyncStatus()).state).toBe('local');
+  });
+
+  it('reads a budget that someone made on the real day, and the sample on its own', async () => {
+    const storage = createMemoryStorage();
+    const source = open({ storage, today: '2027-03-04' });
+    expect(source.today()).toBe('2026-12-26');
+    await source.createBudget({ name: 'Ours' });
+    expect(source.today()).toBe('2027-03-04');
+    expect(await source.getBudgetMonths()).toContain('2027-03');
+
+    const later = open({ storage, today: '2027-04-01' });
+    expect(later.today()).toBe('2027-04-01');
+    await later.duplicateBudget('open-budget', 'Home copy');
+    await later.loadBudget('open-budget');
+    expect(later.today()).toBe('2026-12-26');
+  });
+
+  it('leaves the made-up banks out of a copy of the sample', async () => {
+    const source = open();
+    const linked = async () =>
+      (await source.getAccounts()).filter(
+        ({ account_sync_source, bank_sync_status }) =>
+          account_sync_source !== null || bank_sync_status !== null,
+      );
+    expect(source.hasBanks()).toBe(true);
+    expect(await linked()).not.toHaveLength(0);
+
+    const copy = await source.duplicateBudget('open-budget', 'Home copy');
+    await source.loadBudget(copy);
+    expect(source.hasBanks()).toBe(false);
+    expect(await linked()).toHaveLength(0);
+
+    await source.loadBudget('open-budget');
+    expect(await linked()).not.toHaveLength(0);
+  });
+
+  it('takes back what an earlier version kept of a server', async () => {
+    const storage = createMemoryStorage();
+    const before = open({ storage });
+    await before.createBudget({ name: 'Ours' });
+    const state = storage.read<{ files: object[]; server: object }>(
+      'device-state',
+    );
+    storage.write('device-state', {
+      ...state,
+      files: state?.files.map(file =>
+        'readOn' in file && file.readOn
+          ? { ...file, readOn: undefined }
+          : { ...file, cloudFileId: 'ours', serverUrl: 'https://real.example' },
+      ),
+      server: { ...state?.server, url: 'https://real.example' },
+    });
+    const after = open({ storage });
+    expect((await after.getCurrentBudget())?.state).toBe('local');
+    expect(await after.getServerStatus()).toMatchObject({
+      url: 'https://budget.home.example',
+    });
+    await after.loadBudget('open-budget');
+    expect(after.today()).toBe('2026-12-26');
+  });
+
   it('works in memory when the browser refuses to store', async () => {
     const storage = createBrowserStorage('test', () => {
       throw new DOMException('Full', 'QuotaExceededError');
@@ -160,15 +241,14 @@ describe('the server', () => {
     expect((await without.getServerStatus()).state).toBe('none');
   });
 
-  it('asks for the password that was set', async () => {
+  it('asks for a password again after signing out', async () => {
     const source = open();
-    await source.changePassword('correct');
     await source.signOut();
     expect((await source.getSyncStatus()).state).toBe('error');
-    await expect(source.signIn('wrong')).rejects.toMatchObject({
-      code: 'wrong-password',
+    await expect(source.signIn('')).rejects.toMatchObject({
+      code: 'invalid-value',
     });
-    await source.signIn('correct');
+    await source.signIn('anything');
     expect((await source.getSyncStatus()).state).toBe('synced');
     await source.setServer(null);
     expect((await source.getSyncStatus()).state).toBe('local');
@@ -183,7 +263,11 @@ describe('the server', () => {
     await source.signInWithOpenId();
     expect(await source.getServerStatus()).toMatchObject({ signedIn: true });
 
-    await source.setServer('new.example');
+    await expect(source.setServer('https://new.example')).rejects.toMatchObject(
+      { code: 'not-supported' },
+    );
+    await source.setServer(null);
+    await source.setServer(source.demoServer());
     expect(await source.getServerStatus()).toMatchObject({ authMethods: [] });
     await source.createPassword('first');
     expect(await source.getServerStatus()).toMatchObject({

@@ -8,6 +8,7 @@ import { ClosedAccountsCard } from './accounts/ClosedAccountsCard';
 import {
   useAccountBalances,
   useAccounts,
+  useHasBanks,
   useIsReadOnly,
   useUncategorizedCount,
 } from '@/data';
@@ -30,6 +31,7 @@ import { paths, useDialog } from '@/navigation';
 export function AccountsPage() {
   const { t } = useTranslation();
   const isReadOnly = useIsReadOnly();
+  const hasBanks = useHasBanks();
   const { data: accounts } = useAccounts();
   const { data: balances } = useAccountBalances();
   const { data: uncategorized = 0 } = useUncategorizedCount();
@@ -115,8 +117,7 @@ export function AccountsPage() {
       )}
     </PageLayout>
   );
-  // A budget to look at has nothing to sync.
-  if (isReadOnly) return page;
+  if (!hasBanks) return page;
   return (
     <PullToRefresh label={t('Syncing')} onRefresh={() => syncBanks()}>
       {page}

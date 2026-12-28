@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { PasswordDialog } from './PasswordDialog';
 
-import { useEncryptionStatus, useServerActions } from '@/data';
+import { useDemoServer, useEncryptionStatus, useServerActions } from '@/data';
 import { Text, toast } from '@/design-system';
 import { useFormDialog } from '@/navigation';
 
@@ -13,6 +13,7 @@ export function EncryptionDialogs() {
   const { createEncryptionKey, unlockEncryption, sync } = useServerActions();
   const create = useFormDialog('create-encryption-key');
   const unlock = useFormDialog('unlock-encryption');
+  const isDemo = useDemoServer() !== null;
   const isEncrypted = encryption !== undefined && encryption.state !== 'off';
 
   return (
@@ -26,18 +27,26 @@ export function EncryptionDialogs() {
         onClose={create.close}
         onSubmit={async password => {
           await createEncryptionKey(password);
-          toast({ text: t('The budget is encrypted on the server') });
+          toast({
+            text: isDemo
+              ? t('Encryption is on')
+              : t('The budget is encrypted on the server'),
+          });
         }}
       >
+        {!isDemo && (
+          <Text as="p" tone="mid">
+            {t(
+              'The server then only holds a locked copy. The budget on this device stays readable.',
+            )}
+          </Text>
+        )}
         <Text as="p" tone="mid">
-          {t(
-            'The server then only holds a locked copy. The budget on this device stays readable.',
-          )}
-        </Text>
-        <Text as="p" tone="mid">
-          {t(
-            'Nobody can recover this password. Your other devices ask for it the next time they open the budget.',
-          )}
+          {isDemo
+            ? t('Nobody can recover this password.')
+            : t(
+                'Nobody can recover this password. Your other devices ask for it the next time they open the budget.',
+              )}
         </Text>
       </PasswordDialog>
       <PasswordDialog
@@ -54,9 +63,11 @@ export function EncryptionDialogs() {
         }}
       >
         <Text as="p" tone="mid">
-          {t(
-            'This budget is encrypted. The password was set on another device.',
-          )}
+          {isDemo
+            ? t('This budget is encrypted.')
+            : t(
+                'This budget is encrypted. The password was set on another device.',
+              )}
         </Text>
       </PasswordDialog>
     </>

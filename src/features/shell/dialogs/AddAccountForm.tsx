@@ -2,7 +2,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
-import { useAccountActions, useAccountGroups, usePending } from '@/data';
+import {
+  useAccountActions,
+  useAccountGroups,
+  useHasBanks,
+  usePending,
+} from '@/data';
 import {
   AmountField,
   Button,
@@ -27,6 +32,7 @@ export function AddAccountForm({
   onClose,
 }: AddAccountFormProps) {
   const { t } = useTranslation();
+  const hasBanks = useHasBanks();
   const navigate = useNavigate();
   const { data: groups = [] } = useAccountGroups();
   const { createAccount } = useAccountActions();
@@ -70,9 +76,11 @@ export function AddAccountForm({
       }}
       actions={
         <>
-          <Button size="large" href={paths.banks()}>
-            {t('Link a bank instead')}
-          </Button>
+          {hasBanks && (
+            <Button size="large" href={paths.banks()}>
+              {t('Link a bank instead')}
+            </Button>
+          )}
           <Button
             variant="main"
             size="large"

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { type Account, useAccountActions } from '@/data';
+import { type Account, useAccountActions, useHasBanks } from '@/data';
 import { MenuItem } from '@/design-system';
 import { useUndoToast } from '@/features/shared';
 import { useSyncBanks } from '@/features/sync';
@@ -11,6 +11,7 @@ export function AccountActionItems({ account }: { account: Account }) {
   const { t } = useTranslation();
   const { reopenAccount } = useAccountActions();
   const { syncBanks } = useSyncBanks();
+  const hasBanks = useHasBanks();
   const showUndoToast = useUndoToast();
   const rename = useDialog('rename-account');
   const group = useDialog('account-group');
@@ -26,7 +27,8 @@ export function AccountActionItems({ account }: { account: Account }) {
       <MenuItem href={paths.importTransactions(id)}>
         {t('Import a file')}
       </MenuItem>
-      {!closed &&
+      {hasBanks &&
+        !closed &&
         (bank ? (
           <MenuItem onPress={() => void syncBanks(id)}>
             {t('Sync with the bank')}

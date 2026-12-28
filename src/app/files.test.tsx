@@ -29,7 +29,7 @@ describe('the list of budgets', () => {
     });
   });
 
-  it('asks before it deletes a budget that is nowhere else', async () => {
+  it('asks before it deletes a budget', async () => {
     const { user, source } = openApp(paths.files());
     await user.click(
       await screen.findByRole('button', {
@@ -40,7 +40,7 @@ describe('the list of budgets', () => {
     const dialog = await screen.findByRole('alertdialog', {
       name: /^Delete/,
     });
-    expect(dialog.textContent).toContain('It is only on this device.');
+    expect(dialog.textContent).toContain('one of the sample budgets');
     expect(await source.getBudgets()).toHaveLength(4);
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
     await waitFor(async () => {
@@ -66,6 +66,70 @@ describe('a new budget', () => {
     );
     expect(await source.getCurrentBudget()).toMatchObject({ name: 'Home 2' });
     expect((await source.getPreferences()).budgetType).toBe('tracking');
+    await screen.findByText('Saved only in this browser');
+  });
+
+  it('says where a budget is saved before anything is asked', async () => {
+    openApp(paths.newBudget());
+    await screen.findByText(/^Saved only in this browser\. Keep using Actual/);
+    expect(screen.queryByText('Sync to the server')).toBeNull();
+  });
+});
+
+describe('a budget that someone made', () => {
+  const bankSync = () => screen.queryAllByRole('link', { name: 'Bank sync' });
+
+  it('is offered no bank, and the sample is', async () => {
+    const { user, source, router } = openApp(paths.accounts());
+    await screen.findByRole('link', { name: 'Bank sync' });
+    await source.createBudget({ name: 'Ours' });
+    await waitFor(() => expect(bankSync()).toEqual([]));
+
+    const [add] = screen.getAllByRole('button', { name: 'Add account' });
+    if (add) await user.click(add);
+    await screen.findByRole('dialog', { name: 'Add account' });
+    expect(screen.queryByText('Link a bank instead')).toBeNull();
+
+    await router.navigate(paths.banks());
+    await screen.findByText(/^Bank sync needs a server/);
+    expect(screen.queryByText('GoCardless')).toBeNull();
+
+    await source.loadBudget('open-budget');
+    await screen.findAllByText('GoCardless');
+    expect(bankSync()).not.toEqual([]);
+  });
+});
+
+describe('encrypting a sample budget', () => {
+  it('claims nothing about a server or another device', async () => {
+    const { user } = openApp(paths.settings());
+    await user.click(
+      await screen.findByRole('button', { name: 'Encrypt budget' }),
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Encrypt budget',
+    });
+    expect(dialog.textContent).not.toMatch(/server|device/);
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Encrypt budget' }),
+    );
+    await screen.findByText('Encryption is on');
+    expect(screen.queryByText(/on the server|locked copy/)).toBeNull();
+  });
+});
+
+describe('the made-up server', () => {
+  it('takes no address and no password of anyone', async () => {
+    const { user } = openApp(paths.server());
+    const address = await screen.findByRole('textbox', {
+      name: 'Server address',
+    });
+    expect(address.hasAttribute('disabled')).toBe(true);
+    await user.click(screen.getByRole('button', { name: 'Connect' }));
+    const password = await screen.findByLabelText('Password');
+    expect(password.hasAttribute('disabled')).toBe(true);
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    await screen.findByRole('heading', { name: 'Budgets' });
   });
 });
 
@@ -83,7 +147,8 @@ describe('signing in', () => {
 
   it('asks a new server for its first password only', async () => {
     const { source, router } = openApp(paths.server());
-    await source.setServer('https://new.example');
+    await source.setServer(null);
+    await source.setServer(source.demoServer());
     await router.navigate(paths.login());
     await screen.findByRole('heading', { name: 'Set a password' });
     expect(

@@ -10,7 +10,6 @@ import { DocumentStore } from './DocumentStore';
 import { Device, type DeviceSeed } from './files/Device';
 import { createFileSource } from './files/source';
 import { createPreferenceSource } from './preferences';
-import { Passwords } from './server/Passwords';
 import { createServerSource } from './server/source';
 import type { SampleStorage } from './storage';
 import { sampleImportFile } from './transactions/sampleImportFile';
@@ -29,9 +28,8 @@ const deviceKinds: ReadonlySet<DataKind> = new Set([
 type LocalBudgetSourceOptions = {
   seed: DeviceSeed;
   storage: SampleStorage;
+  /** The real day. A budget of the sample is read on its own. */
   today: string;
-  /** Milliseconds since 1970. */
-  now: () => number;
   server?: ServerAvailability;
   /** Shows the open budget with this problem. */
   syncProblem?: SyncProblemType;
@@ -39,22 +37,29 @@ type LocalBudgetSourceOptions = {
   bankProblem?: { accountId: string; status: BankSyncStatus };
 };
 
+/** Now, on the day the budget is read. In milliseconds since 1970. */
+function timeOn(day: string): number {
+  const clock = new Date();
+  const [hours, minutes] = [clock.getHours(), clock.getMinutes()];
+  return new Date(`${day}T00:00`).setHours(hours, minutes);
+}
+
 /** A budget source that keeps everything on this device. */
 export function createLocalBudgetSource({
   seed,
   storage,
   today,
-  now,
   server = 'online',
   syncProblem,
   bankProblem,
 }: LocalBudgetSourceOptions): BudgetSource {
-  const device = new Device(storage, seed);
-  const passwords = new Passwords();
+  const device = new Device(storage, seed, today);
   const store = new DocumentStore(emptyDocument, {
     today,
     onChange: document => device.saveDocument(document),
   });
+
+  const now = () => timeOn(store.today);
 
   /** One that cannot be read stays closed, and `getCurrentBudget` says so. */
   const openLastFile = () => {
@@ -92,23 +97,20 @@ export function createLocalBudgetSource({
   return {
     ...createDocumentSource(store),
     getSampleImportFile: async accountId =>
-      sampleImportFile(store.document, accountId, today),
+      sampleImportFile(store.document, accountId, store.today),
     ...createPreferenceSource(store, storage),
-    ...createFileSource({
-      store,
-      device,
-      now,
-      checkKeyPassword: (keyId, password) => passwords.check(keyId, password),
-    }),
-    ...createServerSource({ store, device, passwords, now }),
+    ...createFileSource({ store, device, now }),
+    ...createServerSource({ store, device, now }),
     ...createBankSource({ store, storage, now }),
 
     batchBudgetUpdates: update => store.batch(update),
-    today: () => today,
+    today: () => store.today,
     isReadOnly: () => false,
+    demoServer: () => device.demoServer,
+    hasBanks: () =>
+      device.openFile !== null && device.isSample(device.openFile),
     subscribe: listener => store.subscribe(listener),
     async resetSample() {
-      passwords.forgetAll();
       device.reset();
       openLastFile();
       store.notify(new Set([...documentKinds, ...deviceKinds]));

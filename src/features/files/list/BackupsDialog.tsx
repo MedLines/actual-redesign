@@ -51,7 +51,9 @@ export function BackupsDialog() {
     >
       {backups.length === 0 ? (
         <EmptyState icon="copy">
-          {t('A backup keeps the budget as it is now, on this device.')}
+          {t(
+            'A backup keeps the budget as it is now, in this browser. It goes when you clear the data of your browser.',
+          )}
         </EmptyState>
       ) : (
         <ItemList label={t('Backups')}>

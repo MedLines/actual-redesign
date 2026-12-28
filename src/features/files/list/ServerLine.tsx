@@ -19,7 +19,7 @@ export function ServerLine() {
         <Inline gap={8}>
           <Icon name="devices" size={16} />
           <Text tone="mid" weight="medium">
-            {t('Using this device only')}
+            {t('Using this browser only')}
           </Text>
         </Inline>
         <TextLink href={paths.server()}>{t('Set up sync')}</TextLink>

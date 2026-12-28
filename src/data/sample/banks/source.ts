@@ -61,7 +61,6 @@ export function createBankSource({
   storage,
   now,
 }: BankSourceOptions): BankSource {
-  const { today } = store;
   const configured = () =>
     storage.read<BankSyncProvider[]>(CONFIGURED) ?? configuredAtFirst;
   const setConfigured = (next: BankSyncProvider[]) => {
@@ -92,13 +91,13 @@ export function createBankSource({
     store.update(document =>
       settleSchedules(
         updates.reduce((next, { id }) => {
-          const synced = syncAccount(next, id, today, now());
+          const synced = syncAccount(next, id, store.today, now());
           result.newTransactions.push(...synced.added);
           result.matchedTransactions.push(...synced.updated);
           result.updatedAccounts.push(id);
           return synced.document;
         }, document),
-        today,
+        store.today,
       ),
     );
     return result;
@@ -171,7 +170,7 @@ export function createBankSource({
                 id,
                 external,
                 target.newAccount,
-                today,
+                store.today,
               )
             : document;
           return {

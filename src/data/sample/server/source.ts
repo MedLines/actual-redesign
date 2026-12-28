@@ -6,30 +6,24 @@ import { createId } from '../collections';
 import type { DocumentStore } from '../DocumentStore';
 import type { Device } from '../files/Device';
 
-import type { Passwords } from './Passwords';
-
-const SERVER = 'server';
 const VERSION = '26.12.0';
 
 type ServerSourceOptions = {
   store: DocumentStore;
   device: Device;
-  passwords: Passwords;
   now: () => number;
 };
 
-function requireServerUrl(url: string): string {
-  const candidate = /^https?:\/\//.test(url) ? url : `https://${url}`;
-  if (!URL.canParse(candidate)) {
-    throw new BudgetSourceError('invalid-value', 'This is not an address');
+/** Nobody else asks for it, so any is right. It is not kept, only looked at. */
+function requirePassword(password: string): void {
+  if (password === '') {
+    throw new BudgetSourceError('invalid-value', 'A password is needed');
   }
-  return candidate.replace(/\/+$/, '');
 }
 
 export function createServerSource({
   store,
   device,
-  passwords,
   now,
 }: ServerSourceOptions): ServerSource {
   const changed = () => store.notify(new Set(['files', 'server']));
@@ -98,14 +92,15 @@ export function createServerSource({
     },
 
     async setServer(url) {
-      const address = url === null ? null : requireServerUrl(url);
-      if (address !== device.server?.url) {
-        passwords.forget(SERVER);
+      if (url !== null && url !== device.demoServer) {
+        throw new BudgetSourceError('not-supported', 'It is not a real server');
+      }
+      if (url !== (device.server?.url ?? null)) {
         device.setServer(
-          address === null
+          url === null
             ? null
             : {
-                url: address,
+                url,
                 version: VERSION,
                 isReachable: true,
                 hasPassword: false,
@@ -125,14 +120,14 @@ export function createServerSource({
           'The server has a password already',
         );
       }
-      passwords.set(SERVER, password);
+      requirePassword(password);
       device.setServer({ ...server, hasPassword: true });
       signedIn();
     },
 
     async signIn(password) {
       device.requireServer();
-      passwords.check(SERVER, password);
+      requirePassword(password);
       signedIn();
     },
 
@@ -154,7 +149,7 @@ export function createServerSource({
 
     async changePassword(password) {
       device.requireServer();
-      passwords.set(SERVER, password);
+      requirePassword(password);
     },
 
     async getAppVersion() {
@@ -170,8 +165,8 @@ export function createServerSource({
 
     async createEncryptionKey(password) {
       device.requireServer();
+      requirePassword(password);
       const keyId = createId();
-      passwords.set(keyId, password);
       const file = device.updateFile(device.requireOpenFile(), {
         encryptKeyId: keyId,
         hasKey: true,
@@ -183,7 +178,7 @@ export function createServerSource({
     async unlockEncryption(password) {
       const open = device.requireOpenFile();
       if (!open.encryptKeyId) return;
-      passwords.check(open.encryptKeyId, password);
+      requirePassword(password);
       const file = device.updateFile(open, { hasKey: true });
       device.matchServerCopy(file, now());
       changed();

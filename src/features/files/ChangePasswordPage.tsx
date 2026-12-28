@@ -5,7 +5,7 @@ import { OutsidePage } from './OutsidePage';
 import { hostOf } from './server/hostOf';
 import { NewPasswordForm } from './server/NewPasswordForm';
 
-import { useServerActions, useServerStatus } from '@/data';
+import { useDemoServer, useServerActions, useServerStatus } from '@/data';
 import { Card, toast } from '@/design-system';
 import { paths } from '@/navigation';
 
@@ -14,6 +14,7 @@ export function ChangePasswordPage() {
   const navigate = useNavigate();
   const { data: server } = useServerStatus();
   const { changePassword } = useServerActions();
+  const isDemo = useDemoServer() !== null;
   if (!server) return null;
   if (server.state !== 'online' || !server.signedIn) {
     return <Navigate to={paths.login()} replace />;
@@ -22,12 +23,14 @@ export function ChangePasswordPage() {
     <OutsidePage title={t('Change password')} closeHref={paths.server()}>
       <Card inset="form">
         <NewPasswordForm
-          explanation={t(
-            'The password for {{host}}. Other devices will have to sign in again.',
-            {
-              host: hostOf(server.url),
-            },
-          )}
+          explanation={
+            isDemo
+              ? t('The password for {{host}}.', { host: hostOf(server.url) })
+              : t(
+                  'The password for {{host}}. Other devices will have to sign in again.',
+                  { host: hostOf(server.url) },
+                )
+          }
           submitLabel={t('Change password')}
           onSave={async password => {
             await changePassword(password);

@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { isTransfer } from '../shared/transactionsBehind';
 import { useAddressSettings } from '../shared/useAddressSettings';
 
 import { freeName } from './freeName';
@@ -32,7 +31,6 @@ export function useReportDraft(
         reports.map(({ name }) => name),
       ),
       rowLimit: MOST_ROWS,
-      conditions: [isTransfer(false)],
     };
   }, [saved, reports, t]);
   const { settings, change, reset } = useAddressSettings('changes', start);

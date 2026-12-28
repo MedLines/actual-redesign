@@ -35,7 +35,7 @@ describe('CustomReportPage', () => {
     expect(address()).toBe(`/reports/custom/${saved?.id}`);
   });
 
-  it('starts with the money that went out in six months, without transfers', async () => {
+  it('starts with the money that went out in six months, and transfers count', async () => {
     const user = userEvent.setup();
     renderFeature(testReports().page, '/reports/custom', homeBudget());
     await screen.findAllByText('Went out, 6 months');
@@ -52,10 +52,10 @@ describe('CustomReportPage', () => {
       'Dec',
       'Total',
     ]);
-    expect(screen.queryByText('Transfer is no')).toBeNull();
+    expect(screen.getAllByText('Transfers').length).toBeGreaterThan(0);
     await user.click(await button('All'));
     const transfers = await screen.findByRole('switch', { name: 'Transfers' });
-    expect(transfers).toHaveProperty('checked', false);
+    expect(transfers).toHaveProperty('checked', true);
   });
 
   it('hides the summary for every report', async () => {

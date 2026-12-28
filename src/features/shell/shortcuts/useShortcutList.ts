@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { useIsReadOnly } from '@/data';
+import { useHasBanks, useIsReadOnly } from '@/data';
 
 type ShortcutSection = {
   title: string;
@@ -12,6 +12,7 @@ type ShortcutSection = {
 export function useShortcutList(): ShortcutSection[][] {
   const { t } = useTranslation();
   const isReadOnly = useIsReadOnly();
+  const hasBanks = useHasBanks();
   const anywhere = {
     title: t('Anywhere'),
     shortcuts: [
@@ -41,7 +42,7 @@ export function useShortcutList(): ShortcutSection[][] {
       [t('Next or previous row'), 'J K'],
       [t('Tick a row'), 'Space'],
       [t('Tick all'), 'Ctrl A'],
-      [t('Sync the bank'), 'Ctrl B'],
+      ...(hasBanks ? [[t('Sync the bank'), 'Ctrl B'] as const] : []),
       [t('Import a file'), 'Ctrl I'],
     ],
   } as const;

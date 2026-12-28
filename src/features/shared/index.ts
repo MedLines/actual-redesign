@@ -21,4 +21,5 @@ export {
 export { type CategoryPicture, useCategoryPicture } from './useCategoryPicture';
 export { useDayCellText, useDayText } from './useDayText';
 export { useLastItem } from './useLastItem';
+export { useSampleValue } from './useSampleValue';
 export { useUndoToast } from './useUndoToast';

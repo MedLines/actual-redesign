@@ -20,9 +20,8 @@ import { createAccountGroupSource } from './groups';
 import { reconcileAccount } from './reconcileAccount';
 
 export function createAccountSource(store: DocumentStore): AccountSource {
-  const { today } = store;
   const update = (change: (document: BudgetDocument) => BudgetDocument) =>
-    store.update(document => settleSchedules(change(document), today));
+    store.update(document => settleSchedules(change(document), store.today));
 
   return {
     async getAccounts() {
@@ -33,7 +32,7 @@ export function createAccountSource(store: DocumentStore): AccountSource {
       const id = createId();
       requireFreeName(account.name, [], 'account');
       update(document =>
-        createAccount(document, id, account, initialBalance, today),
+        createAccount(document, id, account, initialBalance, store.today),
       );
       return id;
     },
@@ -47,7 +46,7 @@ export function createAccountSource(store: DocumentStore): AccountSource {
         outcomes: [],
       };
       update(document => {
-        const created = createAccount(document, id, account, 0, today);
+        const created = createAccount(document, id, account, 0, store.today);
         const imported = importTransactions(created, id, transactions, options);
         ({ result } = imported);
         return imported.document;
@@ -78,7 +77,7 @@ export function createAccountSource(store: DocumentStore): AccountSource {
         closeAccount(
           document,
           id,
-          today,
+          store.today,
           transferAccountId,
           transferCategoryId,
         ),
@@ -118,7 +117,7 @@ export function createAccountSource(store: DocumentStore): AccountSource {
     async reconcileAccount(id, statementBalance) {
       findById(store.document.accounts, id);
       update(document =>
-        reconcileAccount(document, id, statementBalance, today),
+        reconcileAccount(document, id, statementBalance, store.today),
       );
     },
 

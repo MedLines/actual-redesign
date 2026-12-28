@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { useBudgetMonth, useDates } from '@/data';
+import { useBudgetMonth, useDates, useHasBanks } from '@/data';
 import type { Hue, IconName } from '@/design-system';
 import { monthOf } from '@/lib/months';
 
@@ -14,6 +14,7 @@ export type TourStep = {
 export function useTourSteps(): TourStep[] {
   const { t } = useTranslation();
   const { today } = useDates();
+  const hasBanks = useHasBanks();
   const { data: month } = useBudgetMonth(monthOf(today));
   const isTracking = month?.type === 'tracking';
   return [
@@ -66,9 +67,13 @@ export function useTourSteps(): TourStep[] {
       icon: 'bank-columns',
       hue: 'sea',
       title: t('Your accounts'),
-      text: t(
-        'Transactions live in accounts. Add one and enter them yourself, import a file, or link your bank.',
-      ),
+      text: hasBanks
+        ? t(
+            'Transactions live in accounts. Add one and enter them yourself, import a file, or link your bank.',
+          )
+        : t(
+            'Transactions live in accounts. Add one and enter them yourself, or import a file.',
+          ),
     },
     {
       icon: 'search',

@@ -59,7 +59,10 @@ export function CashFlowView({
             <AmountSummary
               title={t('Net')}
               isTitleShown={false}
-              value={shown.income + shown.expenses + shown.transfers}
+              // A card names what came in and went out, so it adds up those two.
+              value={
+                shown.income + shown.expenses + (isPage ? shown.transfers : 0)
+              }
               sign="always"
               tone="negative"
               detail={

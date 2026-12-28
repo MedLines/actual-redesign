@@ -21,14 +21,20 @@ export function DeleteFileDialog({
     toast({ text: t('{{name}} is deleted', { name: file.name }) });
     onClose();
   });
-  const isOnBoth = file.id !== null && file.cloudFileId !== null;
+  const isOnBoth =
+    file.id !== null && file.cloudFileId !== null && !file.isSample;
   const run = (from: 'device' | 'server' | 'both') => () => {
     // What went wrong stands in the dialog.
     remove.run(from).catch(() => undefined);
   };
   const explanation = () => {
+    if (file.isSample) {
+      return t(
+        'It is one of the sample budgets. Start the sample again in Settings to get it back.',
+      );
+    }
     if (file.cloudFileId === null) {
-      return t('It is only on this device. Deleting it cannot be undone.');
+      return t('It is only in this browser. Deleting it cannot be undone.');
     }
     return isOnBoth
       ? t(

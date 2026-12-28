@@ -61,18 +61,16 @@ export function WelcomePage() {
               {t('Actual, redesigned')}
             </Heading>
             <Text tone="mid" weight="medium">
-              {t('An unofficial redesign with sample data.')}
+              {t('An unofficial redesign of Actual Budget.')}
             </Text>
             <Text size="small" tone="soft">
               {t('Not made by the Actual team.')}
             </Text>
           </div>
           <ActionRow>
-            <Button variant="main" href={paths.newBudget()}>
-              {t('Start budgeting')}
-            </Button>
             {openDemo && (
               <Button
+                variant="main"
                 onPress={async () => {
                   await openDemo();
                   void navigate(paths.budget());
@@ -95,7 +93,9 @@ export function WelcomePage() {
               {t('Import my budget')}
             </TextLink>
           </Inline>
-          <TextLink href={paths.server()}>{t('Connect to a server')}</TextLink>
+          <TextLink href={paths.newBudget()}>
+            {t('Create an empty budget')}
+          </TextLink>
         </div>
       </Arrival>
       <ImportDialog />

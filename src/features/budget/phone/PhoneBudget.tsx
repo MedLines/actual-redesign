@@ -18,13 +18,14 @@ import { SpendingPreview } from './SpendingPreview';
 
 import { type BudgetMonth, useIsReadOnly } from '@/data';
 import { PageLayout, PullToRefresh } from '@/design-system';
-import { useSyncNow } from '@/features/sync';
+import { useIsOnlyHere, useSyncNow } from '@/features/sync';
 
 /** The budget of one month on a phone: cards, and sheets for everything else. */
 export function PhoneBudget({ budget }: { budget: BudgetMonth }) {
   const { t } = useTranslation();
   const isReadOnly = useIsReadOnly();
   const { syncNow } = useSyncNow();
+  const isOnlyHere = useIsOnlyHere();
   const { showsHidden } = useFolding();
   const page = (
     <PageLayout header={<PhoneHeader />}>
@@ -53,7 +54,10 @@ export function PhoneBudget({ budget }: { budget: BudgetMonth }) {
   // A budget to look at has nothing to sync.
   if (isReadOnly) return page;
   return (
-    <PullToRefresh label={t('Syncing')} onRefresh={syncNow}>
+    <PullToRefresh
+      label={isOnlyHere ? t('Already saved') : t('Syncing')}
+      onRefresh={syncNow}
+    >
       {page}
     </PullToRefresh>
   );

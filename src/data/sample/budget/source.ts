@@ -36,15 +36,13 @@ function hold(
 export function createBudgetMonthSource(
   store: DocumentStore,
 ): BudgetMonthSource {
-  const { today } = store;
-
   return {
     async getBudgetMonths() {
-      return readBudgetMonths(store.document, today);
+      return readBudgetMonths(store.document, store.today);
     },
 
     async getBudgetMonth(month) {
-      return readBudgetMonth(store.document, month, today);
+      return readBudgetMonth(store.document, month, store.today);
     },
 
     async setBudgetAmount(month, categoryId, amount) {
@@ -58,7 +56,7 @@ export function createBudgetMonthSource(
 
     async setBudgetCarryover(month, categoryId, flag) {
       store.update(document => {
-        const months = readBudgetMonths(document, today).filter(
+        const months = readBudgetMonths(document, store.today).filter(
           candidate => candidate >= month,
         );
         return setCarryover(document, months, categoryId, flag);
@@ -66,7 +64,11 @@ export function createBudgetMonthSource(
     },
 
     async holdBudgetForNextMonth(month, amount) {
-      const { toBudget } = readEnvelopeSheet(store.document, month, today);
+      const { toBudget } = readEnvelopeSheet(
+        store.document,
+        month,
+        store.today,
+      );
       const alreadyHeld = store.document.heldForNextMonth[month] ?? 0;
       const holdsLess = amount < 0 && alreadyHeld > 0;
       if (toBudget <= 0 && !holdsLess) return false;
@@ -98,12 +100,12 @@ export function createBudgetMonthSource(
     },
 
     async getBudgetSuggestions(month, categoryId) {
-      return budgetSuggestions(store.document, month, categoryId, today);
+      return budgetSuggestions(store.document, month, categoryId, store.today);
     },
 
     async applyBudgetAction(month, action, categoryIds) {
       store.update(document =>
-        applyBudgetAction(document, month, action, today, categoryIds),
+        applyBudgetAction(document, month, action, store.today, categoryIds),
       );
     },
 
@@ -112,7 +114,7 @@ export function createBudgetMonthSource(
         coverOverspending(
           document,
           { month, to: categoryId, from },
-          today,
+          store.today,
           amount,
         ),
       );
@@ -120,19 +122,23 @@ export function createBudgetMonthSource(
 
     async coverOverbudgeted(month, from, amount) {
       store.update(document =>
-        coverOverbudgeted(document, { month, from }, today, amount),
+        coverOverbudgeted(document, { month, from }, store.today, amount),
       );
     },
 
     async transferAvailable(month, amount, categoryId) {
       store.update(document =>
-        transferAvailable(document, { month, amount, to: categoryId }, today),
+        transferAvailable(
+          document,
+          { month, amount, to: categoryId },
+          store.today,
+        ),
       );
     },
 
     async transferBudget(month, amount, from, to) {
       store.update(document =>
-        transferBudget(document, { month, amount, from, to }, today),
+        transferBudget(document, { month, amount, from, to }, store.today),
       );
     },
   };

@@ -35,7 +35,7 @@ export function FilesPage() {
         {!files && <SkeletonRows label={t('Loading the budgets')} />}
         {files?.length === 0 && (
           <EmptyState icon="folder">
-            {t('There is no budget on this device yet')}
+            {t('There is no budget in this browser yet')}
           </EmptyState>
         )}
         {files && files.length > 0 && (

@@ -36,7 +36,9 @@ export function AboutSection() {
         description={
           isReadOnly
             ? t('It shows your budget from Actual, and never changes it.')
-            : t('It runs on sample data. Don’t keep your real money in it.')
+            : t(
+                'Saved only in this browser. Keep using Actual for your real money.',
+              )
         }
       >
         <TextLink href={actualLink} isExternal size="small">

@@ -7,6 +7,7 @@ import { hostOf } from './hostOf';
 
 import { BudgetSourceError, usePending } from '@/data';
 import { Button, PasswordField, Stack, Text } from '@/design-system';
+import { useSampleValue } from '@/features/shared';
 
 type SignInFormProps = {
   url: string;
@@ -21,7 +22,8 @@ export function SignInForm({
   onSignInWithOpenId,
 }: SignInFormProps) {
   const { t } = useTranslation();
-  const [password, setPassword] = useState('');
+  const sample = useSampleValue('password');
+  const [password, setPassword] = useState(sample ?? '');
   const signIn = usePending(onSignIn);
   const openId = usePending(async () => onSignInWithOpenId?.());
   const isPending = signIn.isPending || openId.isPending;
@@ -51,6 +53,7 @@ export function SignInForm({
           <PasswordField
             label={t('Password')}
             value={password}
+            isDisabled={sample !== null}
             onChange={value => {
               signIn.reset();
               setPassword(value);

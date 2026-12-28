@@ -19,7 +19,7 @@ import { PickedBar } from './PickedBar';
 import { TransactionDays } from './TransactionDays';
 import { UpcomingList } from './UpcomingList';
 
-import { useIsReadOnly, useRunningBalances } from '@/data';
+import { useHasBanks, useIsReadOnly, useRunningBalances } from '@/data';
 import {
   Card,
   IconButton,
@@ -47,6 +47,7 @@ export function PhoneAccount({
 }: AccountPageProps) {
   const { t } = useTranslation();
   const isReadOnly = useIsReadOnly();
+  const hasBanks = useHasBanks();
   const names = useRowNames();
   const upcoming = useUpcomingRows(view);
   const { transactions } = found;
@@ -168,8 +169,7 @@ export function PhoneAccount({
       )}
     </PageLayout>
   );
-  // A budget to look at has nothing to sync.
-  if (isReadOnly) return page;
+  if (!hasBanks) return page;
   return (
     <PullToRefresh
       label={t('Syncing')}
