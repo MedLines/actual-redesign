@@ -43,24 +43,24 @@ async function countLines(page: Page, bar: Locator, from: number) {
   return lines;
 }
 
-/** The first bar on the page with lines at this angle that is at most half full, and how wide it is. */
-async function findBar(page: Page, angle: '90deg' | '135deg') {
+/** The first bar on the page with ticks, or with stripes, that is at most half full, and how wide it is. */
+async function findBar(page: Page, wanted: 'ticks' | 'stripes') {
   await page.goto('/budget');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   const all = page.locator('[data-hue]');
   const index = await all.evaluateAll(
-    (parts, wanted) =>
+    (parts, lines) =>
       parts.findIndex(part => {
-        const { backgroundImage } = getComputedStyle(part);
-        const { width } = part.getBoundingClientRect();
-        const fill = part.firstElementChild?.getBoundingClientRect().width ?? 0;
-        return (
-          backgroundImage.startsWith(`repeating-linear-gradient(${wanted}`) &&
-          width > 60 &&
-          fill < width / 2
-        );
+        const { width, left } = part.getBoundingClientRect();
+        const drawn =
+          lines === 'ticks'
+            ? part.querySelector(':scope > svg')
+            : getComputedStyle(part).backgroundImage.startsWith('repeating') &&
+              part;
+        const start = drawn ? drawn.getBoundingClientRect().left : Infinity;
+        return width > 60 && start - left < width / 2;
       }),
-    angle,
+    wanted,
   );
   expect(index).toBeGreaterThan(-1);
   const bar = all.nth(index);
@@ -70,16 +70,34 @@ async function findBar(page: Page, angle: '90deg' | '135deg') {
 }
 
 test('the empty part of a bar has all its ticks', async ({ page }) => {
-  const { bar, width } = await findBar(page, '90deg');
+  const { bar, width } = await findBar(page, 'ticks');
   // A tick every 6 pixels.
   const ticks = (width * 0.45) / 6;
   expect(await countLines(page, bar, 0.55)).toBeGreaterThan(ticks * 0.8);
 });
 
+test('the ticks start just after the bar, as far from it in every bar', async ({
+  page,
+}) => {
+  await page.goto('/budget');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const gaps = await page
+    .locator('[data-hue] > svg + span')
+    .evaluateAll(bars =>
+      bars.map(
+        bar =>
+          (bar.previousElementSibling?.getBoundingClientRect().left ?? 0) -
+          bar.getBoundingClientRect().right,
+      ),
+    );
+  expect(gaps.length).toBeGreaterThan(3);
+  for (const gap of gaps) expect(gap).toBeCloseTo(3, 1);
+});
+
 test('the bar of an overspent category has all its stripes', async ({
   page,
 }) => {
-  const { bar, width } = await findBar(page, '135deg');
+  const { bar, width } = await findBar(page, 'stripes');
   // The stripes lean, so there is one every 7 pixels along the bar.
   expect(await countLines(page, bar, 0)).toBeGreaterThan((width / 7.07) * 0.8);
 });
