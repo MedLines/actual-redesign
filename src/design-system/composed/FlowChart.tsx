@@ -37,8 +37,6 @@ type FlowChartProps = {
   onSelect?: (id: string) => void;
 };
 
-const mix = (share: string, amount: number) =>
-  `color-mix(in srgb, ${share} ${amount}%, ${color.card})`;
 const chartClass = css({
   display: 'grid',
   gap: space[4],
@@ -74,7 +72,7 @@ const blockClass = css({
   height: 'var(--block-height, 60px)',
   overflow: 'hidden',
   borderRadius: corner.block,
-  background: `linear-gradient(to right, ${mix(hue.base, 42)}, ${mix(hue.light, 34)})`,
+  background: `linear-gradient(to right, ${hue.block}, ${hue.blockEnd})`,
   color: color.inkMid,
   fontSize: text.small,
   lineHeight: space[16],
@@ -84,7 +82,7 @@ const blockClass = css({
 const partClass = css({
   height: 'var(--block-height, 56px)',
   borderRadius: corner.small,
-  background: `linear-gradient(to right, ${mix(hue.light, 46)}, ${mix(hue.light, 18)})`,
+  background: `linear-gradient(to right, ${hue.part}, ${hue.partEnd})`,
 });
 const sourceClass = css({ height: 'var(--block-height, 44px)' });
 /** A block no wider than this has no words. The legend names its group. */

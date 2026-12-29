@@ -77,6 +77,10 @@ export const theme = {
     columnStart: 'var(--hue-column-start)',
     pale: 'var(--hue-pale)',
     paleStart: 'var(--hue-pale-start)',
+    block: 'var(--hue-block)',
+    blockEnd: 'var(--hue-block-end)',
+    part: 'var(--hue-part)',
+    partEnd: 'var(--hue-part-end)',
   },
   /** Steps of 4, with 2 for a hairline gap. `gutter` is the space at the side of a page. */
   space: {
