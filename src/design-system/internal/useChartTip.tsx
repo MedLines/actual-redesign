@@ -21,6 +21,11 @@ const FIRST_WAIT = 120;
 /** For this long after a tip the next one does not wait, so you can go along a chart. */
 const STILL_READING = 300;
 
+/** Only one tip shows, also where each bar of a table has its own. */
+const reading: { hide?: () => void; lastShown: number } = {
+  lastShown: -Infinity,
+};
+
 /** What a mark says and where it stands, as it is drawn now. */
 function readTip(mark: Element): Tip {
   const box = mark.getBoundingClientRect();
@@ -56,7 +61,6 @@ export function useChartTip(): {
 } {
   const [tip, setTip] = useState<Tip | null>(null);
   const waiting = useRef<number>(undefined);
-  const lastShown = useRef(-Infinity);
   const mark = tip?.mark;
 
   useEffect(() => () => window.clearTimeout(waiting.current), []);
@@ -64,6 +68,8 @@ export function useChartTip(): {
   useEffect(() => {
     if (!mark) return;
     const hide = () => setTip(null);
+    reading.hide?.();
+    reading.hide = hide;
     // A key brings a mark into sight as well, and the tip goes with it.
     const onScroll = () => {
       const isReached = isGoingByKey() && mark.contains(document.activeElement);
@@ -97,7 +103,8 @@ export function useChartTip(): {
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('blur', hide);
     return () => {
-      lastShown.current = performance.now();
+      reading.lastShown = performance.now();
+      if (reading.hide === hide) reading.hide = undefined;
       observer.disconnect();
       document.removeEventListener('pointerdown', onPress, true);
       document.removeEventListener('scroll', onScroll, true);
@@ -116,6 +123,8 @@ export function useChartTip(): {
   };
   const leave = () => {
     window.clearTimeout(waiting.current);
+    // The mark beside it is reached in the same moment, before this tip is gone.
+    if (tip) reading.lastShown = performance.now();
     setTip(null);
   };
 
@@ -126,7 +135,7 @@ export function useChartTip(): {
         const isReading =
           event.pointerType === 'touch' ||
           tip !== null ||
-          performance.now() - lastShown.current < STILL_READING;
+          performance.now() - reading.lastShown < STILL_READING;
         show(event.currentTarget, isReading ? 0 : FIRST_WAIT);
       },
       onPointerLeave: ({ pointerType, currentTarget }) => {

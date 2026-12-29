@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 test('money given to a category leaves To Budget, and Undo brings it back', async ({
   page,
@@ -44,15 +44,34 @@ test('a new transaction is still there after a reload', async ({ page }) => {
   await expect(page.getByText('8,712.34').first()).toBeVisible();
 });
 
+/**
+ * Reloads the page, and returns how to go back to the one before it. The Firefox
+ * of Playwright adds a step to the history with a reload, which the one people
+ * use does not: microsoft/playwright#22640.
+ */
+async function reloadForBack(page: Page) {
+  const countSteps = () => page.evaluate(() => window.history.length);
+  const before = await countSteps();
+  await page.reload();
+  const added = (await countSteps()) - before;
+  const isFirefox =
+    page.context().browser()?.browserType().name() === 'firefox';
+  expect(added).toBeLessThanOrEqual(isFirefox ? 1 : 0);
+  return async () => {
+    if (added === 1) await page.goBack();
+    await page.goBack();
+  };
+}
+
 test('Back and a reload keep the page someone was on', async ({ page }) => {
   await page.goto('/reports/view/net-worth');
   const title = page.getByRole('heading', { level: 1 });
   await expect(title).toHaveText('Net worth');
   await page.getByRole('link', { name: 'Budget', exact: true }).click();
   await expect(title).toHaveText(/Budget|December/);
-  await page.reload();
+  const goBack = await reloadForBack(page);
   await expect(title).toHaveText(/Budget|December/);
-  await page.goBack();
+  await goBack();
   await expect(title).toHaveText('Net worth');
   await page.goForward();
   await expect(title).toHaveText(/Budget|December/);
@@ -498,10 +517,10 @@ test('the budget can show only what needs money, and Back shows all of it', asyn
   await page.getByRole('menuitem', { name: /^Overspent/ }).click();
   await expect(page.getByText('Groceries')).toHaveCount(0);
   await expect(page.getByText('Eating out').first()).toBeVisible();
-  await page.reload();
+  const goBack = await reloadForBack(page);
   await expect(page.getByText('Eating out').first()).toBeVisible();
   await expect(page.getByText('Groceries')).toHaveCount(0);
-  await page.goBack();
+  await goBack();
   await expect(page.getByText('Groceries').first()).toBeVisible();
 });
 

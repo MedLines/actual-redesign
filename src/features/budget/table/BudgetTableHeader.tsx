@@ -28,11 +28,15 @@ import { formatMonth } from '@/lib/months';
 const nameOf = ({ month }: BudgetMonth) => formatMonth(month, 'MMMM');
 
 /** The totals of one month, over its groups. */
-function totalsOf(budget: BudgetMonth, isPlanned: boolean, tip: string) {
+function totalsOf(
+  budget: BudgetMonth,
+  isPlanned: boolean,
+  bar: { tip: string; label: string },
+) {
   const { totalSpent, totalBalance } = budget;
   const funds = totalBalance - totalSpent;
   return {
-    bar: <CategoryBar share={funds > 0 ? totalBalance / funds : 0} tip={tip} />,
+    bar: <CategoryBar share={funds > 0 ? totalBalance / funds : 0} {...bar} />,
     budgeted: <Amount value={plannedExpenses(budget)} fraction="hide" />,
     spent: <Amount value={0 - totalSpent} fraction="hide" />,
     balance: (
@@ -105,11 +109,12 @@ export function BudgetTableHeader({
         monthCells([onlyMonth], each => {
           const isPlanned = hasPlan(budget);
           const { totalBalance: balance, totalSpent: spent } = each;
-          return totalsOf(
-            each,
-            isPlanned,
-            wordsOf({ balance, spent }, isPlanned),
-          );
+          const budgeted = plannedExpenses(each);
+          const words = wordsOf({ balance, budgeted, spent }, isPlanned);
+          return totalsOf(each, isPlanned, {
+            tip: words,
+            label: t('{{name}}, {{words}}', { name: nameOf(each), words }),
+          });
         })
       }
       groups={

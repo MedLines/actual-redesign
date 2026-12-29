@@ -6,14 +6,17 @@ import { fundsOf, shareLeft, type Funds } from './budgetMonth';
 import { useFormat } from '@/design-system';
 
 /** The numbers behind a bar: how much is left, and of what. */
-export function useShareWords(): (funds: Funds, isPlanned: boolean) => string {
+export function useShareWords(): (
+  funds: Funds & { budgeted: number },
+  isPlanned: boolean,
+) => string {
   const { t } = useTranslation();
   const { formatAmount } = useFormat();
   return useCallback(
     (funds, isPlanned) => {
       const format = (cents: number) =>
         formatAmount(cents, { fraction: 'hide' });
-      const { balance, spent, goal } = funds;
+      const { balance, budgeted, spent, goal } = funds;
       const whole = fundsOf(funds);
       if (balance < 0 && isPlanned) {
         return t('{{amount}} over, {{spent}} spent', {
@@ -21,7 +24,10 @@ export function useShareWords(): (funds: Funds, isPlanned: boolean) => string {
           spent: format(0 - spent),
         });
       }
-      if (balance < 0 || whole <= 0) return t('Nothing is budgeted yet');
+      const isEmpty = budgeted === 0 && balance === 0 && spent === 0;
+      if (balance < 0 || isEmpty) return t('Nothing is budgeted yet');
+      // A budget that only made up for last month, or money that came back.
+      if (whole <= 0) return t('{{amount}} left', { amount: format(balance) });
       const values = {
         percent: Math.round(shareLeft(funds, isPlanned) * 100),
         amount: format(balance),
