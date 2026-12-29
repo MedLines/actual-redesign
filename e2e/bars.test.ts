@@ -64,7 +64,8 @@ async function findBar(page: Page, angle: '90deg' | '135deg') {
   );
   expect(index).toBeGreaterThan(-1);
   const bar = all.nth(index);
-  await bar.scrollIntoViewIfNeeded();
+  // On a phone the bar at the bottom would lie over it.
+  await bar.evaluate(part => part.scrollIntoView({ block: 'center' }));
   return { bar, width: (await bar.boundingBox())?.width ?? 0 };
 }
 
