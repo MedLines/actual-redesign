@@ -65,12 +65,16 @@
 
   /* Actions */
   --color-action: #1b1a1c;
-  --color-action-fill: linear-gradient(#36343a, #151417);
+  --color-action-fill: linear-gradient(
+    in oklab,
+    oklch(0.34 0.008 70),
+    oklch(0.19 0.005 70)
+  );
   --color-on-action: #fff;
   --color-accent-fill: linear-gradient(
-    160deg,
-    oklch(0.79 0.13 45),
-    oklch(0.67 0.175 28)
+    in oklab 160deg,
+    oklch(0.73 0.165 38),
+    oklch(0.61 0.195 30)
   );
   --color-on-accent: #fff;
 
@@ -81,7 +85,7 @@
     var(--color-ink) 38%,
     oklch(0.58 0.14 162)
   );
-  --color-cleared: oklch(0.72 0.13 162);
+  --color-cleared: oklch(0.72 0.135 162);
   --color-done: oklch(0.62 0.13 162);
   --color-due: oklch(0.55 0.13 60);
   --color-due-strong: oklch(0.5 0.11 60);
@@ -269,34 +273,37 @@
   --shadow-dialog: 0 0 0 1px var(--color-line);
 }
 
-/* The data colours. Each sets: the colour, its light end, a wash behind an icon, a stronger wash, and the colour as text. */
+/*
+ * The data colours. Each sets: the colour, its light end, a wash behind an icon, a stronger wash, and the colour as text.
+ * Both ends have the same hue, so a bar keeps its colour all along. They mix in OKLab, where the hue stays as well.
+ */
 [data-hue='leaf'] {
-  --hue: oklch(0.72 0.13 162);
-  --hue-light: oklch(0.86 0.09 165);
+  --hue: oklch(0.72 0.135 162);
+  --hue-light: oklch(0.87 0.1 162);
 }
 [data-hue='sky'] {
-  --hue: oklch(0.69 0.135 262);
-  --hue-light: oklch(0.84 0.08 245);
+  --hue: oklch(0.69 0.142 259);
+  --hue-light: oklch(0.85 0.08 259);
 }
 [data-hue='amber'] {
-  --hue: oklch(0.79 0.14 72);
-  --hue-light: oklch(0.89 0.1 88);
+  --hue: oklch(0.79 0.147 74);
+  --hue-light: oklch(0.89 0.095 74);
 }
 [data-hue='plum'] {
-  --hue: oklch(0.65 0.16 294);
-  --hue-light: oklch(0.83 0.09 298);
+  --hue: oklch(0.67 0.165 294);
+  --hue-light: oklch(0.84 0.09 294);
 }
 [data-hue='sea'] {
-  --hue: oklch(0.73 0.115 212);
-  --hue-light: oklch(0.87 0.065 205);
+  --hue: oklch(0.73 0.12 214);
+  --hue-light: oklch(0.87 0.075 214);
 }
 [data-hue='pink'] {
-  --hue: oklch(0.74 0.15 0);
-  --hue-light: oklch(0.87 0.08 8);
+  --hue: oklch(0.73 0.16 0);
+  --hue-light: oklch(0.87 0.08 0);
 }
 [data-hue='red'] {
-  --hue: oklch(0.7 0.17 32);
-  --hue-light: oklch(0.83 0.1 42);
+  --hue: oklch(0.69 0.18 32);
+  --hue-light: oklch(0.84 0.095 32);
 }
 [data-hue='gray'] {
   --hue: color-mix(in srgb, var(--color-ink) 50%, var(--color-card));
@@ -307,16 +314,16 @@
   --hue-wash: color-mix(in srgb, var(--hue) 15%, var(--color-card));
   --hue-wash-strong: color-mix(in srgb, var(--hue) 26%, var(--color-card));
   --hue-text: color-mix(in srgb, var(--hue) 72%, var(--color-text-mix));
-  --hue-text-strong: color-mix(in srgb, var(--hue) 52%, #1b1a1c);
+  --hue-text-strong: color-mix(in srgb, var(--hue) 48%, #1b1a1c);
   --hue-tick: color-mix(in srgb, var(--hue) 42%, var(--color-card));
-  --hue-bar-start: color-mix(in srgb, var(--hue-light) 55%, var(--color-card));
-  --hue-column-start: color-mix(
-    in srgb,
-    var(--hue-light) 70%,
-    var(--color-card)
-  );
-  --hue-pale: color-mix(in srgb, var(--hue) 34%, var(--color-card));
-  --hue-pale-start: color-mix(in srgb, var(--hue-light) 26%, var(--color-card));
+  --hue-bar-start: color-mix(in oklab, var(--hue-light) 72%, #fff);
+  --hue-column-start: color-mix(in oklab, var(--hue-light) 82%, #fff);
+  --hue-pale: color-mix(in oklab, var(--hue) 38%, var(--color-card));
+  --hue-pale-start: color-mix(in oklab, var(--hue) 18%, var(--color-card));
+  --hue-block: color-mix(in oklab, var(--hue) 42%, var(--color-card));
+  --hue-block-end: color-mix(in oklab, var(--hue) 24%, var(--color-card));
+  --hue-part: color-mix(in oklab, var(--hue) 32%, var(--color-card));
+  --hue-part-end: color-mix(in oklab, var(--hue) 17%, var(--color-card));
 }
 
 [data-hue='gray'] {
@@ -327,12 +334,31 @@
     var(--color-card)
   );
   --hue-text: color-mix(in srgb, var(--color-ink) 66%, var(--color-card));
-  --hue-text-strong: var(--hue-text);
+  --hue-text-strong: color-mix(
+    in srgb,
+    var(--color-ink) 74%,
+    var(--color-card)
+  );
+  --hue-bar-start: color-mix(in srgb, var(--hue-light) 55%, var(--color-card));
+  --hue-column-start: color-mix(
+    in srgb,
+    var(--hue-light) 70%,
+    var(--color-card)
+  );
 }
 
 :is([data-theme='dark'], [data-theme='midnight'])
   [data-hue]:not([data-hue='gray']) {
   --hue-wash: color-mix(in srgb, var(--hue) 24%, var(--color-card));
-  --hue-wash-strong: color-mix(in srgb, var(--hue) 44%, var(--color-card));
+  --hue-wash-strong: color-mix(in srgb, var(--hue) 40%, var(--color-card));
   --hue-text-strong: var(--hue-light);
+  /* A little darker, and still as much of a colour. Mixed with the card it would turn gray. */
+  --hue-bar-start: color-mix(in oklab, var(--hue) 80%, #000);
+  --hue-column-start: color-mix(in oklab, var(--hue) 82%, #000);
+  /* On a dark card the same share of a colour looks weaker than on a white one. */
+  --hue-pale: color-mix(in oklab, var(--hue) 44%, var(--color-card));
+  --hue-pale-start: color-mix(in oklab, var(--hue) 32%, var(--color-card));
+  --hue-block-end: color-mix(in oklab, var(--hue) 32%, var(--color-card));
+  --hue-part: color-mix(in oklab, var(--hue) 38%, var(--color-card));
+  --hue-part-end: color-mix(in oklab, var(--hue) 26%, var(--color-card));
 }
