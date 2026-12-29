@@ -52,7 +52,7 @@ export function ChartMark({
   position,
 }: ChartMarkProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  useLengthMotion(ref, length, direction === 'along' ? 'X' : 'Y');
+  useLengthMotion(ref, length, { axis: direction === 'along' ? 'X' : 'Y' });
   const [start, end] = shade
     ? [
         paleShade(shade, isExpected ? 20 : 55),
