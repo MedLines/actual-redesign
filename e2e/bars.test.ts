@@ -51,14 +51,15 @@ async function findBar(page: Page, wanted: 'ticks' | 'stripes') {
   const index = await all.evaluateAll(
     (parts, lines) =>
       parts.findIndex(part => {
-        const { width, left } = part.getBoundingClientRect();
-        const drawn =
+        const { width } = part.getBoundingClientRect();
+        const fill =
+          part.querySelector(':scope > svg + span')?.getBoundingClientRect()
+            .width ?? 0;
+        const isDrawn =
           lines === 'ticks'
             ? part.querySelector(':scope > svg')
-            : getComputedStyle(part).backgroundImage.startsWith('repeating') &&
-              part;
-        const start = drawn ? drawn.getBoundingClientRect().left : Infinity;
-        return width > 60 && start - left < width / 2;
+            : getComputedStyle(part).backgroundImage.startsWith('repeating');
+        return isDrawn && width > 60 && fill < width / 2;
       }),
     wanted,
   );
@@ -76,22 +77,91 @@ test('the empty part of a bar has all its ticks', async ({ page }) => {
   expect(await countLines(page, bar, 0.55)).toBeGreaterThan(ticks * 0.8);
 });
 
-test('the ticks start just after the bar, as far from it in every bar', async ({
+/** Of every bar with ticks: how long it is and how long its track is. */
+const readBars = (page: Page) =>
+  page.locator('[data-hue] > svg + span').evaluateAll(bars =>
+    bars.map(bar => {
+      const track = bar.parentElement;
+      if (!track) throw new Error('A bar without its track');
+      const { left, width } = track.getBoundingClientRect();
+      return {
+        end: bar.getBoundingClientRect().right - left,
+        track: width,
+      };
+    }),
+  );
+
+test('a bar ends three pixels before a tick, in every bar', async ({
   page,
 }) => {
   await page.goto('/budget');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  const gaps = await page
-    .locator('[data-hue] > svg + span')
-    .evaluateAll(bars =>
-      bars.map(
-        bar =>
-          (bar.previousElementSibling?.getBoundingClientRect().left ?? 0) -
-          bar.getBoundingClientRect().right,
-      ),
-    );
-  expect(gaps.length).toBeGreaterThan(3);
-  for (const gap of gaps) expect(gap).toBeCloseTo(3, 1);
+  const bars = await readBars(page);
+  const open = bars.filter(bar => bar.end < bar.track - 1);
+  expect(open.length).toBeGreaterThan(3);
+  for (const bar of open) {
+    const beforeTick = (Math.round(bar.end * 10) / 10 + 3) % 6;
+    expect(Math.min(beforeTick, 6 - beforeTick)).toBeLessThan(0.2);
+  }
+});
+
+test.describe('while a bar moves', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
+  test('its end uncovers the ticks and stays in its track', async ({
+    page,
+  }) => {
+    await page.goto('/budget');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // Half way, every time, however fast this computer is.
+    await page.evaluate(() => {
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (...args) {
+        const movement = animate.apply(this, args);
+        if (this.closest('[data-hue]')) {
+          movement.pause();
+          movement.currentTime = 90;
+        }
+        return movement;
+      };
+    });
+    // The strip starts a year back, so its second November is the last month. A phone has an arrow for it.
+    await page
+      .getByRole('button', { name: /^November/ })
+      .nth(1)
+      .or(page.getByRole('button', { name: 'Previous month' }))
+      .click();
+    await expect
+      .poll(() =>
+        page
+          .locator('[data-hue] > svg')
+          .evaluateAll(
+            all => all.filter(ticks => ticks.getAnimations().length > 0).length,
+          ),
+      )
+      .toBeGreaterThan(3);
+    const moving = await page
+      .locator('[data-hue] > svg + span')
+      .evaluateAll(bars =>
+        bars.flatMap(bar => {
+          const ticks = bar.previousElementSibling;
+          if (!ticks || ticks.getAnimations().length === 0) return [];
+          const track = ticks.getBoundingClientRect();
+          return {
+            end: bar.getBoundingClientRect().right - track.left,
+            track: track.width,
+            uncovered: parseFloat(
+              getComputedStyle(ticks).clipPath.split(' ').at(-1) ?? '',
+            ),
+          };
+        }),
+      );
+    expect(moving.length).toBeGreaterThan(3);
+    for (const bar of moving) {
+      expect(bar.end).toBeLessThanOrEqual(bar.track + 0.5);
+      expect(Math.abs(bar.uncovered - bar.end - 1)).toBeLessThan(0.5);
+    }
+  });
 });
 
 test('the bar of an overspent category has all its stripes', async ({

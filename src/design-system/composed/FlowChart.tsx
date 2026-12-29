@@ -144,7 +144,7 @@ export function FlowChart({
         <span>
           <Amount value={part.value} fraction="hide" />
           {isShareShown && (
-            <Text size="small" tone="dim">
+            <Text size="small" tone="mid">
               {` ${shareOf(part)}`}
             </Text>
           )}

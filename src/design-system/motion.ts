@@ -2,7 +2,12 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
 
 import { keyframes } from '@emotion/css';
 
-import { play as move, readPixels } from './internal/movement/play';
+import { ticksAfter } from './internal/barLength';
+import {
+  play as move,
+  readPixels,
+  type PlayOptions,
+} from './internal/movement/play';
 import { cameAlone, wasPressed } from './internal/movement/watch';
 import { media, theme } from './theme';
 
@@ -171,6 +176,28 @@ function delayOf(element: Element): number {
   return Math.min(200, Array.prototype.indexOf.call(slots, slot) * step);
 }
 
+const measuring: (() => () => void)[] = [];
+/**
+ * Every bar that changed measures first, and only then they all move. One by
+ * one, each movement would make the browser work out the page again.
+ */
+function measureTogether(measure: () => () => void): void {
+  if (measuring.push(measure) > 1) return;
+  queueMicrotask(() => {
+    const moves = measuring.splice(0).map(each => each());
+    for (const start of moves) start();
+  });
+}
+
+type LengthMotion = {
+  axis?: 'X' | 'Y';
+  corner?: 'bar' | 'check';
+  /** For a bar that isn't drawn exactly as long as its `length`: its pixels in a track of that width. */
+  drawn?: (length: number, track: number) => number;
+  /** The ticks behind the bar. Its end uncovers them as it moves. */
+  uncovers?: RefObject<Element | null>;
+};
+
 /**
  * Moves a bar from its old length to its new one, and from nothing when a
  * switch brings another chart. What comes with a page or a pop-up is there
@@ -179,8 +206,7 @@ function delayOf(element: Element): number {
 export function useLengthMotion(
   ref: RefObject<HTMLElement | null>,
   length: number,
-  axis: 'X' | 'Y' = 'X',
-  corner: 'bar' | 'check' = 'bar',
+  { axis = 'X', corner = 'bar', drawn, uncovers }: LengthMotion = {},
 ): void {
   const previous = useRef<number | null>(null);
   useLayoutEffect(() => {
@@ -194,31 +220,48 @@ export function useLengthMotion(
     const from = previous.current ?? (grows ? 0 : length);
     previous.current = length;
     if (!element || !wasPressed() || from === length || length === 0) return;
-    // Drawn longer than it is, its round ends would get longer too.
-    if (from > length && !element.style.borderRadius) {
-      const round = readPixels(theme.corner[corner]);
-      const squeezed = `${(round * length) / from}px`;
+    const ticks = uncovers?.current;
+    const go = (start: number, end: number) => {
+      // Drawn longer than it is, its round ends would get longer too.
+      if (start > end && !element.style.borderRadius) {
+        const round = readPixels(theme.corner[corner]);
+        const squeezed = `${(round * end) / start}px`;
+        move(
+          element,
+          {
+            borderRadius:
+              axis === 'X'
+                ? `${squeezed} / ${round}px`
+                : `${round}px / ${squeezed}`,
+          },
+          { borderRadius: `${round}px` },
+          { curve: 'move' },
+        );
+      }
+      const timing: PlayOptions =
+        isNew && from === 0
+          ? { time: 'grow', delay: delayOf(element) }
+          : { curve: 'move' };
       move(
         element,
-        {
-          borderRadius:
-            axis === 'X'
-              ? `${squeezed} / ${round}px`
-              : `${round}px / ${squeezed}`,
-        },
-        { borderRadius: `${round}px` },
-        { curve: 'move' },
+        { transform: `scale${axis}(${start / end})` },
+        { transform: `scale${axis}(1)` },
+        timing,
       );
-    }
-    move(
-      element,
-      { transform: `scale${axis}(${from / length})` },
-      { transform: `scale${axis}(1)` },
-      isNew && from === 0
-        ? { time: 'grow', delay: delayOf(element) }
-        : { curve: 'move' },
-    );
-  }, [ref, length, axis, corner]);
+      if (ticks)
+        move(
+          ticks,
+          { clipPath: ticksAfter(`${start}px`) },
+          { clipPath: ticksAfter(`${end}px`) },
+          timing,
+        );
+    };
+    if (!drawn) return go(from, length);
+    measureTogether(() => {
+      const track = element.parentElement?.clientWidth ?? 0;
+      return () => go(drawn(from, track), drawn(length, track));
+    });
+  }, [ref, length, axis, corner, drawn, uncovers]);
 }
 
 /** Something small that gets another place goes there, such as the cents when their number gets longer. `cause` is what can move it. */
