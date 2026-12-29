@@ -13,6 +13,8 @@ type GroupCardProps = {
   amount: number;
   /** What the amount is, `Balance`. */
   amountLabel: string;
+  /** With a part of its categories, which then always show. */
+  isInView?: boolean;
   /** A `ListItem` for each category. */
   children: ReactNode;
 };
@@ -22,12 +24,13 @@ export function GroupCard({
   group,
   amount,
   amountLabel,
+  isInView = false,
   children,
 }: GroupCardProps) {
   const { t } = useTranslation();
   const { isOpen, toggle } = useFolding();
   const { open } = useDialog(budgetDialogs.group);
-  const isUnfolded = isOpen(group.id);
+  const isUnfolded = isInView || isOpen(group.id);
   return (
     <Card inset="list">
       <CardHeader
@@ -35,7 +38,7 @@ export function GroupCard({
         amount={amount}
         amountLabel={amountLabel}
         isOpen={isUnfolded}
-        onToggle={() => toggle(group.id)}
+        onToggle={isInView ? undefined : () => toggle(group.id)}
         onTitlePress={() => open(group.id)}
       />
       {isUnfolded &&

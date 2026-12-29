@@ -261,7 +261,9 @@ test('another month changes the numbers and leaves the table standing', async ({
     .getByRole('button', { name: /^November/ })
     .last()
     .click();
-  await expect(page.getByText('All of November')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'November', exact: true }),
+  ).toBeVisible();
   for (const cell of cells) {
     expect(await cell.evaluate(element => element.isConnected)).toBe(true);
   }
@@ -480,4 +482,40 @@ test('says so when the code of the app does not arrive', async ({ page }) => {
   await page.unrouteAll();
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText('To Budget').first()).toBeVisible();
+});
+
+test('the budget can show only what needs money, and Back shows all of it', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/budget');
+  await expect(page.getByText('Groceries').first()).toBeVisible();
+  await page
+    .getByRole('button', {
+      name: isMobile ? 'All categories' : 'Choose what shows',
+    })
+    .click();
+  await page.getByRole('menuitem', { name: /^Overspent/ }).click();
+  await expect(page.getByText('Groceries')).toHaveCount(0);
+  await expect(page.getByText('Eating out').first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Eating out').first()).toBeVisible();
+  await expect(page.getByText('Groceries')).toHaveCount(0);
+  await page.goBack();
+  await expect(page.getByText('Groceries').first()).toBeVisible();
+});
+
+test('a month sums up all of it, also when only a part of the budget shows', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone shows one month.');
+  await page.goto('/budget?view=overspent');
+  await page.getByRole('radio', { name: '2 months' }).check({ force: true });
+  await page
+    .getByRole('button', { name: /^To Budget/ })
+    .first()
+    .click();
+  const summary = page.getByRole('dialog', { name: 'December' });
+  await expect(summary).toContainText('3,305');
 });

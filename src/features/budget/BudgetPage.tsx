@@ -18,7 +18,6 @@ import {
   SkeletonRows,
   useIsPhone,
 } from '@/design-system';
-import { CreditLine } from '@/features/shared';
 
 /** What every category gets, what was spent and what is left, month by month. */
 export function BudgetPage() {
@@ -79,7 +78,6 @@ export function BudgetPage() {
       {budget && (
         <>
           <BudgetTable budgets={budgets} budget={budget} />
-          <CreditLine />
           <CategoryPanel budget={budget} />
           <BudgetDialogs />
         </>

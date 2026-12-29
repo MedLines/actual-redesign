@@ -49,8 +49,11 @@ export function budgetColumns(
       width: isRoomy ? 'pictureWide' : 'picture',
     },
     { id: 'name', label: '', width: isOnlyMonth ? 'text' : 'name' },
-    ...budgets.flatMap(({ month }) => {
+    ...budgets.flatMap(({ month }, position) => {
       const columns: TableColumn[] = [
+        ...(position === 0
+          ? []
+          : [{ id: `${month}-between`, label: '', width: 'between' } as const]),
         {
           id: columnId(month, 'bar'),
           label: isOnlyMonth ? t('Left') : '',

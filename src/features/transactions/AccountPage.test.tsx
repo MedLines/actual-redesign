@@ -156,4 +156,17 @@ describe('AccountPage', () => {
     await screen.findByText('All matched');
     await waitFor(async () => expect(await lockedCount(source)).toBe(before));
   });
+
+  it('puts a saved filter on with one press', async () => {
+    const source = homeBudget();
+    await source.createFilter({
+      name: 'Money in',
+      conditions: [{ field: 'amount', op: 'gt', value: 0 }],
+      conditionsOp: 'and',
+    });
+    const user = userEvent.setup();
+    showSavings(source);
+    await user.click(await screen.findByRole('button', { name: 'Money in' }));
+    expect(await screen.findByRole('group', { name: 'Filters' })).toBeTruthy();
+  });
 });

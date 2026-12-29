@@ -97,6 +97,8 @@ export type DevicePreferences = {
   'tour.introSeen': boolean;
   /** The note about who designed this app. Not in Actual. */
   'ui.designerNoteSeen': boolean;
+  /** When someone first used the app in this browser, in milliseconds. `0` before that. */
+  'ui.firstUsedAt': number;
   notifyWhenUpdateIsAvailable: boolean;
   'flags.updateNotificationShownForVersion': string | null;
 };

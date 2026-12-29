@@ -13,7 +13,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** Point at it and it stays. */
+/** It stays until it is closed. */
 export const Default: Story = {
   args: {
     label: 'Feedback',

@@ -8,6 +8,7 @@ import {
   toTransactionUpdate,
   type TransactionDraft,
 } from './transactionDraft';
+import { useLeftText } from './useLeftText';
 
 import {
   type Transaction,
@@ -36,6 +37,7 @@ export function useSaveTransaction() {
   const { batchBudgetUpdates } = useBatch();
   const { data } = useTransactions();
   const showUndoToast = useUndoToast();
+  const leftText = useLeftText();
   const learnCategories = preferences?.['learn-categories'] !== 'false';
   const movesByDefault = preferences?.['sync-transfer-date'] === 'true';
 
@@ -50,13 +52,14 @@ export function useSaveTransaction() {
       const amount = format(draft.amount ?? 0);
       const payee = payeeOf(draft.payeeId)?.name;
       const account = accountOf(draft.accountId)?.name;
-      showUndoToast(
+      const text =
         payee === undefined
           ? t('{{amount}} is added to {{account}}', { amount, account })
           : draft.direction === 'payment'
             ? t('{{amount}} to {{payee}} is added', { amount, payee })
-            : t('{{amount}} from {{payee}} is added', { amount, payee }),
-      );
+            : t('{{amount}} from {{payee}} is added', { amount, payee });
+      const left = leftText(draft);
+      showUndoToast(left === null ? text : `${text}. ${left}`);
     },
     [
       t,
@@ -66,6 +69,7 @@ export function useSaveTransaction() {
       accountOf,
       addTransactions,
       showUndoToast,
+      leftText,
     ],
   );
 

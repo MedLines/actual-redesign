@@ -44,6 +44,7 @@ function renderBudget(address = '/budget') {
       </BudgetSourceProvider>
     </I18nextProvider>,
   );
+  return source;
 }
 
 const budgetedFor = (name: string) =>
@@ -108,6 +109,53 @@ describe('BudgetPage', () => {
     expect(
       await screen.findByRole('dialog', { name: 'Groceries' }),
     ).toBeTruthy();
-    expect(screen.getByText('All of November')).toBeTruthy();
+    expect(screen.getByText('November', { selector: 'h2' })).toBeTruthy();
+  });
+
+  it('shows only what is overspent, and keeps it in sight once it is put right', async () => {
+    const user = userEvent.setup();
+    renderBudget();
+    await budgetedFor('Groceries');
+    await user.click(screen.getByRole('button', { name: 'Choose what shows' }));
+    await user.click(
+      await screen.findByRole('menuitem', { name: /^Overspent/ }),
+    );
+    const field = await budgetedFor('Eating out');
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('textbox', { name: /Budgeted for Groceries/ }),
+      ).toBeNull(),
+    );
+    await user.click(field);
+    await user.keyboard('300{Enter}');
+    // The only row, so Enter has no next one to go to.
+    await waitFor(() => expect(field).toHaveProperty('value', '300.00'));
+    expect(field.isConnected).toBe(true);
+  });
+
+  it('says how much of the income a group gets', async () => {
+    const user = userEvent.setup();
+    renderBudget();
+    const [share] = await screen.findAllByText(/^\d+% of income$/);
+    if (share) await user.click(share);
+    const box = await screen.findByRole('dialog', {
+      name: 'Food and your income',
+    });
+    expect(within(box).getByText('805.00, 23%')).toBeTruthy();
+  });
+
+  it('shows a category that is added to a view, and none that is hidden from it', async () => {
+    const source = renderBudget('/budget?view=overspent');
+    await budgetedFor('Eating out');
+    const [group] = await source.getCategoryGroups();
+    const added = { name: 'Zebra', group_id: group?.id ?? '' };
+    await source.createCategory(added);
+    await budgetedFor('Zebra');
+    await source.updateCategory('eating-out', { hidden: true });
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('textbox', { name: /Budgeted for Eating out/ }),
+      ).toBeNull(),
+    );
   });
 });

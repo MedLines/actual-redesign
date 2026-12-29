@@ -51,7 +51,7 @@ Reach for a composed part first. Whole pages to start from are in `assemblies.st
 
 - Banner: A message about the whole budget at the top of a page, such as a sync that stopped, with the button that puts it right. `composed/Banner`
 - EmptyState: What a card or a page says when there is nothing in it yet, or nothing was found. `composed/EmptyState`
-- CornerNote: A few words that come once in the corner and leave by themselves. What someone just did goes in a `toast`, which comes first. `composed/CornerNote`
+- CornerNote: A few words that come once in the corner and stay until someone closes them. What someone just did goes in a `toast`, which comes first. `composed/CornerNote`
 - Notice: Something on a card that asks for one action. About the whole budget use a `Banner`, about what you just did a `Toast`. `composed/Notice`
 - StepIndicator: How far a tour is, in dots. `composed/StepIndicator`
 

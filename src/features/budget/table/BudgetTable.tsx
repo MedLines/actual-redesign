@@ -3,8 +3,16 @@ import { useTranslation } from 'react-i18next';
 
 import { css } from '@emotion/css';
 
-import { expenseGroups, incomeGroups, shown } from '../shared/budgetMonth';
+import {
+  expenseGroups,
+  hasPlan,
+  incomeGroups,
+  shown,
+} from '../shared/budgetMonth';
 import { useFolding } from '../shared/useFolding';
+import { onlyCategories } from '../views/budgetViews';
+import { EmptyView } from '../views/EmptyView';
+import { useBudgetView } from '../views/useBudgetView';
 
 import { AddGroupCard } from './AddGroupCard';
 import { budgetColumns } from './budgetColumns';
@@ -39,6 +47,11 @@ export function BudgetTable({ budgets, budget }: BudgetTableProps) {
     [budgets, t, isRoomy, slots],
   );
   const { month } = budget;
+  const { view, ids } = useBudgetView(budget);
+  const seen = view ? budgets.map(each => onlyCategories(each, ids)) : budgets;
+  const chosen = view ? onlyCategories(budget, ids) : budget;
+  // Asked of the whole month: what shows may have no plan of its own.
+  const planned = new Set(budgets.filter(hasPlan).map(each => each.month));
 
   return (
     <div className={fillClass} onKeyDown={moveOnEnter}>
@@ -50,19 +63,29 @@ export function BudgetTable({ budgets, budget }: BudgetTableProps) {
         })}
         columns={columns}
       >
-        <BudgetTableHeader budgets={budgets} />
-        {shown(expenseGroups(budget), showsHidden).map(group => (
+        <BudgetTableHeader budgets={budgets} seen={seen} budget={budget} />
+        {shown(expenseGroups(chosen), showsHidden).map(group => (
           <ExpenseGroup
             key={group.id}
             group={group}
-            budgets={budgets}
+            budgets={seen}
+            planned={planned}
             month={month}
+            isInView={view !== null}
           />
         ))}
-        <TableAction>
-          <AddGroupCard />
-        </TableAction>
-        {incomeGroups(budget).map(group => (
+        {view ? (
+          ids.size === 0 && (
+            <TableAction>
+              <EmptyView budget={budget} view={view} />
+            </TableAction>
+          )
+        ) : (
+          <TableAction>
+            <AddGroupCard />
+          </TableAction>
+        )}
+        {incomeGroups(chosen).map(group => (
           <IncomeGroup
             key={group.id}
             group={group}

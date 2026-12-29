@@ -96,4 +96,67 @@ describe('AddTransactionDialog', () => {
       posts_transaction: true,
     });
   });
+
+  it('makes a category that is not there yet, and picks it', async () => {
+    const user = userEvent.setup();
+    const form = await openForm();
+    const category = form.getByRole('combobox', { name: 'Category' });
+    await user.type(category, 'Vet');
+    await user.click(await screen.findByRole('option', { name: /Vet/ }));
+    const dialog = within(
+      await screen.findByRole('dialog', { name: 'New category' }),
+    );
+    await user.click(dialog.getByRole('button', { name: 'Add category' }));
+    await waitFor(() => expect(category).toHaveProperty('value', 'Vet'));
+    await waitFor(() => expect(document.activeElement).toBe(category));
+    const groups = await source.getCategoryGroups();
+    expect(groups[0]?.categories.map(({ name }) => name)).toContain('Vet');
+  });
+
+  it('says what the category has left', async () => {
+    const user = userEvent.setup();
+    const form = await openForm();
+    await user.type(form.getByRole('textbox', { name: 'Amount' }), '12.50');
+    await user.type(
+      form.getByRole('combobox', { name: 'Category' }),
+      'Groceries',
+    );
+    await user.click(await screen.findByRole('option', { name: /Groceries/ }));
+    await user.click(form.getByRole('button', { name: 'Add transaction' }));
+    expect(
+      await screen.findByText(/Groceries has \$151.75 left$/),
+    ).toBeTruthy();
+  });
+
+  it('picks nothing when the new category is not made after all', async () => {
+    const user = userEvent.setup();
+    const form = await openForm();
+    const category = form.getByRole('combobox', { name: 'Category' });
+    await user.type(category, 'Grocer');
+    await user.click(await screen.findByRole('option', { name: /Create/ }));
+    const dialog = within(
+      await screen.findByRole('dialog', { name: 'New category' }),
+    );
+    await user.click(dialog.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(document.activeElement).toBe(category));
+    expect(category).toHaveProperty('value', '');
+  });
+
+  it('says nothing about a category for a transfer', async () => {
+    const user = userEvent.setup();
+    const form = await openForm();
+    await user.type(form.getByRole('textbox', { name: 'Amount' }), '10');
+    const pick = async (field: string, name: string) => {
+      const input = form.getByRole('combobox', { name: field });
+      await user.clear(input);
+      await user.type(input, name);
+      await user.click(
+        await screen.findByRole('option', { name: new RegExp(`^${name}`) }),
+      );
+    };
+    await pick('Category', 'Groceries');
+    await pick('Payee', 'Savings');
+    await user.click(form.getByRole('button', { name: 'Add transaction' }));
+    expect(await screen.findByText(/to Savings is added$/)).toBeTruthy();
+  });
 });
