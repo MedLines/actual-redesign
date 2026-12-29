@@ -92,8 +92,8 @@ test('a bar tells its numbers to a pointer and to the Tab key', async ({
   const bar = page
     .getByRole('row')
     .filter({ hasText: 'Groceries' })
-    .getByRole('img', { name: /% left, \$\d+ of \$\d+$/ });
-  const words = (await bar.getAttribute('aria-label')) ?? '';
+    .getByRole('img', { name: /^Groceries, \d+% left, \$\d+ of \$\d+$/ });
+  const words = (await bar.getAttribute('data-tip')) ?? '';
   const tip = page.getByText(words, { exact: true });
   await bar.hover();
   await expect(tip).toBeVisible();
@@ -111,4 +111,22 @@ test('a bar tells its numbers to a pointer and to the Tab key', async ({
   await expect(tip).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(tip).toBeHidden();
+});
+
+test('only one bar tells its numbers at a time', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A phone has the numbers in the category itself.');
+  await page.goto('/budget');
+  const barOf = (name: string) =>
+    page.getByRole('img', { name: new RegExp(`^${name}, `) });
+  const tipOf = async (name: string) =>
+    page.getByText((await barOf(name).getAttribute('data-tip')) ?? '', {
+      exact: true,
+    });
+  await page.getByRole('button', { name: 'Groceries' }).first().focus();
+  await page.keyboard.press('Tab');
+  await expect(barOf('Groceries')).toBeFocused();
+  await expect(await tipOf('Groceries')).toBeVisible();
+  await barOf('Coffee').hover();
+  await expect(await tipOf('Coffee')).toBeVisible();
+  await expect(await tipOf('Groceries')).toBeHidden();
 });

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import { isOverspent, shareLeft } from '../shared/budgetMonth';
 import { useOpenCategory } from '../shared/useOpenCategory';
 import { useShareWords } from '../shared/useShareWords';
@@ -12,6 +14,7 @@ import type { BudgetType, ExpenseCategoryMonth } from '@/data';
 import { CategoryBar, CategoryIcon, TableRow } from '@/design-system';
 import { NoteButton } from '@/features/notes';
 import { useCategoryPicture } from '@/features/shared';
+import { formatMonth } from '@/lib/months';
 
 type ExpenseRowProps = {
   category: ExpenseCategoryMonth;
@@ -35,12 +38,21 @@ export function ExpenseRow({
   noteMonth,
   months,
 }: ExpenseRowProps) {
+  const { t } = useTranslation();
   const { hue, icon } = useCategoryPicture()(category.id);
   const { categoryId } = useOpenCategory();
   const wordsOf = useShareWords();
   const isRed = months.some(each => isOverspent(each.category, each.isPlanned));
 
   const isOnlyMonth = months.length === 1;
+  const nameOf = (month: string, words: string) =>
+    isOnlyMonth
+      ? t('{{name}}, {{words}}', { name: category.name, words })
+      : t('{{name}}, {{month}}, {{words}}', {
+          name: category.name,
+          month: formatMonth(month, 'MMMM'),
+          words,
+        });
   const note = (
     <NoteButton
       noteId={`${category.id}-${noteMonth}`}
@@ -66,6 +78,7 @@ export function ExpenseRow({
             <CategoryBar
               hue={hue}
               share={shareLeft(inMonth, isPlanned)}
+              label={nameOf(month, wordsOf(inMonth, isPlanned))}
               tip={wordsOf(inMonth, isPlanned)}
             />
           ),
