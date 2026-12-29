@@ -51,6 +51,15 @@ export default defineConfig({
       use: devices['iPhone 15'],
     },
     {
+      name: 'firefox',
+      testIgnore: 'stories.test.ts',
+      use: {
+        ...devices['Desktop Firefox'],
+        launchOptions: { executablePath: process.env.FIREFOX_PATH },
+        viewport: { width: 1440, height: 900 },
+      },
+    },
+    {
       name: 'stories',
       testMatch: 'stories.test.ts',
       use: { ...devices['Desktop Chrome'], launchOptions, baseURL: STORYBOOK },

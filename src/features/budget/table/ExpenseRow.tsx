@@ -1,5 +1,6 @@
 import { isOverspent, shareLeft } from '../shared/budgetMonth';
 import { useOpenCategory } from '../shared/useOpenCategory';
+import { useShareWords } from '../shared/useShareWords';
 
 import { BalanceCell } from './BalanceCell';
 import { monthCells } from './budgetColumns';
@@ -36,6 +37,7 @@ export function ExpenseRow({
 }: ExpenseRowProps) {
   const { hue, icon } = useCategoryPicture()(category.id);
   const { categoryId } = useOpenCategory();
+  const wordsOf = useShareWords();
   const isRed = months.some(each => isOverspent(each.category, each.isPlanned));
 
   const isOnlyMonth = months.length === 1;
@@ -60,7 +62,13 @@ export function ExpenseRow({
         ),
         name: <CategoryName category={category} note={!isOnlyMonth && note} />,
         ...monthCells(months, ({ month, category: inMonth, isPlanned }) => ({
-          bar: <CategoryBar hue={hue} share={shareLeft(inMonth, isPlanned)} />,
+          bar: (
+            <CategoryBar
+              hue={hue}
+              share={shareLeft(inMonth, isPlanned)}
+              tip={wordsOf(inMonth, isPlanned)}
+            />
+          ),
           budgeted: (
             <BudgetedCell
               category={inMonth}

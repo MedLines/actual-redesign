@@ -32,7 +32,7 @@ const markClass = css({
   [media.hover]: { '*:hover > &': { filter: 'brightness(0.93)' } },
 });
 const dueClass = css({
-  background: `repeating-linear-gradient(to top, color-mix(in srgb, ${color.ink} 45%, ${color.card}) 0 1.5px, transparent 1.5px 4px)`,
+  background: `repeating-linear-gradient(to top in srgb, color-mix(in srgb, ${color.ink} 45%, ${color.card}) 0 1.5px, transparent 1.5px 4px)`,
 });
 const backClass = css({ boxShadow: `inset 0 0 0 1.3px ${hueColor.base}` });
 const dimmedClass = css({ opacity: 0.62 });

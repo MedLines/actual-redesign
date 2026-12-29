@@ -30,3 +30,15 @@ body:
         - Both
     validations:
       required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Which browser?
+      options:
+        - Chrome
+        - Safari
+        - Firefox
+        - Edge
+        - Another one
+    validations:
+      required: true

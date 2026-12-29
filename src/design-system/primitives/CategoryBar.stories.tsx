@@ -23,6 +23,10 @@ export const States: Story = {
     </Stack>
   ),
 };
+/** Point at it, touch it or reach it with the Tab key. */
+export const Tip: Story = {
+  args: { share: 0.3, hue: 'leaf', tip: '30% left, $164 of $552' },
+};
 /** Compared with last month. */
 export const Marker: Story = {
   args: { share: 0.5, hue: 'leaf', rest: 'none', marker: 0.62 },
