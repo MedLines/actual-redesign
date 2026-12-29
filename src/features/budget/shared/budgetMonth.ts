@@ -76,7 +76,8 @@ export function isOverspent(
   return isPlanned && balance < 0;
 }
 
-type Funds = Pick<ExpenseCategoryMonth, 'spent' | 'balance' | 'goal'>;
+export type Funds = Pick<ExpenseCategoryMonth, 'spent' | 'balance'> &
+  Partial<Pick<ExpenseCategoryMonth, 'goal'>>;
 
 /** What there was to spend this month, or the goal of a savings category. */
 export function fundsOf({ spent, balance, goal }: Funds): number {

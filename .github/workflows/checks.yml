@@ -43,6 +43,9 @@ jobs:
             browser: webkit
             # Two at a time is too slow for this runner to draw movement in.
             tests: --project=safari --project=iphone --workers=1
+          - name: pages in Firefox
+            browser: firefox
+            tests: --project=firefox
           - name: parts, 1 of 2
             browser: chromium
             tests: --project=stories --shard=1/2

@@ -89,7 +89,7 @@ yarn test
 yarn e2e
 ```
 
-`yarn e2e` opens every page and every story in a browser, looks for accessibility problems and tries the main flows. Run `yarn playwright install chromium webkit` once before it: the pages are also checked in WebKit, the engine of Safari.
+`yarn e2e` opens every page and every story in a browser, looks for accessibility problems and tries the main flows. Run `yarn playwright install chromium firefox webkit` once before it: the pages are also checked in Firefox and in WebKit, the engine of Safari.
 
 ## Licence
 

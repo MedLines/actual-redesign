@@ -65,7 +65,7 @@ const dots = {
   line: css({ height: '2px', background: color.ink }),
   dot: css({ borderRadius: corner.full, background: hue.base }),
   due: css({
-    background: `repeating-linear-gradient(to top, color-mix(in srgb, ${color.ink} 45%, ${color.card}) 0 1.5px, transparent 1.5px 4px)`,
+    background: `repeating-linear-gradient(to top in srgb, color-mix(in srgb, ${color.ink} 45%, ${color.card}) 0 1.5px, transparent 1.5px 4px)`,
   }),
   back: css({ boxShadow: `inset 0 0 0 1.3px ${hue.base}` }),
   ring: css({

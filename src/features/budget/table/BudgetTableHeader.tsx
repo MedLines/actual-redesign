@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { MonthMenu } from '../menus/MonthMenu';
 import { hasPlan, plannedExpenses } from '../shared/budgetMonth';
+import { useShareWords } from '../shared/useShareWords';
 import { useShownMonths } from '../shared/useShownMonths';
 import { MonthSummary } from '../summary/MonthSummary';
 import { BudgetViewMenu } from '../views/BudgetViewMenu';
@@ -27,11 +28,11 @@ import { formatMonth } from '@/lib/months';
 const nameOf = ({ month }: BudgetMonth) => formatMonth(month, 'MMMM');
 
 /** The totals of one month, over its groups. */
-function totalsOf(budget: BudgetMonth, isPlanned: boolean) {
+function totalsOf(budget: BudgetMonth, isPlanned: boolean, tip: string) {
   const { totalSpent, totalBalance } = budget;
   const funds = totalBalance - totalSpent;
   return {
-    bar: <CategoryBar share={funds > 0 ? totalBalance / funds : 0} />,
+    bar: <CategoryBar share={funds > 0 ? totalBalance / funds : 0} tip={tip} />,
     budgeted: <Amount value={plannedExpenses(budget)} fraction="hide" />,
     spent: <Amount value={0 - totalSpent} fraction="hide" />,
     balance: (
@@ -61,6 +62,7 @@ export function BudgetTableHeader({
   const { month: chosen, goTo } = useShownMonths();
   const { view } = useBudgetView(budget);
   const names = useViewNames(nameOf(budget));
+  const wordsOf = useShareWords();
   const [first] = seen;
   const onlyMonth = budgets.length === 1 ? first : undefined;
 
@@ -100,7 +102,15 @@ export function BudgetTableHeader({
       }
       cells={
         onlyMonth &&
-        monthCells([onlyMonth], each => totalsOf(each, hasPlan(budget)))
+        monthCells([onlyMonth], each => {
+          const isPlanned = hasPlan(budget);
+          const { totalBalance: balance, totalSpent: spent } = each;
+          return totalsOf(
+            each,
+            isPlanned,
+            wordsOf({ balance, spent }, isPlanned),
+          );
+        })
       }
       groups={
         onlyMonth
