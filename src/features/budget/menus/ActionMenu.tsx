@@ -8,8 +8,10 @@ type ActionMenuProps = {
   /** What the actions are about. */
   label: string;
   groups: ActionGroups;
-  size?: 'alone' | 'row';
+  size?: 'alone' | 'row' | 'small';
   align?: 'start' | 'end';
+  /** `onRowHover` shows them when you point at the row. */
+  appears?: 'always' | 'onRowHover';
 };
 
 /** The three dots with everything that can be done. A phone shows the same actions as a list. */
@@ -18,13 +20,20 @@ export function ActionMenu({
   groups,
   size = 'row',
   align = 'start',
+  appears,
 }: ActionMenuProps) {
   return (
     <Menu
       label={label}
       align={align}
       trigger={
-        <IconButton icon="more" label={label} size={size} look="quiet" />
+        <IconButton
+          icon="more"
+          label={label}
+          size={size}
+          look="quiet"
+          appears={appears}
+        />
       }
     >
       {groups.map((actions, index) => (

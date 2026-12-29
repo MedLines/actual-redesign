@@ -14,18 +14,20 @@ export const columnWidths = {
   short: '74px',
   amount: 'clamp(80px, 9.5cqi + 27px, 95px)',
   amountWide: 'clamp(80px, 15.2cqi, 108px)',
-  amountNarrow: 'clamp(64px, 12cqi, 72px)',
+  amountNarrow: 'clamp(64px, 3cqi + 36px, 72px)',
   amountOf: 'minmax(132px, 0.4fr)',
   number: '60px',
   label: 'minmax(88px, 0.6fr)',
   labelNarrow: 'minmax(72px, 0.6fr)',
   text: 'minmax(0, 1.1fr)',
-  name: 'minmax(132px, 1.1fr)',
+  name: 'minmax(min(132px, 16cqi), 1.1fr)',
   /** For a table with so many columns that the name can't keep 132. */
   nameNarrow: 'minmax(80px, 1.1fr)',
   wide: 'minmax(0, 1.2fr)',
   bar: 'clamp(40px, 38.6cqi - 142px, 133px)',
-  barNarrow: 'minmax(32px, 0.4fr)',
+  barNarrow: 'minmax(24px, 0.4fr)',
+  /** Nothing, between two groups of columns. With the space on both sides it is wider than between two columns. */
+  between: 'clamp(4px, 5.2cqi - 54px, 28px)',
   /** A bar in most rows and a small `Button` in some, which needs its whole width. */
   barOrButton: 'minmax(56px, 0.4fr)',
   equal: 'minmax(0, 1fr)',

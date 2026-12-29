@@ -89,8 +89,13 @@ const listTitleClass = css({
 // One height for both, so the rows below stay where they are when one becomes the other.
 const withTwoLinesClass = css({
   alignItems: 'end',
-  height: '72px',
-  paddingBlock: space[12],
+  height: '80px',
+  paddingBlock: space[16],
+});
+// The same height in two equal halves, with the line under the groups in the middle.
+const withGroupsClass = css({
+  gridTemplateRows: '1fr 1fr',
+  height: '80px',
 });
 const stickyClass = css(stuckCard);
 const titleClass = css({
@@ -205,50 +210,50 @@ export function TableHeader({
     };
   };
 
+  const headers = shown.map((column, index) => (
+    <div
+      key={column.slot ?? column.id}
+      role="columnheader"
+      data-moves={look === 'list' ? 'line' : undefined}
+      className={`${cellClass} ${column.align === 'end' ? endClass : ''} ${cells?.[column.id] === undefined ? '' : withTotalClass}`}
+      style={placeOf(column, index)}
+      aria-sort={
+        sort?.columnId === column.id ? ariaSort[sort.direction] : undefined
+      }
+    >
+      {index === 0 && title !== undefined ? (
+        label(column, index)
+      ) : (
+        // Totals and names of months are two headers in one place: one fades in for the other.
+        <div
+          key={cells ? 'total' : 'name'}
+          data-moves={look === 'list' ? 'cell' : undefined}
+          data-side={column.align}
+          className={`${labelClass} ${cells?.[column.id] === undefined ? '' : totalLabelClass}`}
+        >
+          {label(column, index)}
+        </div>
+      )}
+      {cells?.[column.id] !== undefined && (
+        <div data-moves="cell" data-side={column.align} className={totalClass}>
+          {cells[column.id]}
+        </div>
+      )}
+    </div>
+  ));
+
   return (
     <div
       role="row"
       data-table-header
       data-moves={look === 'list' ? 'line' : undefined}
-      className={`${headerClass} ${looks[look]} ${look === 'report' ? '' : edgeClass} ${look === 'report' ? (title === undefined ? '' : reportTitleClass) : listTitleClass} ${cells || groups ? withTwoLinesClass : ''} ${isSticky ? stickyClass : ''}`}
+      className={`${headerClass} ${looks[look]} ${look === 'report' ? '' : edgeClass} ${look === 'report' ? (title === undefined ? '' : reportTitleClass) : listTitleClass} ${groups ? withGroupsClass : cells ? withTwoLinesClass : ''} ${isSticky ? stickyClass : ''}`}
       style={{ gridTemplateColumns: template }}
     >
+      {/* The keyboard goes through it from the left: the title, the groups, the columns. */}
+      {headers.slice(0, 1)}
       {groups && <ColumnGroups groups={groups} />}
-      {shown.map((column, index) => (
-        <div
-          key={column.slot ?? column.id}
-          role="columnheader"
-          data-moves={look === 'list' ? 'line' : undefined}
-          className={`${cellClass} ${column.align === 'end' ? endClass : ''} ${cells?.[column.id] === undefined ? '' : withTotalClass}`}
-          style={placeOf(column, index)}
-          aria-sort={
-            sort?.columnId === column.id ? ariaSort[sort.direction] : undefined
-          }
-        >
-          {index === 0 && title !== undefined ? (
-            label(column, index)
-          ) : (
-            // Totals and names of months are two headers in one place: one fades in for the other.
-            <div
-              key={cells ? 'total' : 'name'}
-              data-moves={look === 'list' ? 'cell' : undefined}
-              data-side={column.align}
-              className={`${labelClass} ${cells?.[column.id] === undefined ? '' : totalLabelClass}`}
-            >
-              {label(column, index)}
-            </div>
-          )}
-          {cells?.[column.id] !== undefined && (
-            <div
-              data-moves="cell"
-              data-side={column.align}
-              className={totalClass}
-            >
-              {cells[column.id]}
-            </div>
-          )}
-        </div>
-      ))}
+      {headers.slice(1)}
     </div>
   );
 }

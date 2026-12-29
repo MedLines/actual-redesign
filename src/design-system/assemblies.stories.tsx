@@ -135,7 +135,7 @@ function BudgetTable({ onOpen }: { onOpen: (category: Category) => void }) {
   return (
     <Table label="December 2026" columns={columns}>
       <TableHeader
-        title="All of December"
+        title="December"
         actions={
           <IconButton icon="note" label="Add note" size="row" look="quiet" />
         }

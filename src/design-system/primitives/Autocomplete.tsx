@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ComboBox,
   Header,
@@ -96,6 +96,8 @@ export function Autocomplete({
   // What is typed while searching. Nothing typed means the choice is shown.
   const [typed, setTyped] = useState<string | null>(null);
   const isSearching = typed !== null && typed !== chosen;
+  // A name that is being made is not a search for one that looks like it.
+  const isCreating = useRef(false);
   const shownGroups = groups
     .map(group => ({
       ...group,
@@ -136,13 +138,17 @@ export function Autocomplete({
   return (
     <ComboBox
       inputValue={typed ?? chosen}
-      onInputChange={setTyped}
+      onInputChange={text => {
+        isCreating.current = false;
+        setTyped(text);
+      }}
       value={value}
       onChange={key => {
         if (key === createId) {
           // The new name stays in the field until it is a choice. An empty moment in between would open the list again.
           const name = (typed ?? '').trim();
           setTyped(name);
+          isCreating.current = true;
           onCreate?.(name);
           return;
         }
@@ -151,7 +157,8 @@ export function Autocomplete({
       }}
       onBlur={() => {
         if (typed?.trim() === '' && value !== null) onChange(null);
-        else keepMatch();
+        else if (!isCreating.current) keepMatch();
+        isCreating.current = false;
         setTyped(null);
       }}
       // The options arrive filtered, so React Aria must not build its own filtered copy of the list.

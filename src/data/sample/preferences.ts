@@ -27,6 +27,7 @@ const defaultDevicePreferences: DevicePreferences = {
   'ui.fromActualBannerClosed': false,
   'tour.introSeen': false,
   'ui.designerNoteSeen': false,
+  'ui.firstUsedAt': 0,
   notifyWhenUpdateIsAvailable: true,
   'flags.updateNotificationShownForVersion': null,
 };

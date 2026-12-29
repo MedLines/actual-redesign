@@ -16,6 +16,8 @@ type PhoneExpenseGroupProps = {
   group: ExpenseGroupMonth;
   month: string;
   isPlanned: boolean;
+  /** With a part of its categories, which then always show. */
+  isInView: boolean;
 };
 
 /** A group as a card, with what is left in each category. */
@@ -23,6 +25,7 @@ export function PhoneExpenseGroup({
   group,
   month,
   isPlanned,
+  isInView,
 }: PhoneExpenseGroupProps) {
   const { t } = useTranslation();
   const short = useShortAmount();
@@ -46,7 +49,12 @@ export function PhoneExpenseGroup({
   };
 
   return (
-    <GroupCard group={group} amount={group.balance} amountLabel={t('Balance')}>
+    <GroupCard
+      group={group}
+      amount={group.balance}
+      amountLabel={t('Balance')}
+      isInView={isInView}
+    >
       {shown(group.categories, showsHidden).map(category => {
         const { hue, icon } = pictureOf(category.id);
         return (

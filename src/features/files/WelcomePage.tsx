@@ -104,7 +104,7 @@ export function WelcomePage() {
           </div>
         </Arrival>
       </div>
-      <CreditLine look="buttons" />
+      <CreditLine />
       <ImportDialog />
     </main>
   );

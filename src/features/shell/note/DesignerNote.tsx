@@ -7,35 +7,43 @@ import { Button, CornerNote, Text } from '@/design-system';
 import { DesignerLink, FeedbackMenu } from '@/features/shared';
 import { DIALOG, paths } from '@/navigation';
 
-/** Says once who designed the app, when someone opens a second page and has seen the first. */
+/** Someone has looked around by then. */
+const AFTER_FIRST_USE = 2 * 60_000;
+/** Someone who comes back later first sees the page they came for. */
+const AFTER_OPENING = 10_000;
+
+/** Says once who designed the app, some time after someone first used it. It stays until it is closed. */
 export function DesignerNote() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const [params] = useSearchParams();
   const { data: preferences } = useDevicePreferences();
   const { setDevicePreferences } = usePreferenceActions();
-  const page = pathname.split('/')[1] ?? '';
-  const [first, setFirst] = useState(page);
-  const [hasMoved, setHasMoved] = useState(false);
-  // The bare address leads on to a page by itself.
-  if (first === '' && page !== '') setFirst(page);
-  else if (!hasMoved && page !== first) setHasMoved(true);
+  const [isOpen, setIsOpen] = useState(false);
+  const isNew = preferences?.['ui.designerNoteSeen'] === false;
+  const firstUsedAt = preferences?.['ui.firstUsedAt'];
 
-  const isShown =
-    hasMoved &&
-    preferences?.['ui.designerNoteSeen'] === false &&
-    // Settings says the same at the top.
-    pathname !== paths.settings() &&
-    !params.has(DIALOG);
-  const [wasShown, setWasShown] = useState(false);
-  if (isShown && !wasShown) setWasShown(true);
-  const hasLeft = wasShown && !isShown;
-  // Whatever took it away, it does not come back.
   useEffect(() => {
-    if (hasLeft) void setDevicePreferences({ 'ui.designerNoteSeen': true });
-  }, [hasLeft, setDevicePreferences]);
+    if (!isNew || firstUsedAt === undefined) return;
+    if (firstUsedAt === 0) {
+      void setDevicePreferences({ 'ui.firstUsedAt': Date.now() });
+      return;
+    }
+    const left = firstUsedAt + AFTER_FIRST_USE - Date.now();
+    const timer = window.setTimeout(
+      () => {
+        setIsOpen(true);
+        // Also for someone who leaves without closing it.
+        void setDevicePreferences({ 'ui.designerNoteSeen': true });
+      },
+      Math.max(AFTER_OPENING, left),
+    );
+    return () => window.clearTimeout(timer);
+  }, [isNew, firstUsedAt, setDevicePreferences]);
 
-  if (!isShown) return null;
+  // Settings says the same at the top, and a dialog comes first.
+  const isAway = pathname === paths.settings() || params.has(DIALOG);
+  if (!isOpen || isAway) return null;
   return (
     <CornerNote
       label={t('About this redesign')}
@@ -44,7 +52,7 @@ export function DesignerNote() {
           trigger={<Button size="small">{t('Send feedback')}</Button>}
         />
       }
-      onClose={() => void setDevicePreferences({ 'ui.designerNoteSeen': true })}
+      onClose={() => setIsOpen(false)}
     >
       <DesignerLink size="body" />
       <Text size="small" tone="mid">

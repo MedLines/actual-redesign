@@ -4,10 +4,12 @@ import { css } from '@emotion/css';
 
 import { AppliedFilters } from '../conditions/AppliedFilters';
 import { SavedFilterActions } from '../conditions/SavedFilterActions';
+import { SavedFilterButtons } from '../conditions/SavedFilterButtons';
 import type { ListState } from '../page/useListState';
 
 import { usePeriodText } from './usePeriodText';
 
+import { useFilters } from '@/data';
 import { Amount, FilterChip, Inline, Text, theme } from '@/design-system';
 
 type RegisterFiltersProps = {
@@ -37,7 +39,17 @@ export function RegisterFilters({
   const { t } = useTranslation();
   const periodText = usePeriodText();
   const { period, onlyIds } = list;
-  if (!list.isNarrowed) return null;
+  const { data: saved = [] } = useFilters();
+  if (!list.isNarrowed) {
+    if (saved.length === 0) return null;
+    return (
+      <div className={`${rowClass} ${surface === 'card' ? onCardClass : ''}`}>
+        <Inline gap={8} layout="wrap">
+          <SavedFilterButtons onPick={list.applySaved} />
+        </Inline>
+      </div>
+    );
+  }
   return (
     <div className={`${rowClass} ${surface === 'card' ? onCardClass : ''}`}>
       <Inline gap={8} layout="wrap">

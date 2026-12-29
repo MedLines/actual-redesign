@@ -48,6 +48,8 @@ const titleClass = css({
   gap: space[4],
   minWidth: 0,
   '& button > svg': { color: color.inkDim },
+  // The room around the dots is not room between the words.
+  '& > button:not(:first-child)': { margin: `0 -${space[4]}` },
 });
 const cellClass = css({ minWidth: 0 });
 const endClass = css({ textAlign: 'right' });

@@ -1,8 +1,12 @@
 import { useTranslation } from 'react-i18next';
 
+import { MonthMenu } from '../menus/MonthMenu';
 import { hasPlan, plannedExpenses } from '../shared/budgetMonth';
 import { useShownMonths } from '../shared/useShownMonths';
 import { MonthSummary } from '../summary/MonthSummary';
+import { BudgetViewMenu } from '../views/BudgetViewMenu';
+import { useBudgetView } from '../views/useBudgetView';
+import { useViewNames } from '../views/useViewNames';
 
 import { columnId, monthCells } from './budgetColumns';
 
@@ -11,6 +15,7 @@ import {
   Amount,
   CategoryBar,
   Heading,
+  IconButton,
   Inline,
   PlainButton,
   TableHeader,
@@ -22,7 +27,7 @@ import { formatMonth } from '@/lib/months';
 const nameOf = ({ month }: BudgetMonth) => formatMonth(month, 'MMMM');
 
 /** The totals of one month, over its groups. */
-function totalsOf(budget: BudgetMonth) {
+function totalsOf(budget: BudgetMonth, isPlanned: boolean) {
   const { totalSpent, totalBalance } = budget;
   const funds = totalBalance - totalSpent;
   return {
@@ -34,7 +39,7 @@ function totalsOf(budget: BudgetMonth) {
         value={totalBalance}
         fraction="hide"
         size="title"
-        tone={hasPlan(budget) ? 'negative' : 'plain'}
+        tone={isPlanned ? 'negative' : 'plain'}
       />
     ),
   };
@@ -43,12 +48,20 @@ function totalsOf(budget: BudgetMonth) {
 /** The totals of one month, or the names of several with what each has left to budget. */
 export function BudgetTableHeader({
   budgets,
+  seen,
+  budget,
 }: {
   budgets: readonly BudgetMonth[];
+  /** The same months with only the categories that show, for the totals. */
+  seen: readonly BudgetMonth[];
+  /** The chosen month. */
+  budget: BudgetMonth;
 }) {
   const { t } = useTranslation();
   const { month: chosen, goTo } = useShownMonths();
-  const [first] = budgets;
+  const { view } = useBudgetView(budget);
+  const names = useViewNames(nameOf(budget));
+  const [first] = seen;
   const onlyMonth = budgets.length === 1 ? first : undefined;
 
   // One header for both, so its parts can move to their new place.
@@ -56,46 +69,73 @@ export function BudgetTableHeader({
     <TableHeader
       isSticky
       title={
-        onlyMonth
-          ? t('All of {{month}}', { month: nameOf(onlyMonth) })
-          : t('Categories')
+        view
+          ? names[view].name
+          : onlyMonth
+            ? nameOf(onlyMonth)
+            : t('Categories')
       }
       actions={
-        onlyMonth && (
-          <NoteButton
-            noteId={`budget-${onlyMonth.month}`}
-            name={nameOf(onlyMonth)}
-            canAdd
+        <>
+          <BudgetViewMenu
+            budget={budget}
+            trigger={
+              <IconButton
+                icon="filter"
+                label={t('Choose what shows')}
+                size="small"
+                look="quiet"
+                isPressed={view !== null}
+              />
+            }
           />
-        )
+          {onlyMonth && (
+            <NoteButton
+              noteId={`budget-${onlyMonth.month}`}
+              name={nameOf(onlyMonth)}
+              canAdd
+            />
+          )}
+        </>
       }
-      cells={onlyMonth && monthCells([onlyMonth], totalsOf)}
+      cells={
+        onlyMonth &&
+        monthCells([onlyMonth], each => totalsOf(each, hasPlan(budget)))
+      }
       groups={
         onlyMonth
           ? undefined
-          : budgets.map(budget => ({
-              id: budget.month,
+          : budgets.map(shown => ({
+              id: shown.month,
+              isCurrent: shown.month === chosen,
               columnIds: (['bar', 'budgeted', 'spent', 'balance'] as const).map(
-                column => columnId(budget.month, column),
+                column => columnId(shown.month, column),
               ),
               title: (
                 <Inline gap={4}>
-                  <PlainButton onPress={() => goTo(budget.month)}>
-                    {budget.month === chosen ? (
-                      <Heading level={2}>{nameOf(budget)}</Heading>
+                  <PlainButton onPress={() => goTo(shown.month)}>
+                    {shown.month === chosen ? (
+                      <Heading level={2}>{nameOf(shown)}</Heading>
                     ) : (
                       <Text size="title" tone="mid">
-                        {nameOf(budget)}
+                        {nameOf(shown)}
                       </Text>
                     )}
                   </PlainButton>
                   <NoteButton
-                    noteId={`budget-${budget.month}`}
-                    name={nameOf(budget)}
+                    noteId={`budget-${shown.month}`}
+                    name={nameOf(shown)}
+                  />
+                  <MonthMenu
+                    month={shown.month}
+                    size="small"
+                    appears="onRowHover"
                   />
                 </Inline>
               ),
-              end: <MonthSummary budget={budget} />,
+              end: (
+                <MonthSummary budget={shown} isQuiet={shown.month !== chosen} />
+              ),
             }))
       }
     />
