@@ -45,6 +45,12 @@ export function followFinger(
     'touchstart',
     event => {
       const [touch] = event.changedTouches;
+      // The only finger is a new one, so the end of the last one got lost with what it was on.
+      if (finger !== null && event.touches.length === 1) {
+        finger = null;
+        if (isFollowing) onEnd({ x: 0, y: 0 }, null);
+        isFollowing = false;
+      }
       // A second finger changes nothing.
       if (finger !== null || !touch || event.touches.length > 1) return;
       if (canStart && !canStart(event.target as Element)) return;

@@ -29,6 +29,8 @@ export function dragRow(
       for (const name of ['transform', 'transition', 'z-index', 'box-shadow'])
         each.style.removeProperty(name);
     rows = [];
+    // An order that comes from elsewhere ends a drag, which was about the old one.
+    row = undefined;
   };
   /** How far the rows between `from` and `to` make room. */
   const makeRoom = () => {

@@ -14,10 +14,11 @@ const REFUSED_AFTER = 400;
 const down = (y: number) => `translateY(${y}px)`;
 
 /** Whether a finger that goes down here has nothing to scroll back first. */
-function canDrag(target: Element, box: HTMLElement): boolean {
+function canDrag(target: Element, box: HTMLElement, hasTyped: boolean) {
   if (box.hasAttribute('data-exiting')) return false;
   // The title stays in place while the rest scrolls, so it always takes hold.
   const isTitle = target.closest('header') !== null;
+  if (hasTyped && !isTitle) return false;
   for (
     let each: Element | null = target;
     each && each !== box;
@@ -41,6 +42,8 @@ export function dragDown(box: HTMLElement, close: () => void): () => void {
   const veil = box.parentElement;
   let from = 0;
   let y = 0;
+  /** A form keeps what was typed only once it is saved, so a flick in it closes nothing. */
+  let hasTyped = false;
   let refused: ReturnType<typeof setTimeout> | undefined;
 
   const clear = () => {
@@ -84,8 +87,12 @@ export function dragDown(box: HTMLElement, close: () => void): () => void {
     }, REFUSED_AFTER);
   };
 
+  const noteTyping = ({ target }: Event) => {
+    if (target instanceof Element && target.closest('form')) hasTyped = true;
+  };
+  box.addEventListener('input', noteTyping);
   const stop = followFinger(box, {
-    canStart: target => canDrag(target, box),
+    canStart: target => canDrag(target, box, hasTyped),
     isOurs: way => way.y > 0 && way.y > Math.abs(way.x),
     onStart: () => {
       // It may still be on its way up, or back.
@@ -111,6 +118,7 @@ export function dragDown(box: HTMLElement, close: () => void): () => void {
   });
   return () => {
     clearTimeout(refused);
+    box.removeEventListener('input', noteTyping);
     stop();
   };
 }
