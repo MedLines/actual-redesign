@@ -13,6 +13,10 @@ async function drag(
   target: Locator,
   { x = 0, y = 0 }: Way,
 ): Promise<void> {
+  // A sheet may still be on its way up.
+  await expect(
+    page.locator('[data-moves="dialog"][data-entering]'),
+  ).toHaveCount(0);
   const box = await target.boundingBox();
   if (!box) throw new Error('There is nothing to drag');
   const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -84,6 +88,32 @@ test('what was typed is saved when a finger pulls the sheet down', async ({
   });
   await expect(sheet).toBeHidden();
   await expect(category(page, 'Groceries')).toContainText('$600');
+});
+
+test('a flick in a form that was filled in keeps it open', async ({ page }) => {
+  await page.goto('/accounts/checking?dialog=note&item=account-checking');
+  const sheet = page.getByRole('dialog');
+  const note = sheet.getByRole('textbox').first();
+  await note.fill('Ask for a new card');
+  await drag(page, note, { y: 420 });
+  await page.waitForTimeout(500);
+  await expect(note).toHaveValue('Ask for a new card');
+});
+
+test('a tab opens its page without the sheet that was left', async ({
+  page,
+}) => {
+  await page.goto('/budget');
+  await page.getByRole('main').getByText('Spent in December').tap();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Everything' })
+    .tap();
+  await expect(page).toHaveURL(/\/accounts\/all/);
+  await page.getByRole('link', { name: 'Budget', exact: true }).tap();
+  await expect(page).toHaveURL(/\/budget$/);
+  await expect(page.getByRole('dialog')).toBeHidden();
 });
 
 test('two quick presses on Back go one page back', async ({ page }) => {

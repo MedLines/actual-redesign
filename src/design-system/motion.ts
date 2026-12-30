@@ -124,9 +124,12 @@ export const motion = {
   /** The title of a phone gets smaller as the page scrolls up. Follows the scrolling, not time. */
   whileScrolled: {
     transformOrigin: 'left center',
-    animation: `${getSmaller} linear both`,
-    animationTimeline: 'scroll(root block)',
-    animationRange: `0px ${theme.space[48]}`,
+    // Without this a browser that cannot follow the scrolling shows only the end.
+    '@supports (animation-timeline: scroll())': {
+      animation: `${getSmaller} linear both`,
+      animationTimeline: 'scroll(root block)',
+      animationRange: `0px ${theme.space[48]}`,
+    },
   },
   /** Something that goes from one place or length to another. */
   move: {
