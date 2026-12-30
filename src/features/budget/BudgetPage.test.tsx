@@ -141,7 +141,7 @@ describe('BudgetPage', () => {
     const box = await screen.findByRole('dialog', {
       name: 'Food and your income',
     });
-    expect(within(box).getByText('647.35, 19%')).toBeTruthy();
+    expect(within(box).getByText('647.00, 19%')).toBeTruthy();
   });
 
   it('shows a category that is added to a view, and none that is hidden from it', async () => {

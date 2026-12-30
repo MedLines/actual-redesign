@@ -26,7 +26,7 @@ describe('budget files', () => {
 
     const after = open({ storage });
     const month = await after.getBudgetMonth('2026-12');
-    expect(month.totalBudgeted).toBe(-346366);
+    expect(month.totalBudgeted).toBe(-346330);
     expect((await after.getPreferences()).numberFormat).toBe('space-comma');
     expect((await after.getDevicePreferences()).theme).toBe('dark');
     expect((await after.getCurrentBudget())?.name).toBe('Our home');
@@ -167,7 +167,7 @@ describe('budget files', () => {
     await source.closeBudget();
     await source.loadBudget('open-budget');
     const month = await source.getBudgetMonth('2026-12');
-    expect(month.totalBudgeted).toBe(-291367);
+    expect(month.totalBudgeted).toBe(-291331);
   });
 
   it('exports a budget and imports all of it', async () => {

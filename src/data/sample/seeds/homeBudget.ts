@@ -131,6 +131,8 @@ export function homeBudget(): BudgetDocument {
           'budget-2026-12':
             'The office dinner put Eating out over. Less in January.',
           [idFromName('Clothes')]: 'Winter coat, once every few years',
+          [idFromName('Rent')]:
+            'A little extra each month, to get one month ahead',
         },
         preferences: {
           budgetType: 'envelope',
