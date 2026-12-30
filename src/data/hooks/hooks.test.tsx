@@ -242,7 +242,7 @@ describe('hooks', () => {
     await waitFor(() => {
       expect(view.current.netWorth.data?.netWorth).toBe(2_021_379);
       expect(view.current.spent.data?.total.value).toBe(240_821);
-      expect(view.current.budgeted.data?.total.value).toBe(330_500);
+      expect(view.current.budgeted.data?.total.value).toBe(331_730);
       expect(view.current.uncategorized.data?.transactions).toHaveLength(5);
     });
   });

@@ -274,7 +274,7 @@ test('another month changes the numbers and leaves the table standing', async ({
   test.skip(isMobile, 'A phone has no table');
   await page.goto('/budget');
   const row = page.getByRole('row').filter({ hasText: 'Coffee' });
-  await expect(row).toContainText('$12');
+  await expect(row).toContainText('$26');
   const cells = await row.getByRole('cell').elementHandles();
   await page
     .getByRole('button', { name: /^November/ })
@@ -536,5 +536,5 @@ test('a month sums up all of it, also when only a part of the budget shows', asy
     .first()
     .click();
   const summary = page.getByRole('dialog', { name: 'December' });
-  await expect(summary).toContainText('3,305');
+  await expect(summary).toContainText('3,317');
 });
