@@ -32,7 +32,7 @@ const groups: SeedGroup[] = [
   {
     name: 'Saving up',
     categories: [
-      { name: 'Emergency fund', goal: { amount: 600000 } },
+      { name: 'Emergency fund', goal: { amount: 300000 } },
       { name: 'Summer trip', goal: { amount: 120000 } },
       { name: 'New laptop', goal: { amount: 140000 } },
       { name: 'New sofa', goal: { amount: 75000 } },

@@ -26,7 +26,7 @@ describe('budget files', () => {
 
     const after = open({ storage });
     const month = await after.getBudgetMonth('2026-12');
-    expect(month.totalBudgeted).toBe(-333500);
+    expect(month.totalBudgeted).toBe(-346366);
     expect((await after.getPreferences()).numberFormat).toBe('space-comma');
     expect((await after.getDevicePreferences()).theme).toBe('dark');
     expect((await after.getCurrentBudget())?.name).toBe('Our home');
@@ -167,7 +167,7 @@ describe('budget files', () => {
     await source.closeBudget();
     await source.loadBudget('open-budget');
     const month = await source.getBudgetMonth('2026-12');
-    expect(month.totalBudgeted).toBe(-278501);
+    expect(month.totalBudgeted).toBe(-291367);
   });
 
   it('exports a budget and imports all of it', async () => {
@@ -215,7 +215,7 @@ describe('budget files', () => {
     const [backup] = await source.getBackups('open-budget');
     await source.loadBackup(backup?.id ?? '');
     const month = await source.getBudgetMonth('2026-12');
-    expect(month.totalBudgeted).toBe(-330500);
+    expect(month.totalBudgeted).toBe(-331730);
     expect(await source.getBackups('open-budget')).toHaveLength(2);
   });
 
@@ -255,7 +255,7 @@ describe('the server', () => {
     await source.revertToServer();
     expect((await source.getSyncStatus()).state).toBe('synced');
     const month = await source.getBudgetMonth('2026-12');
-    expect(month.totalBudgeted).toBe(-330500);
+    expect(month.totalBudgeted).toBe(-331730);
   });
 
   it('can be missing or out of reach', async () => {

@@ -63,7 +63,7 @@ describe('BudgetPage', () => {
     expect(document.activeElement).toBe(await budgetedFor('Eating out'));
 
     await user.click(await screen.findByText('Undo'));
-    await waitFor(() => expect(field).toHaveProperty('value', '520'));
+    await waitFor(() => expect(field).toHaveProperty('value', '404'));
   });
 
   it('covers an overspent category from another one', async () => {
@@ -141,7 +141,7 @@ describe('BudgetPage', () => {
     const box = await screen.findByRole('dialog', {
       name: 'Food and your income',
     });
-    expect(within(box).getByText('805.00, 23%')).toBeTruthy();
+    expect(within(box).getByText('647.35, 19%')).toBeTruthy();
   });
 
   it('shows a category that is added to a view, and none that is hidden from it', async () => {
