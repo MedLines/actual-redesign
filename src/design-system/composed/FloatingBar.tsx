@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { css } from '@emotion/css';
 
+import { prefersLessMotion } from '../internal/movement/play';
 import { Amount } from '../primitives/Amount';
 import { media, theme } from '../theme';
 
@@ -56,6 +57,19 @@ const quietClass = css({
   opacity: 0.7,
 });
 
+/** What was chosen by holding it may be where the bar comes up. */
+function keepChosenInSight(bar: HTMLDivElement | null): void {
+  const chosen = document.querySelector('li[data-chosen]');
+  if (!bar || !chosen) return;
+  const { top } = bar.getBoundingClientRect();
+  const hidden = chosen.getBoundingClientRect().bottom - top;
+  if (hidden <= 0) return;
+  window.scrollBy({
+    top: hidden + parseInt(space[12], 10),
+    behavior: prefersLessMotion() ? 'auto' : 'smooth',
+  });
+}
+
 /** Keeps an amount and its buttons in sight while you work through a long list: reconciling, or a selection on a phone. */
 export function FloatingBar({
   label,
@@ -64,7 +78,13 @@ export function FloatingBar({
   children,
 }: FloatingBarProps) {
   return (
-    <div role="group" aria-label={label} className={barClass} data-floating-bar>
+    <div
+      ref={keepChosenInSight}
+      role="group"
+      aria-label={label}
+      className={barClass}
+      data-floating-bar
+    >
       <span className={valueClass}>
         <span className={quietClass}>{label}</span>
         <Amount value={value} />

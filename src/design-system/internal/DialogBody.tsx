@@ -33,6 +33,9 @@ type DialogBodyProps = {
 };
 
 const dialogClass = css({
+  '--dialog-ground': color.card,
+  // A field that gets the focus does not end up under the title.
+  scrollPaddingTop: space[64],
   display: 'flex',
   flex: 1,
   flexDirection: 'column',
@@ -42,11 +45,29 @@ const dialogClass = css({
   overscrollBehavior: 'contain',
 });
 const headerClass = css({
+  // It stays in place while the rest scrolls, on a ground as wide as the dialog.
+  position: 'sticky',
+  zIndex: 2,
+  top: 0,
+  paddingTop: 'var(--dialog-top)',
+  background: 'var(--dialog-ground)',
+  boxShadow: `-${space[28]} 0 0 var(--dialog-ground), ${space[28]} 0 0 var(--dialog-ground)`,
+  // What scrolls under it fades. The room below the title hides this at rest.
+  '&::after': {
+    content: '""',
+    position: 'absolute',
+    zIndex: -1,
+    insetInline: `-${space[28]}`,
+    top: '100%',
+    height: space[8],
+    background: 'linear-gradient(var(--dialog-ground), transparent)',
+    pointerEvents: 'none',
+  },
   display: 'flex',
   flex: 'none',
   alignItems: 'center',
   gap: space[8],
-  minHeight: size.control,
+  minHeight: `calc(${size.control} + var(--dialog-top))`,
   marginBottom: space[8],
   // On a phone a `Segmented` does not fit beside the title, so it takes the line below.
   [media.phone]: {
@@ -96,8 +117,18 @@ const actionsClass = css({
   '& > :nth-last-child(1 of :not(input))': { flex: 1 },
 });
 const insets = {
-  roomy: css({ padding: space[28], [media.phone]: { padding: space[20] } }),
-  tight: css({ padding: space[20] }),
+  roomy: css({
+    '--dialog-top': space[28],
+    padding: `0 ${space[28]} ${space[28]}`,
+    [media.phone]: {
+      '--dialog-top': space[20],
+      padding: `0 ${space[20]} ${space[20]}`,
+    },
+  }),
+  tight: css({
+    '--dialog-top': space[20],
+    padding: `0 ${space[20]} ${space[20]}`,
+  }),
 };
 const safeBottom = `max(${space[20]}, env(safe-area-inset-bottom))`;
 const safeAreaClass = css({ [media.phone]: { paddingBottom: safeBottom } });
@@ -115,7 +146,11 @@ const actionInsets = {
 const withActionsClass = css({ '&&': { paddingBottom: 0 } });
 const pageClass = css({
   [media.phone]: {
-    '&&': { paddingInline: space[16], paddingTop: space[8] },
+    '&&': {
+      '--dialog-top': `max(${space[8]}, env(safe-area-inset-top))`,
+      '--dialog-ground': color.page,
+      paddingInline: space[16],
+    },
     '& > header': { marginBottom: space[12] },
     '& > header > [slot="close"]': { order: -1 },
     '& > header > h2': {

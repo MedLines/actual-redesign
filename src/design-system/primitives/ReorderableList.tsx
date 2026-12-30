@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import {
   Button,
   DropIndicator,
@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 
 import { css } from '@emotion/css';
 
+import { dragRow } from '../internal/movement/dragRow';
 import { media, theme } from '../theme';
 
 import { Icon } from './Icon';
@@ -28,12 +29,13 @@ export type ReorderableItem = {
 type ReorderableListProps = {
   label: string;
   items: readonly ReorderableItem[];
-  /** Gets every id in the new order. */
-  onReorder: (ids: string[]) => void;
+  /** Gets every id in the new order, and the one that moved. */
+  onReorder: (ids: string[], movedId: string) => void;
 };
 
 const listClass = css({ outline: 'none' });
 const itemClass = css({
+  position: 'relative',
   display: 'flex',
   alignItems: 'center',
   gap: space[8],
@@ -58,8 +60,9 @@ const handleClass = css({
   borderRadius: corner.small,
   color: color.inkFaint,
   cursor: 'grab',
-  touchAction: 'none',
 });
+/** Takes a finger. React Aria lets nothing press the handle itself, only the row, which a finger would have to hold first. */
+const gripClass = css({ flex: 'none', touchAction: 'none' });
 const contentClass = css({ flex: 1, minWidth: 0 });
 const indicatorClass = css({
   '&[data-drop-target]': {
@@ -87,6 +90,28 @@ export function ReorderableList({
   onReorder,
 }: ReorderableListProps) {
   const { t } = useTranslation();
+  const listRef = useRef<HTMLDivElement>(null);
+  const landRef = useRef<() => void>(undefined);
+  const moveRef = useRef<(from: number, to: number) => void>(undefined);
+  const order = items.map(({ id }) => id);
+  useEffect(() => {
+    moveRef.current = (from, to) => {
+      const moved = order[from];
+      if (moved === undefined) return;
+      onReorder(order.toSpliced(from, 1).toSpliced(to, 0, moved), moved);
+    };
+  });
+  useEffect(() => {
+    if (!listRef.current) return;
+    const { stop, land } = dragRow(listRef.current, (from, to) =>
+      moveRef.current?.(from, to),
+    );
+    landRef.current = land;
+    return stop;
+  }, []);
+  const orderKey = order.join();
+  // The rows are where the finger left them, so nothing is to move any more.
+  useLayoutEffect(() => landRef.current?.(), [orderKey]);
   const { dragAndDropHooks } = useDragAndDrop({
     getItems: keys =>
       [...keys].map(key => ({
@@ -99,7 +124,8 @@ export function ReorderableList({
       const at =
         rest.indexOf(String(target.key)) +
         (target.dropPosition === 'after' ? 1 : 0);
-      onReorder(rest.toSpliced(at, 0, ...[...keys].map(String)));
+      const moved = [...keys].map(String);
+      onReorder(rest.toSpliced(at, 0, ...moved), moved[0] ?? '');
     },
     renderDropIndicator: target => (
       <DropIndicator target={target} className={indicatorClass} />
@@ -110,6 +136,7 @@ export function ReorderableList({
   });
   return (
     <GridList
+      ref={listRef}
       className={listClass}
       aria-label={label}
       items={items}
@@ -119,13 +146,15 @@ export function ReorderableList({
     >
       {item => (
         <GridListItem id={item.id} textValue={item.label} className={itemClass}>
-          <Button
-            slot="drag"
-            className={handleClass}
-            aria-label={t('Move {{name}}', { name: item.label })}
-          >
-            <Icon name="grip" size={16} />
-          </Button>
+          <span className={gripClass} data-row-handle>
+            <Button
+              slot="drag"
+              className={handleClass}
+              aria-label={t('Move {{name}}', { name: item.label })}
+            >
+              <Icon name="grip" size={16} />
+            </Button>
+          </span>
           <span className={contentClass}>{item.content}</span>
           {item.end}
         </GridListItem>

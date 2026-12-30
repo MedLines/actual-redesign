@@ -2,13 +2,8 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
 
 import { keyframes } from '@emotion/css';
 
-import { ticksAfter } from './internal/barLength';
-import {
-  play as move,
-  readPixels,
-  type PlayOptions,
-} from './internal/movement/play';
-import { cameAlone, wasPressed } from './internal/movement/watch';
+import { play as move } from './internal/movement/play';
+import { wasPressed } from './internal/movement/watch';
 import { media, theme } from './theme';
 
 export { prefersLessMotion } from './internal/movement/play';
@@ -54,6 +49,8 @@ const goneAtEnd = keyframes({
   '0%, 95%': { opacity: 1 },
   '100%': { opacity: 0 },
 });
+
+const getSmaller = keyframes({ to: { transform: 'scale(0.7)' } });
 
 const goneAtStart = keyframes({
   '0%': { opacity: 0 },
@@ -112,6 +109,25 @@ export const motion = {
     '&[data-pressed]': { transform: 'scale(0.97)' },
     [media.lessMotion]: { transition: 'none' },
   },
+  /** The same for a row or a word, which only changes its look. `pressed` is what in it is pressed. A finger that starts to scroll leaves it before this shows. */
+  rowPress: (pressed: string) => ({
+    transition: `background-color ${duration.move} ${ease.out}`,
+    [`&&:has(${pressed})`]: {
+      background: theme.color.fill,
+      transition: 'background-color 0ms 50ms',
+    },
+  }),
+  fade: {
+    transition: `opacity ${duration.fast} ${ease.out}`,
+    '&[data-pressed]': { opacity: 'var(--press-opacity, 0.6)' },
+  },
+  /** The title of a phone gets smaller as the page scrolls up. Follows the scrolling, not time. */
+  whileScrolled: {
+    transformOrigin: 'left center',
+    animation: `${getSmaller} linear both`,
+    animationTimeline: 'scroll(root block)',
+    animationRange: `0px ${theme.space[48]}`,
+  },
   /** Something that goes from one place or length to another. */
   move: {
     transition: `transform ${duration.move} ${ease.move}`,
@@ -166,103 +182,6 @@ export const motion = {
   digitInDown: whenItArrives(play(digitInDown, 'move')),
   digitOutDown: whenItArrives(play(digitOutDown, 'move')),
 } as const;
-
-/** Bars of a chart start one just after the other. All of them are there within half a second. */
-function delayOf(element: Element): number {
-  const slot = element.closest('[data-slot], li, [role="row"]');
-  const slots = slot?.parentElement?.children;
-  if (!slot || !slots) return 0;
-  const step = Math.min(14, 200 / slots.length);
-  return Math.min(200, Array.prototype.indexOf.call(slots, slot) * step);
-}
-
-const measuring: (() => () => void)[] = [];
-/**
- * Every bar that changed measures first, and only then they all move. One by
- * one, each movement would make the browser work out the page again.
- */
-function measureTogether(measure: () => () => void): void {
-  if (measuring.push(measure) > 1) return;
-  queueMicrotask(() => {
-    const moves = measuring.splice(0).map(each => each());
-    for (const start of moves) start();
-  });
-}
-
-type LengthMotion = {
-  axis?: 'X' | 'Y';
-  corner?: 'bar' | 'check';
-  /** For a bar that isn't drawn exactly as long as its `length`: its pixels in a track of that width. */
-  drawn?: (length: number, track: number) => number;
-  /** The ticks behind the bar. Its end uncovers them as it moves. */
-  uncovers?: RefObject<Element | null>;
-};
-
-/**
- * Moves a bar from its old length to its new one, and from nothing when a
- * switch brings another chart. What comes with a page or a pop-up is there
- * already. `length` is in any unit, as long as it stays the same one.
- */
-export function useLengthMotion(
-  ref: RefObject<HTMLElement | null>,
-  length: number,
-  { axis = 'X', corner = 'bar', drawn, uncovers }: LengthMotion = {},
-): void {
-  const previous = useRef<number | null>(null);
-  useLayoutEffect(() => {
-    const element = ref.current;
-    const isNew = previous.current === null;
-    // The bar of a new row or column comes in with it, as long as it is.
-    const grows =
-      element &&
-      cameAlone(element) &&
-      !element.closest('[data-moves="cell"], [data-moves="row"]');
-    const from = previous.current ?? (grows ? 0 : length);
-    previous.current = length;
-    if (!element || !wasPressed() || from === length || length === 0) return;
-    const ticks = uncovers?.current;
-    const go = (start: number, end: number) => {
-      // Drawn longer than it is, its round ends would get longer too.
-      if (start > end && !element.style.borderRadius) {
-        const round = readPixels(theme.corner[corner]);
-        const squeezed = `${(round * end) / start}px`;
-        move(
-          element,
-          {
-            borderRadius:
-              axis === 'X'
-                ? `${squeezed} / ${round}px`
-                : `${round}px / ${squeezed}`,
-          },
-          { borderRadius: `${round}px` },
-          { curve: 'move' },
-        );
-      }
-      const timing: PlayOptions =
-        isNew && from === 0
-          ? { time: 'grow', delay: delayOf(element) }
-          : { curve: 'move' };
-      move(
-        element,
-        { transform: `scale${axis}(${start / end})` },
-        { transform: `scale${axis}(1)` },
-        timing,
-      );
-      if (ticks)
-        move(
-          ticks,
-          { clipPath: ticksAfter(`${start}px`) },
-          { clipPath: ticksAfter(`${end}px`) },
-          timing,
-        );
-    };
-    if (!drawn) return go(from, length);
-    measureTogether(() => {
-      const track = element.parentElement?.clientWidth ?? 0;
-      return () => go(drawn(from, track), drawn(length, track));
-    });
-  }, [ref, length, axis, corner, drawn, uncovers]);
-}
 
 /** Something small that gets another place goes there, such as the cents when their number gets longer. `cause` is what can move it. */
 export function useFollow(

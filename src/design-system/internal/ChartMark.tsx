@@ -2,10 +2,10 @@ import { useRef, type CSSProperties } from 'react';
 
 import { css } from '@emotion/css';
 
-import { useLengthMotion } from '../motion';
 import { media, theme, type Hue } from '../theme';
 
 import { paleShade, shadeColor, type HueShade } from './hueShade';
+import { useLengthMotion } from './useLengthMotion';
 
 const { color, hue: hueColor } = theme;
 

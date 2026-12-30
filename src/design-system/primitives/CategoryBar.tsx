@@ -12,7 +12,7 @@ import {
   tickStep,
 } from '../internal/barLength';
 import { useChartTip } from '../internal/useChartTip';
-import { useLengthMotion } from '../motion';
+import { useLengthMotion } from '../internal/useLengthMotion';
 import { media, theme, type Hue } from '../theme';
 
 const { color, corner, hue: hueColor } = theme;

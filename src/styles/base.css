@@ -6,6 +6,24 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A page that is pulled down does not load again, and a field is not hidden by the title at the top. */
+@media (width < 760px) {
+  html {
+    overscroll-behavior-y: contain;
+    scroll-padding-top: 72px;
+  }
+}
+
+/* A finger that rests on something to press selects no words there. */
+@media (pointer: coarse) {
+  :where(button, [role='button'], [role='tab'], a[data-rac]) {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
 }
 
 /* Quiet scrollbars. The page keeps the room for its own, so nothing moves when it comes or goes. */
@@ -56,7 +74,6 @@ body {
   text-align: start;
   cursor: pointer;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
 }
 
 :where(h1, h2, h3, p, dl, dd, ul, ol, figure) {
@@ -77,6 +94,13 @@ body {
 :where(:focus-visible) {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+/* Typing in a field counts as a key. What gets the focus after a finger closed it needs no ring. */
+@media (pointer: coarse) {
+  html:not([data-by-key]) :where(a, button, [role='button']):focus-visible {
+    outline: none;
+  }
 }
 
 ::placeholder {

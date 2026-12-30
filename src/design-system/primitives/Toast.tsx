@@ -11,8 +11,10 @@ import { useTranslation } from 'react-i18next';
 import { css } from '@emotion/css';
 
 import { sinkAway } from '../internal/movement/leave';
+import { swipeAway } from '../internal/movement/swipeAway';
 import { motion } from '../motion';
 import { media, theme } from '../theme';
+import { useIsPhone } from '../useMedia';
 
 import { Button } from './Button';
 import { IconButton } from './IconButton';
@@ -55,24 +57,34 @@ export function useHasToast(): boolean {
 const regionClass = css({
   position: 'fixed',
   zIndex: 200,
-  bottom: space[24],
+  bottom: 0,
   left: '50%',
   maxWidth: 'calc(100vw - 24px)',
-  transform: 'translateX(-50%)',
+  // How far from the lower edge: above what stands there.
+  '--toast-lift': space[24],
+  transform: 'translate(-50%, calc(-1 * var(--toast-lift)))',
   outline: 'none',
-  [media.phone]: { bottom: '96px', width: 'calc(100vw - 24px)' },
+  ...motion.move,
+  [media.phone]: { '--toast-lift': '96px', width: 'calc(100vw - 24px)' },
   // Above a `FloatingBar`, whose buttons stay in reach.
   'html:has([data-floating-bar]) &': {
-    bottom: '88px',
-    [media.phone]: { bottom: '168px' },
+    '--toast-lift': '88px',
+    [media.phone]: { '--toast-lift': '168px' },
+  },
+  // A sheet covers the bar at the bottom. Only its own buttons are still in the way.
+  'html[data-veiled]:not(:has([data-moves="dialog"] footer)) &': {
+    [media.phone]: {
+      '--toast-lift': `max(${space[12]}, env(safe-area-inset-bottom))`,
+    },
   },
 });
 const toastClass = css({
   display: 'flex',
   alignItems: 'center',
   gap: space[12],
-  minHeight: '52px',
-  padding: `${space[4]} ${space[8]} ${space[4]} ${space[20]}`,
+  minHeight: space[48],
+  // The same room on the three sides of its button.
+  padding: `${space[8]} ${space[8]} ${space[8]} ${space[20]}`,
   borderRadius: corner.dialog,
   background: color.popover,
   boxShadow: shadow.popover,
@@ -90,11 +102,19 @@ const closeClass = css({ '& button': { color: 'inherit' } });
 /** The place where toasts appear. The app has one. */
 export function Toaster() {
   const { t } = useTranslation();
+  const isPhone = useIsPhone();
   return (
     <ToastRegion queue={queue} className={regionClass}>
       {({ toast: { content, key, ...rest } }) => (
         <AriaToast
-          ref={sinkAway}
+          ref={element => {
+            const sink = sinkAway(element);
+            const stop = element && swipeAway(element, () => queue.close(key));
+            return () => {
+              stop?.();
+              sink?.();
+            };
+          }}
           toast={{ content, key, ...rest }}
           className={toastClass}
         >
@@ -104,6 +124,7 @@ export function Toaster() {
           {content.action ? (
             <Button
               variant="onPopover"
+              size={isPhone ? 'regular' : 'small'}
               onPress={() => {
                 content.action?.onPress();
                 queue.close(key);
@@ -120,6 +141,7 @@ export function Toaster() {
                 icon="close"
                 label={t('Close')}
                 look="quiet"
+                size="row"
                 hasTooltip={false}
                 onPress={() => queue.close(key)}
               />

@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
+import { css } from '@emotion/css';
+
 import { useCategoryCommands } from '../shared/useCategoryCommands';
 
 import { useCategoryGroups } from '@/data';
-import { ReorderableList, Sheet, Text } from '@/design-system';
+import { media, ReorderableList, Sheet, Text, theme } from '@/design-system';
 
 type ReorderSheetProps = {
   /** The group whose categories move. Without one the groups themselves do. */
@@ -12,16 +14,8 @@ type ReorderSheetProps = {
   onClose: () => void;
 };
 
-/** The one that moved, and the one it stands before now. */
-function findMove(before: readonly string[], after: readonly string[]) {
-  const moved = after.find(id => {
-    const others = (ids: readonly string[]) =>
-      ids.filter(each => each !== id).join();
-    return others(before) === others(after);
-  });
-  if (moved === undefined) return null;
-  return { id: moved, targetId: after[after.indexOf(moved) + 1] ?? null };
-}
+/** What was done is said below the last row, which stays in reach. */
+const listClass = css({ [media.phone]: { marginBottom: theme.space[64] } });
 
 /** Puts groups, or the categories of one group, in another order. */
 export function ReorderSheet({ groupId, isOpen, onClose }: ReorderSheetProps) {
@@ -33,15 +27,12 @@ export function ReorderSheet({ groupId, isOpen, onClose }: ReorderSheetProps) {
     ? group.categories
     : groups.filter(({ is_income }) => !is_income);
 
-  const reorder = (ids: string[]) => {
-    const move = findMove(
-      items.map(({ id }) => id),
-      ids,
-    );
-    const item = items.find(({ id }) => id === move?.id);
-    if (!move || !item) return;
-    if (group) void moveCategory(item, group, move.targetId);
-    else void moveGroup(item, move.targetId);
+  const reorder = (ids: string[], movedId: string) => {
+    const item = items.find(({ id }) => id === movedId);
+    if (!item) return;
+    const nextId = ids[ids.indexOf(movedId) + 1] ?? null;
+    if (group) void moveCategory(item, group, nextId);
+    else void moveGroup(item, nextId);
   };
 
   return (
@@ -54,15 +45,17 @@ export function ReorderSheet({ groupId, isOpen, onClose }: ReorderSheetProps) {
       isOpen={isOpen}
       onOpenChange={onClose}
     >
-      <ReorderableList
-        label={t('Drag to change the order')}
-        items={items.map(({ id, name }) => ({
-          id,
-          label: name,
-          content: <Text>{name}</Text>,
-        }))}
-        onReorder={reorder}
-      />
+      <div className={listClass}>
+        <ReorderableList
+          label={t('Drag to change the order')}
+          items={items.map(({ id, name }) => ({
+            id,
+            label: name,
+            content: <Text>{name}</Text>,
+          }))}
+          onReorder={reorder}
+        />
+      </div>
     </Sheet>
   );
 }

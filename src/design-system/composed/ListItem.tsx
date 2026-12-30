@@ -4,6 +4,7 @@ import { css } from '@emotion/css';
 
 import { putAside } from '../internal/styles';
 import { useHold } from '../internal/useHold';
+import { motion } from '../motion';
 import { Amount, type AmountTone } from '../primitives/Amount';
 import { PlainButton } from '../primitives/PlainButton';
 import { Text } from '../primitives/Text';
@@ -64,6 +65,36 @@ const itemClass = css({
     padding: `${space[8]} ${space[16]}`,
     borderRadius: 0,
   },
+});
+/**
+ * The whole row takes the press, also where its end is. What stands there and
+ * can be pressed itself still does its own thing.
+ */
+const pressableClass = css({
+  isolation: 'isolate',
+  '--press-opacity': 1,
+  '&& > [data-press] > *': {
+    position: 'static',
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      zIndex: -1,
+      inset: 0,
+      width: 'auto',
+      height: 'auto',
+      translate: 'none',
+    },
+  },
+  '& > [data-end]': {
+    display: 'flex',
+    flex: 'none',
+    alignItems: 'center',
+    pointerEvents: 'none',
+    '& :is(a, button, input, label, [role="button"])': {
+      pointerEvents: 'auto',
+    },
+  },
+  ...motion.rowPress('[data-press] > [data-pressed]'),
 });
 const largeClass = css({ '&&': { minHeight: '64px' } });
 const withBarClass = css({
@@ -180,13 +211,14 @@ export function ListItem({
   const isPressable = href !== undefined || onPress !== undefined;
   return (
     <li
-      className={`${itemClass} ${size === 'large' ? largeClass : ''} ${bar ? withBarClass : ''} ${isDense ? denseClass : ''} ${isSelected ? selectedClass : ''} ${isDimmed ? dimmedClass : ''} ${tint ? tintClass : ''}`}
+      className={`${itemClass} ${isPressable ? pressableClass : ''} ${size === 'large' ? largeClass : ''} ${bar ? withBarClass : ''} ${isDense ? denseClass : ''} ${isSelected ? selectedClass : ''} ${isDimmed ? dimmedClass : ''} ${tint ? tintClass : ''}`}
       data-hue={tint}
+      data-chosen={isSelected || undefined}
       data-moves="row"
       {...holdHandlers}
     >
       {isPressable ? (
-        <div className={contentClass}>
+        <div className={contentClass} data-press>
           <PlainButton
             isFullWidth
             href={href}
@@ -204,7 +236,7 @@ export function ListItem({
           {content}
         </>
       )}
-      {end}
+      {isPressable && end ? <span data-end>{end}</span> : end}
     </li>
   );
 }

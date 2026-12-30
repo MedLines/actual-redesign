@@ -21,6 +21,7 @@ import { readTokens, settle } from './play';
 
 /** An answer to a press comes within this time. What changes later came by itself, and stays still. */
 const ANSWER_TIME = 2500;
+const JUST_NOW = 400;
 
 type Input = {
   kind: 'pointer' | 'key';
@@ -121,7 +122,7 @@ function compare(): void {
     oldPage.push(...holdPage(old, now, isPhone));
     // The new page comes in with what is on it, and not before.
     if (isWaiting()) {
-      before = { ...old, marks: now.marks, content: [] };
+      before = { ...old, marks: now.marks, content: [], whole: null };
       holdBack();
     } else {
       before = null;
@@ -182,6 +183,27 @@ if (typeof window !== 'undefined') {
 }
 
 let isWatching = false;
+
+/** The back button and the swipe of a phone are no press on the page, and still the last page goes back the way it came. */
+function watchBack(event: PopStateEvent): void {
+  const isPhone = window.matchMedia(media.phone.replace('@media ', '')).matches;
+  // Some browsers show the page that comes back by themselves.
+  const isShown = event.hasUAVisualTransition !== false;
+  // The back button of the page itself is one.
+  const wasPress = last && performance.now() - last.at < JUST_NOW;
+  if (!isWatching || !isPhone || isShown || wasPress) return;
+  last = {
+    kind: 'pointer',
+    at: performance.now(),
+    x: 0,
+    y: 0,
+    page: readPageId(),
+    dialogs: [...document.querySelectorAll('[data-moves="dialog"]')],
+  };
+  before = takePicture();
+}
+if (typeof window !== 'undefined')
+  window.addEventListener('popstate', watchBack, { capture: true });
 
 /**
  * Compares the page before a press with the page after it, and moves only what

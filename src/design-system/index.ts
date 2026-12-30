@@ -132,6 +132,7 @@ export {
   type Space,
   type ThemeName,
 } from './theme';
+export { prefersLessMotion } from './internal/movement/play';
 export {
   useHasSideColumn,
   useIsPhone,
