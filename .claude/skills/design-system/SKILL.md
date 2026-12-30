@@ -34,6 +34,7 @@ Find the part in `src/design-system/INDEX.md`, look up its props in Storybook, t
 - Every icon button has a `label`, which is also its tooltip.
 - Links take `href`, and `LinkProvider` sends them through the router. Use `onPress` for what stays on the page.
 - On a phone a `Dialog` and a `SidePanel` come up from the bottom by themselves. The actions of one row belong in a `Sheet` with an `ActionList` there, where a wide window has a `Menu`. Rows with columns do not change, so a phone shows an `ItemList` where a wide window shows a `Table`.
+- A finger on a phone: a sheet is pulled down to close it, a toast is pushed away and a row is taken by its handle. They follow the finger with `followFinger` in `internal/movement`; a new gesture uses it too. The whole of a `ListItem` takes a press, so its `end` needs no link of its own.
 
 ## Columns of a table
 

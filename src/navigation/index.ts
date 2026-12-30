@@ -1,3 +1,4 @@
+export { goBack } from './goBack';
 export { type AccountScope, paths, type ReportKind } from './paths';
 export { goSoon, useShownPath } from './shownPath';
 export { useAddressState } from './useAddressState';

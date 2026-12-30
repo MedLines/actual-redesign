@@ -36,7 +36,7 @@ const barClass = css({
     gridAutoColumns: 'minmax(0, 1fr)',
     alignItems: 'center',
     height: size.tabBar,
-    padding: `0 ${space[8]} ${space[24]}`,
+    padding: `0 ${space[8]} max(${space[24]}, env(safe-area-inset-bottom))`,
     borderRadius: `${corner.tabBar} ${corner.tabBar} 0 0`,
     background: color.tabBar,
     boxShadow: shadow.tabBar,

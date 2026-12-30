@@ -1,6 +1,8 @@
 import { useCallback, useMemo } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 
+import { goBack } from './goBack';
+
 export const DIALOG = 'dialog';
 const ITEM = 'item';
 const OPENED_HERE = 'openedHere';
@@ -41,7 +43,7 @@ export function useDialog(name: string): DialogState {
 
   const close = useCallback(() => {
     if (wasOpenedHere) {
-      void navigate(-1);
+      goBack(navigate);
       return;
     }
     setParams(

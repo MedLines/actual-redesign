@@ -46,6 +46,8 @@ export type Picture = {
   page: { id: string; order: number; depth: number } | null;
   /** What the page shows below its header, to let it go when another page comes. */
   content: Seen[];
+  /** The page of a phone with its header, which goes as one. */
+  whole: (Seen & { headerTop: number; title: string }) | null;
   /** The highlight in the sidebar when the press began. Another page lies above or below it. */
   start: DOMRect | null;
   scrolled: number;
@@ -92,6 +94,25 @@ function readPage(): Picture['page'] {
   );
 }
 
+function readWhole(): Picture['whole'] {
+  const element = document.querySelector<HTMLElement>(
+    '[data-moves="page"] main',
+  );
+  if (!element) return null;
+  const title = element.querySelector('[data-title]');
+  return {
+    element,
+    kind: 'page',
+    box: element.getBoundingClientRect(),
+    parent: element.parentElement,
+    card: null,
+    headerTop:
+      element.querySelector(':scope > header')?.getBoundingClientRect().top ??
+      0,
+    title: title ? getComputedStyle(title).transform : 'none',
+  };
+}
+
 /** With the picture from `before`, another page is not looked at part by part: nothing on it was there. */
 export function takePicture(before?: Picture): Picture {
   const page = readPage();
@@ -130,7 +151,9 @@ export function takePicture(before?: Picture): Picture {
   }));
   const start =
     [...marks].find(([list]) => list.matches(pageLists))?.[1].box ?? null;
-  return { seen, marks, page, content, start, scrolled: window.scrollY };
+  const whole = readWhole();
+  const scrolled = window.scrollY;
+  return { seen, marks, page, content, whole, start, scrolled };
 }
 
 /** Where the header of the page ends. */

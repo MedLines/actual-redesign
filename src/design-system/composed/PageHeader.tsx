@@ -4,11 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { css } from '@emotion/css';
 
 import { raisedRoundButtons } from '../internal/styles';
+import { motion } from '../motion';
 import { Heading } from '../primitives/Heading';
 import { IconButton } from '../primitives/IconButton';
 import { media, theme } from '../theme';
+import { useIsPhone } from '../useMedia';
 
-const { color, space } = theme;
+const { color, size, space } = theme;
 
 type PageHeaderProps = {
   title: string;
@@ -37,11 +39,22 @@ const headerClass = css({
   // One pixel short, so the outline of the card below keeps its top.
   background: `linear-gradient(${color.page}, ${color.page}) top / 100% calc(100% - 1px) no-repeat`,
   [media.phone]: {
-    position: 'static',
-    flexWrap: 'wrap',
-    minHeight: space[48],
-    margin: `0 0 ${space[12]}`,
-    padding: `${space[8]} 0 0`,
+    minHeight: `calc(${size.control} + ${space[8]})`,
+    margin: `0 -${space[16]} ${space[12]}`,
+    padding: `max(${space[8]}, env(safe-area-inset-top)) ${space[16]} 0`,
+    background: color.page,
+    // What scrolls under it fades. The room below the title hides this at rest.
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      // Under the edge of the round buttons.
+      zIndex: -1,
+      insetInline: 0,
+      top: '100%',
+      height: space[12],
+      background: `linear-gradient(${color.page}, transparent)`,
+      pointerEvents: 'none',
+    },
     ...raisedRoundButtons,
   },
 });
@@ -57,6 +70,7 @@ const titleClass = css({
   [media.phone]: {
     flex: '1 1 0',
     maxWidth: 'none',
+    ...motion.whileScrolled,
     '& > h1': {
       display: '-webkit-box',
       WebkitBoxOrient: 'vertical',
@@ -69,12 +83,7 @@ const titleActionClass = css({ flex: 'none', marginLeft: `-${space[8]}` });
 const besideClass = css({
   minWidth: 0,
   marginLeft: space[16],
-  [media.phone]: {
-    order: 1,
-    flex: '1 1 100%',
-    margin: `${space[4]} 0 0`,
-    '& > *': { width: '100%' },
-  },
+  [media.phone]: { margin: `0 0 ${space[12]}`, '& > *': { width: '100%' } },
 });
 const wideClass = css({
   flex: 1,
@@ -99,7 +108,14 @@ export function PageHeader({
   actions,
 }: PageHeaderProps) {
   const { t } = useTranslation();
-  return (
+  // On a phone it scrolls away, and only the title stays.
+  const isPhone = useIsPhone();
+  const besideTitle = beside && (
+    <div className={`${besideClass} ${isBesideWide ? wideClass : ''}`}>
+      {beside}
+    </div>
+  );
+  const header = (
     <header className={headerClass}>
       {backHref !== undefined && (
         <IconButton
@@ -109,16 +125,19 @@ export function PageHeader({
           hasTooltip={false}
         />
       )}
-      <div className={titleClass}>
+      <div className={titleClass} data-title>
         <Heading level={1}>{title}</Heading>
         {titleAction && <div className={titleActionClass}>{titleAction}</div>}
       </div>
-      {beside && (
-        <div className={`${besideClass} ${isBesideWide ? wideClass : ''}`}>
-          {beside}
-        </div>
-      )}
+      {!isPhone && besideTitle}
       {actions && <div className={actionsClass}>{actions}</div>}
     </header>
+  );
+  if (!isPhone || !besideTitle) return header;
+  return (
+    <>
+      {header}
+      {besideTitle}
+    </>
   );
 }

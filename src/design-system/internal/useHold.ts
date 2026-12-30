@@ -21,6 +21,8 @@ export function useHold(onHold?: () => void) {
       stop();
       timer.current = window.setTimeout(() => {
         wasHeld.current = true;
+        // The phone answers that the finger has been there long enough.
+        navigator.vibrate?.(10);
         onHold?.();
       }, holdTime);
     },

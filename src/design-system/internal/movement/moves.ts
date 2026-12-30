@@ -8,6 +8,7 @@ import {
   type Seen,
 } from './picture';
 import { enter, play, travel } from './play';
+import { holdWholePage, stepOnPhone } from './pushPage';
 import { withoutScrollbar } from './withoutScrollbar';
 
 /** From one month to three, an amount further away than this is not followed by the eye. */
@@ -82,12 +83,16 @@ export function holdPage(
   for (const { element, box } of before.seen.values()) {
     if (box.top > window.innerHeight && !element.isConnected) element.remove();
   }
+  const step = isPhone ? stepOnPhone(before, now) : null;
+  if (step !== null) return before.whole ? [holdWholePage(before, step)] : [];
   return before.content
     .filter(({ element }) => !element.isConnected)
     .map(({ element, parent, box }) => layOver(element, parent, box, options));
 }
 
 export function enterPage(before: Picture, now: Picture, isPhone: boolean) {
+  // The whole page moves then.
+  if (isPhone && stepOnPhone(before, now) !== null) return;
   const { x, y } = wayOfPage(before, now, isPhone);
   for (const { element } of now.content) {
     enter(element, shift(x, y), { time: 'grow' });

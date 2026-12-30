@@ -4,6 +4,7 @@ import { Button as AriaButton, Link as AriaLink } from 'react-aria-components';
 import { css } from '@emotion/css';
 
 import { fingerTarget } from '../internal/styles';
+import { motion } from '../motion';
 import { media, theme } from '../theme';
 
 type PlainButtonProps = {
@@ -43,6 +44,7 @@ export function PlainButton({
     letterSpacing: 'normal',
     cursor: 'pointer',
     [media.phone]: {
+      ...motion.fade,
       ...fingerTarget,
       // A short word is still something to hit. A whole line gets its height from the list.
       ...(!isFullWidth && {

@@ -2,8 +2,9 @@ import { useRef } from 'react';
 
 import { css } from '@emotion/css';
 
-import { useLengthMotion } from '../motion';
 import { theme } from '../theme';
+
+import { useLengthMotion } from './useLengthMotion';
 
 const { color, corner } = theme;
 

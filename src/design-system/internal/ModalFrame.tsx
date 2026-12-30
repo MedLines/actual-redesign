@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   type ReactNode,
@@ -13,7 +14,9 @@ import { motion } from '../motion';
 import { media, theme } from '../theme';
 import { useIsPhone } from '../useMedia';
 
+import { dragDown } from './movement/dragDown';
 import { keepSteady } from './movement/steadyBox';
+import { useBackCloses } from './useBackCloses';
 import { useBesideAnchor } from './useBesideAnchor';
 import { useFromPress } from './useFromPress';
 
@@ -46,6 +49,21 @@ const pageShape = {
   borderRadius: 0,
   background: theme.color.page,
 };
+/** Says that a sheet can be pulled down. */
+const handle = {
+  content: '""',
+  position: 'absolute',
+  zIndex: 3,
+  top: theme.space[8],
+  left: '50%',
+  width: theme.space[40],
+  height: theme.space[4],
+  borderRadius: theme.corner.full,
+  background: theme.color.inkFaint,
+  opacity: 0.4,
+  translate: '-50%',
+  pointerEvents: 'none',
+} as const;
 const still = { '&[data-entering], &[data-exiting]': { animation: 'none' } };
 
 /** A question can open over a dialog, and the page stays dark until the last one closes. */
@@ -77,18 +95,31 @@ export function ModalFrame({
       page.toggleAttribute('data-veiled', openVeils > 0);
     };
   }, [isOpen]);
+  const isSheet = position === 'bottom';
+  const isDraggable =
+    isDismissable && (isPhone ? !isPageOnPhone : isSheet) && !isInstant;
+  const closeRef = useRef(() => onOpenChange(false));
+  useEffect(() => {
+    closeRef.current = () => onOpenChange(false);
+  }, [onOpenChange]);
+  useBackCloses(isOpen && isDismissable, () => onOpenChange(false));
   const isCentred = position === 'center' && anchorRef === undefined;
   const holdSteady = useCallback(
     (box: HTMLDivElement | null) => {
       boxRef.current = box;
       if (!box) return;
-      return keepSteady(box, { isCentred: isCentred && !isPhone });
+      const letGo = [
+        keepSteady(box, { isCentred: isCentred && !isPhone }),
+        isDraggable && dragDown(box, () => closeRef.current()),
+      ];
+      return () => {
+        for (const each of letGo) if (each) each();
+      };
     },
-    [isCentred, isPhone],
+    [isCentred, isDraggable, isPhone],
   );
   const way = useFromPress(isOpen);
   const fromPress = position === 'center' ? way : undefined;
-  const isSheet = position === 'bottom';
   const veilClass = css({
     position: 'fixed',
     zIndex: 100,
@@ -129,7 +160,12 @@ export function ModalFrame({
     '&[data-entering]': motion.dialogIn,
     '&[data-exiting]': motion.dialogOut,
     ...(isSheet && { ...sheetShape, maxWidth: `${width}px` }),
-    [media.phone]: { ...sheetShape, ...(isPageOnPhone && pageShape) },
+    [media.phone]: {
+      position: 'relative',
+      ...sheetShape,
+      ...(isPageOnPhone && pageShape),
+      ...(isDraggable && { '&::before': handle }),
+    },
     ...(isInstant && still),
   });
   return (

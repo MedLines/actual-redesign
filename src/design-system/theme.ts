@@ -173,7 +173,8 @@ export const media = {
   compact: '@media (max-width: 1240px)',
   /** Under 1440, where the names of months are cut short. */
   medium: '@media (max-width: 1439px)',
-  hover: '@media (hover: hover)',
+  /** Some phones say that a finger can hover, and then what was touched stays lit. */
+  hover: '@media (hover: hover) and (pointer: fine)',
   lessMotion: '@media (prefers-reduced-motion: reduce)',
 } as const;
 
