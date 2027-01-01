@@ -37,7 +37,7 @@ export type RuleCondition =
   | { field: 'notes'; op: IdOp; value: string | null }
   | {
       field: 'notes';
-      op: TextOp | 'hasTags' | 'hasAnyTag';
+      op: TextOp | 'hasTags' | 'hasAnyTag' | 'hasNoneOfTags';
       value: string;
     }
   | {

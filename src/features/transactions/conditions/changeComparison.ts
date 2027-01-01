@@ -20,6 +20,7 @@ function kindOf({ field, op }: ConditionDraft): ValueKind {
     case 'matches':
     case 'hasTags':
     case 'hasAnyTag':
+    case 'hasNoneOfTags':
       return 'text';
     default:
       return field === 'notes' || field === 'imported_payee' ? 'text' : 'one';

@@ -22,7 +22,10 @@ export type ConditionSubject = Pick<
   | 'imported_payee'
   | 'transfer_id'
   | 'is_parent'
->;
+> & {
+  /** What the whole split says, for one of its parts. */
+  parentNotes?: string | null;
+};
 
 type AccountFacts = Pick<Account, 'name' | 'offbudget' | 'account_group_id'>;
 type PayeeFacts = Pick<Payee, 'name' | 'transfer_acct'>;

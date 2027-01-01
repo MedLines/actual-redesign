@@ -1,4 +1,4 @@
-import type { ConditionContext } from '../conditions/context';
+import type { ConditionContext, ConditionSubject } from '../conditions/context';
 import { matchesConditions } from '../conditions/matchesConditions';
 import type { Account, FilterConditions, Transaction } from '../types';
 
@@ -140,7 +140,7 @@ export function queryTransactions(
 ): TransactionList {
   const { conditions = [], conditionsOp = 'and', start, end } = query;
   const search = query.search?.trim().toLowerCase() ?? '';
-  const matches = (transaction: Transaction) =>
+  const matches = (transaction: Transaction & ConditionSubject) =>
     (query.scope !== 'uncategorized' ||
       Boolean(query.accountId) ||
       needsCategory(transaction, context)) &&
@@ -159,7 +159,9 @@ export function queryTransactions(
       total += amount;
       continue;
     }
-    const parts = subtransactions.filter(matches);
+    const parts = subtransactions.filter(part =>
+      matches({ ...part, parentNotes: transaction.notes }),
+    );
     if (parts.length === 0) continue;
     found.push(transaction);
     total += sum(parts.map(part => part.amount));
