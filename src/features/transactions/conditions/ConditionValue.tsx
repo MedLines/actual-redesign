@@ -6,7 +6,14 @@ import { NamedValueField } from './NamedValueField';
 import { NamedValuesList } from './NamedValuesList';
 import type { ValueFieldProps } from './valueFieldTypes';
 
+import type { RuleConditionOp } from '@/data';
 import { Select, TextField } from '@/design-system';
+
+const tagComparisons: ReadonlySet<RuleConditionOp> = new Set([
+  'hasTags',
+  'hasAnyTag',
+  'hasNoneOfTags',
+]);
 
 /** The value of a condition, in the field that fits what is compared. */
 export function ConditionValue(props: ValueFieldProps) {
@@ -54,9 +61,7 @@ export function ConditionValue(props: ValueFieldProps) {
       {...input}
       label={label}
       isLabelHidden
-      placeholder={
-        op === 'hasTags' || op === 'hasAnyTag' ? t('#holiday') : label
-      }
+      placeholder={tagComparisons.has(op) ? t('#holiday') : label}
       value={typeof text === 'string' ? text : ''}
       onChange={typed =>
         onChange(isList ? typed.split(',').map(part => part.trim()) : typed)

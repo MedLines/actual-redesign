@@ -136,6 +136,38 @@ describe('name conditions', () => {
   });
 });
 
+describe('none of the tags', () => {
+  const none = (value: string): RuleCondition => ({
+    field: 'notes',
+    op: 'hasNoneOfTags',
+    value,
+  });
+  const filter: ConditionContext = { ...context, purpose: 'filter' };
+
+  it('matches what has not one of them, also without a note', () => {
+    expect(matches(none('#work #home'))).toBe(true);
+    expect(matches(none('#work #treat'))).toBe(false);
+    expect(matches(none('#work'), { notes: null })).toBe(true);
+  });
+
+  it('matches nothing until there is a tag', () => {
+    expect(matches(none(''))).toBe(false);
+  });
+
+  it('counts capitals in a filter and not in a rule', () => {
+    expect(matches(none('#TREAT'))).toBe(false);
+    expect(matchesCondition(subject, none('#TREAT'), filter)).toBe(true);
+  });
+
+  it('leaves a split to its parts, which have the tags of the whole too', () => {
+    const whole = { ...subject, notes: null, is_parent: true };
+    expect(matchesCondition(whole, none('#work'), filter)).toBe(false);
+    const part = { ...subject, notes: null, parentNotes: 'Trip #work' };
+    expect(matchesCondition(part, none('#work'), filter)).toBe(false);
+    expect(matchesCondition(part, none('#home'), filter)).toBe(true);
+  });
+});
+
 describe('matchesConditions', () => {
   const tagged: RuleCondition = {
     field: 'notes',

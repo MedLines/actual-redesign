@@ -14,6 +14,7 @@ import {
 import { ConditionValue } from './ConditionValue';
 import { useConditionNames } from './useConditionNames';
 
+import { useIsFromActual } from '@/data';
 import { media, Select, theme } from '@/design-system';
 
 type ConditionEditorProps = {
@@ -51,6 +52,11 @@ export function ConditionEditor({
   const { t } = useTranslation();
   const { fieldName, comparisonName } = useConditionNames();
   const fieldId = fieldIdOf(condition);
+  const isFromActual = useIsFromActual();
+  // Actual 26.12 refuses a rule with this one. Its filters do take it.
+  const comparisons = comparisonsFor(condition.field).filter(
+    op => op !== 'hasNoneOfTags' || op === condition.op || !isFromActual,
+  );
   const offered = fields.includes(fieldId) ? fields : [...fields, fieldId];
   const pickField = (id: ConditionFieldId) => {
     const next = newCondition(id);
@@ -73,7 +79,7 @@ export function ConditionEditor({
         label={t('Comparison')}
         isLabelHidden
         value={condition.op}
-        options={comparisonsFor(condition.field).map(op => ({
+        options={comparisons.map(op => ({
           id: op,
           label: comparisonName(op, condition.field),
         }))}

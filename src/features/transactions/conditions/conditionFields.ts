@@ -98,6 +98,7 @@ export function comparisonsFor(
         'matches',
         'hasTags',
         'hasAnyTag',
+        'hasNoneOfTags',
       ];
     case 'amount':
       return ['is', 'isapprox', 'isbetween', 'gt', 'gte', 'lt', 'lte'];

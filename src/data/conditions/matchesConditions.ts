@@ -99,23 +99,31 @@ function matchesNamedField(
 }
 
 function matchesNotes(
-  notes: string,
+  subject: ConditionSubject,
   condition: ConditionOn<'notes'>,
   context: ConditionContext,
 ): boolean {
+  const notes = subject.notes ?? '';
   switch (condition.op) {
     case 'is':
       return notes.toLowerCase() === (condition.value ?? '').toLowerCase();
     case 'isNot':
       return notes.toLowerCase() !== (condition.value ?? '').toLowerCase();
     case 'hasTags':
-    case 'hasAnyTag': {
+    case 'hasAnyTag':
+    case 'hasNoneOfTags': {
       // Capitals count in a filter and not in a rule, as in Actual.
       const read = (text: string) =>
         context.purpose === 'rule' ? text.toLowerCase() : text;
       const tags = tagsInFilter(read(condition.value));
       const isPresent = (tag: string) => hasTag(read(notes), tag);
       if (tags.length === 0) return false;
+      if (condition.op === 'hasNoneOfTags') {
+        // The parts of a split answer for it, and its own tags count for each.
+        if (context.purpose === 'filter' && subject.is_parent) return false;
+        const whole = read(subject.parentNotes ?? '');
+        return !tags.some(tag => isPresent(tag) || hasTag(whole, tag));
+      }
       return condition.op === 'hasTags'
         ? tags.every(isPresent)
         : tags.some(isPresent);
@@ -151,7 +159,7 @@ export function matchesCondition(
     case 'amount':
       return matchesAmount(subject.amount, condition);
     case 'notes':
-      return matchesNotes(subject.notes ?? '', condition, context);
+      return matchesNotes(subject, condition, context);
     case 'cleared':
     case 'reconciled':
       return subject[condition.field] === condition.value;

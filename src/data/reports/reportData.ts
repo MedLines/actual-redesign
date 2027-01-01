@@ -32,7 +32,12 @@ export function transactionsForReports(
 ): Transaction[] {
   return transactions
     .flatMap(transaction =>
-      transaction.is_parent ? transaction.subtransactions : [transaction],
+      transaction.is_parent
+        ? transaction.subtransactions.map(part => ({
+            ...part,
+            parentNotes: transaction.notes,
+          }))
+        : [transaction],
     )
     .toReversed();
 }

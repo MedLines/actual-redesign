@@ -86,4 +86,34 @@ describe('RulesPage', () => {
       ),
     );
   });
+
+  it.each([
+    ['the sample', false],
+    ['a budget from Actual, which refuses it', true],
+  ])('offers "none of the tags" as %s can take it', async (_, isFromActual) => {
+    const user = userEvent.setup();
+    const source = { ...homeBudget(), isFromActual: () => isFromActual };
+    const id = await source.createRule({
+      stage: null,
+      conditionsOp: 'and',
+      conditions: [{ field: 'notes', op: 'hasTags', value: '#work' }],
+      actions: [{ op: 'append-notes', value: '!' }],
+    });
+    renderFeature(page, `/rules?dialog=rule&item=${id}`, source);
+    const dialog = await screen.findByRole('dialog', { name: 'Edit rule' });
+    await user.click(
+      within(dialog).getByRole('button', { name: /Comparison/ }),
+    );
+    expect(
+      await screen.findByRole('option', { name: 'has any tag' }),
+    ).toBeTruthy();
+    expect(
+      screen.queryAllByRole('option', { name: 'has none of' }),
+    ).toHaveLength(isFromActual ? 0 : 1);
+    if (isFromActual) return;
+    await user.click(screen.getByRole('option', { name: 'has none of' }));
+    expect(
+      await within(dialog).findByText(/^Matches [\d,]+ transactions/),
+    ).toBeTruthy();
+  });
 });

@@ -44,6 +44,7 @@ export function useConditionNames() {
         matches: t('matches'),
         hasTags: t('has tags'),
         hasAnyTag: t('has any tag'),
+        hasNoneOfTags: t('has none of'),
         onBudget: t('is on budget'),
         offBudget: t('is off budget'),
         isapprox: t('is about'),

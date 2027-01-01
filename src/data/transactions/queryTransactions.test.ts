@@ -71,6 +71,23 @@ describe('queryTransactions', () => {
     ]);
   });
 
+  it('finds the parts of a split that have none of the tags', () => {
+    const conditions = [
+      { field: 'notes', op: 'hasNoneOfTags', value: '#trip' } as const,
+    ];
+    const withNotes = (whole: string | null, part: string | null) =>
+      split.map(row => ({
+        ...row,
+        notes: whole,
+        subtransactions: row.subtransactions.map((item, index) => ({
+          ...item,
+          notes: index === 0 ? part : null,
+        })),
+      }));
+    expect(find({ conditions }, withNotes(null, '#trip')).total).toBe(-300);
+    expect(find({ conditions }, withNotes('#trip', null)).ids).toEqual([]);
+  });
+
   it('adds up only the parts of a split that match', () => {
     const rent = [{ field: 'category', op: 'is', value: 'rent' } as const];
     expect(find({ conditions: rent }, split)).toEqual({
