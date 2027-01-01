@@ -142,6 +142,8 @@ test('the same file twice stays one budget that still works', async ({
     );
   }
   await page.getByRole('link', { name: 'Open budget' }).click();
+  await expect(page.getByText('You are in a copy of')).toBeVisible();
+  await page.goto('/budget?month=2026-12');
   await expect(page.getByText(/8\.305/).first()).toBeVisible();
   await page.goto('/files');
   await expect(page.getByText('Olive Street')).toHaveCount(1);

@@ -171,7 +171,8 @@ describe('budget files', () => {
   });
 
   it('exports a budget and imports all of it', async () => {
-    const source = open();
+    // A later day would post what has come due since, as the copy is not a sample.
+    const source = open({ today: '2026-12-26' });
     const transactions = await source.getTransactions();
     const file = await source.exportBudget();
     const { name, counts } = await source.importBudget(file, {
