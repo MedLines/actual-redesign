@@ -98,15 +98,20 @@ function matchesNamedField(
   }
 }
 
+/** A part of a split is found by what the whole says too, as in Actual 27.1. */
 function matchesNotes(
   subject: ConditionSubject,
   condition: ConditionOn<'notes'>,
   context: ConditionContext,
 ): boolean {
   const notes = subject.notes ?? '';
+  const whole = subject.parentNotes ?? '';
   switch (condition.op) {
-    case 'is':
-      return notes.toLowerCase() === (condition.value ?? '').toLowerCase();
+    case 'is': {
+      const value = (condition.value ?? '').toLowerCase();
+      const isSame = notes.toLowerCase() === value;
+      return isSame || (value !== '' && whole.toLowerCase() === value);
+    }
     case 'isNot':
       return notes.toLowerCase() !== (condition.value ?? '').toLowerCase();
     case 'hasTags':
@@ -116,21 +121,22 @@ function matchesNotes(
       const read = (text: string) =>
         context.purpose === 'rule' ? text.toLowerCase() : text;
       const tags = tagsInFilter(read(condition.value));
-      const isPresent = (tag: string) => hasTag(read(notes), tag);
+      const isPresent = (tag: string) =>
+        hasTag(read(notes), tag) || hasTag(read(whole), tag);
       if (tags.length === 0) return false;
-      if (condition.op === 'hasNoneOfTags') {
-        // The parts of a split answer for it, and its own tags count for each.
-        if (context.purpose === 'filter' && subject.is_parent) return false;
-        const whole = read(subject.parentNotes ?? '');
-        return !tags.some(tag => isPresent(tag) || hasTag(whole, tag));
-      }
-      return condition.op === 'hasTags'
-        ? tags.every(isPresent)
-        : tags.some(isPresent);
+      if (condition.op === 'hasTags') return tags.every(isPresent);
+      if (condition.op === 'hasAnyTag') return tags.some(isPresent);
+      // The parts of a split answer for it.
+      const isSplit = context.purpose === 'filter' && subject.is_parent;
+      return !isSplit && !tags.some(isPresent);
     }
     case 'contains':
+    case 'matches': {
+      const { op, value } = condition;
+      const isFoundIn = (text: string) => matchesText(text, op, value, context);
+      return isFoundIn(notes) || (whole !== '' && isFoundIn(whole));
+    }
     case 'doesNotContain':
-    case 'matches':
       return matchesText(notes, condition.op, condition.value, context);
   }
 }

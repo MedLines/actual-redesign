@@ -88,6 +88,34 @@ describe('queryTransactions', () => {
     expect(find({ conditions }, withNotes('#trip', null)).ids).toEqual([]);
   });
 
+  it('finds the parts of a split by what the whole says too', () => {
+    const rows = split.map(row => ({
+      ...row,
+      notes: 'Dinner #work',
+      subtransactions: row.subtransactions.map(part => ({
+        ...part,
+        notes: null,
+      })),
+    }));
+    const noneOf = {
+      field: 'notes',
+      op: 'hasNoneOfTags',
+      value: '#home',
+    } as const;
+    for (const other of [
+      { field: 'notes', op: 'hasTags', value: '#work' },
+      { field: 'notes', op: 'hasAnyTag', value: '#work #trip' },
+      { field: 'notes', op: 'contains', value: 'dinner' },
+      { field: 'notes', op: 'matches', value: '^dinner' },
+      { field: 'notes', op: 'is', value: 'dinner #work' },
+    ] as const) {
+      expect(find({ conditions: [other, noneOf] }, rows).total).toBe(-1000);
+    }
+    const isNothing = { field: 'notes', op: 'is', value: null } as const;
+    const both = [isNothing, noneOf];
+    expect(find({ conditions: both }, rows).total).toBe(-1000);
+  });
+
   it('adds up only the parts of a split that match', () => {
     const rent = [{ field: 'category', op: 'is', value: 'rent' } as const];
     expect(find({ conditions: rent }, split)).toEqual({
