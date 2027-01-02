@@ -25,11 +25,10 @@ export function isRecurring(date: string | RecurConfig): date is RecurConfig {
   return typeof date === 'object';
 }
 
-/** `null` in a month that is too short, which Actual leaves out. */
-function dayInMonth(month: string, day: number): string | null {
-  return day > daysInMonth(month)
-    ? null
-    : `${month}-${String(day).padStart(2, '0')}`;
+/** The last day in a month that is too short, as Actual does. */
+function dayInMonth(month: string, day: number): string {
+  const last = daysInMonth(month);
+  return `${month}-${String(Math.min(day, last)).padStart(2, '0')}`;
 }
 
 function lastDay(month: string): string {
@@ -60,21 +59,17 @@ function patternInMonth(month: string, pattern: RecurPattern): string | null {
 function daysInStep(config: RecurConfig, step: number): string[] {
   const { frequency, interval = 1, patterns = [], start } = config;
   const count = step * Math.max(1, interval);
-  const sameDayIn = (month: string) => {
-    const day = dayInMonth(month, Number(start.slice(8, 10)));
-    return day ? [day] : [];
-  };
   switch (frequency) {
     case 'daily':
       return [addDays(start, count)];
     case 'weekly':
       return [addDays(start, count * 7)];
     case 'yearly':
-      return sameDayIn(addMonths(monthOf(start), count * 12));
+      return [addMonthsToDay(start, count * 12)];
     case 'monthly': {
       const month = addMonths(monthOf(start), count);
       if (patterns.length === 0) {
-        return sameDayIn(month);
+        return [addMonthsToDay(start, count)];
       }
       const days = patterns
         .map(pattern => patternInMonth(month, pattern))
