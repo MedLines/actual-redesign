@@ -196,6 +196,21 @@ describe('Changes to a budget from Actual', () => {
     await source.deleteRule(rule);
   });
 
+  it('keeps a rule for payments without some tags', async () => {
+    const conditions = [
+      { field: 'notes', op: 'hasNoneOfTags', value: '#trip' } as const,
+    ];
+    const id = await source.createRule({
+      stage: null,
+      conditionsOp: 'and',
+      conditions,
+      actions: [{ op: 'set', field: 'category', value: budget.food }],
+    });
+    expect(await source.getRules()).toContainEqual(
+      expect.objectContaining({ id, conditions }),
+    );
+  });
+
   it('changes and deletes schedules', async () => {
     const { checking, food, today } = budget;
     const base = { account: checking, amount: -900, amountOp: 'is' as const };
