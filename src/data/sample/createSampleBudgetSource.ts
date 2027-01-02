@@ -105,7 +105,7 @@ function seedFor(budget: SampleBudget): DeviceSeed {
       files,
       server: {
         url: SERVER,
-        version: '26.12.0',
+        version: '27.1.0',
         isReachable: true,
         hasPassword: true,
         hasOpenId: true,

@@ -6,7 +6,7 @@ import { createId } from '../collections';
 import type { DocumentStore } from '../DocumentStore';
 import type { Device } from '../files/Device';
 
-const VERSION = '26.12.0';
+const VERSION = '27.1.0';
 
 type ServerSourceOptions = {
   store: DocumentStore;
